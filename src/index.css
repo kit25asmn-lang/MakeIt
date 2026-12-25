@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+
+  --color-chalk: #F7F7F5;
+  --color-concrete: #EAECE8;
+  --color-seam: #D4D7D1;
+  --color-ink: #000000;
+  --color-graphite: #4B4F56;
+  --color-cobalt: #1F4BFF;
+  --color-cobalt-dark: #1438CC;
+  --color-pine: #0D7A4F;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-chalk);
+    color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  html.dark {
+    background-color: #0A0B0E;
+    color: #F5F6F3;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+/* Tabular figures for prices, countdowns, and fit dimensions without monospace */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile heavyweight cotton twill background for studio preview frames */
+.fabric-weave {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.018) 0px,
+      rgba(0, 0, 0, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.015) 0px,
+      rgba(0, 0, 0, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.dark .fabric-weave {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 62%, transparent 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Subtle dark drafting grid for the 3D fit visualizer viewport */
+.studio-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Subtle embroidery stitch relief shadow for vector artwork on fabric */
+.embroidery-relief {
+  filter: drop-shadow(0px 1.2px 0.8px rgba(0, 0, 0, 0.42))
+    drop-shadow(0px -0.5px 0.3px rgba(255, 255, 255, 0.22));
+}
+
+/* Single orchestrated hero entrance animation */
+@keyframes hoopStitchIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes stitchDash {
+  0% {
+    stroke-dashoffset: 680;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-hoop-enter {
+  animation: hoopStitchIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-stitch-ring {
+  stroke-dasharray: 680;
+  animation: stitchDash 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+/* Custom editorial range sliders for the 3D fit visualizer */
+input[type="range"].fit-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+
+input[type="range"].fit-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--color-cobalt);
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].fit-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
+
+input[type="range"].fit-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--color-cobalt);
+  cursor: grab;
+}
+
+/* Thin scrollbar inside the customizer design picker */
+.vault-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.vault-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vault-scroll::-webkit-scrollbar-thumb {
+  background: #c4c8c1;
+  border-radius: 999px;
+}
+.dark .vault-scroll::-webkit-scrollbar-thumb {
+  background: #363B48;
+}
+
+/* Scoped dark theme surface mapping for /studio-admin workspace */
+.dark .admin-shell main .bg-white {
+  background-color: #161920;
+}
+.dark .admin-shell main .bg-\[\#F7F7F5\] {
+  background-color: #0E1015;
+}
+.dark .admin-shell main .bg-\[\#EAECE8\] {
+  background-color: #1D212B;
+}
+.dark .admin-shell main .border-\[\#D4D7D1\],
+.dark .admin-shell main .border-\[\#EAECE8\],
+.dark .admin-shell main .border-\[\#C5C9C1\] {
+  border-color: #282C36;
+}
+.dark .admin-shell main .text-black {
+  color: #F5F6F3;
+}
+.dark .admin-shell main .text-\[\#4B4F56\] {
+  color: #A0A6B2;
+}
+.dark .admin-shell main input,
+.dark .admin-shell main select,
+.dark .admin-shell main textarea {
+  background-color: #111318;
+  color: #F5F6F3;
+  border-color: #2D323E;
+}

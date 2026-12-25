@@ -1,0 +1,1201 @@
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  DEFAULT_STORE_SETTINGS,
+  MAX_EMBROIDERY_SLOTS,
+  buildLiveGarments,
+  buildLivePlacements,
+  getColorById,
+  computeMultiSlotPrice,
+} from '../data/garments';
+import { DESIGNS, getDesignById } from '../data/designs';
+import {
+  fetchBackendPricing,
+  fetchBackendCatalog,
+  loginAdmin,
+  checkAdminSession,
+  logoutAdmin,
+  uploadAdminCatalogDesign,
+  updateAdminCatalogDesign,
+  deleteAdminCatalogDesign,
+  restoreAdminCatalogDesigns,
+} from '../services/embroideryApi';
+
+const StoreContext = createContext(null);
+
+const CART_STORAGE_KEY = 'makeit_bag_v1';
+const CUSTOM_DESIGNS_KEY = 'makeit_custom_designs_v1';
+const DESIGN_EDITS_KEY = 'makeit_design_edits_v1';
+const REMOVED_DESIGNS_KEY = 'makeit_removed_design_ids_v1';
+const STORE_SETTINGS_KEY = 'makeit_store_settings_v1';
+const USER_EMAIL_KEY = 'makeit_user_email_v1';
+const ORDERS_STORAGE_KEY = 'makeit_orders_v1';
+const THEME_STORAGE_KEY = 'makeit_theme_v1';
+
+function getInitialTheme() {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
+}
+
+const INITIAL_SLOT_DESIGNS = {
+  'left-chest': 'MI-001',
+  'center-chest': null,
+  'back-print': 'MI-013',
+};
+
+function loadJson(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function StoreProvider({ children }) {
+  // Light / Dark editorial theme state (persisted + synced to html.dark)
+  const [theme, setThemeState] = useState(getInitialTheme);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const setTheme = useCallback((nextTheme) => {
+    if (nextTheme === 'dark' || nextTheme === 'light') {
+      setThemeState(nextTheme);
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  // Shared live garment configuration (0 to 3 simultaneous embroidery slots)
+  const [garmentId, setGarmentId] = useState('hoodie');
+  const [colorId, setColorId] = useState('black');
+  const [size, setSize] = useState('L');
+  const [slotDesigns, setSlotDesigns] = useState(INITIAL_SLOT_DESIGNS);
+  const [activeSlot, setActiveSlot] = useState('left-chest');
+
+  // Admin-managed persistent catalog CRUD & store settings
+  const [customDesigns, setCustomDesigns] = useState(() => {
+    const data = loadJson(CUSTOM_DESIGNS_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
+  const [designEdits, setDesignEdits] = useState(() => {
+    const data = loadJson(DESIGN_EDITS_KEY, {});
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  });
+  const [removedDesignIds, setRemovedDesignIds] = useState(() => {
+    const data = loadJson(REMOVED_DESIGNS_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
+  const [storeSettings, setStoreSettings] = useState(() => {
+    const saved = loadJson(STORE_SETTINGS_KEY, {});
+    return { ...DEFAULT_STORE_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
+  });
+
+  // Backend dynamic pricing rules, HttpOnly cookie Admin session & AI-digitized custom designs
+  const [backendPricingRules, setBackendPricingRules] = useState(null);
+  const [backendHoops, setBackendHoops] = useState(null);
+  const [backendCatalogSynced, setBackendCatalogSynced] = useState(false);
+  const [aiDesigns, setAiDesigns] = useState([]);
+  const [adminUser, setAdminUser] = useState('');
+  const [adminAuthReady, setAdminAuthReady] = useState(false);
+  const [adminAuthChecked, setAdminAuthChecked] = useState(false);
+
+  const applyBackendCatalog = useCallback((catalog) => {
+    if (!catalog) return;
+    if (Array.isArray(catalog.custom_designs)) {
+      setCustomDesigns(catalog.custom_designs);
+    }
+    if (catalog.edited_builtins && typeof catalog.edited_builtins === 'object') {
+      setDesignEdits(catalog.edited_builtins);
+    }
+    if (Array.isArray(catalog.removed_ids)) {
+      setRemovedDesignIds(catalog.removed_ids);
+    }
+    setBackendCatalogSynced(true);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchBackendPricing()
+      .then((data) => {
+        if (!active || !data?.rules) return;
+        setBackendPricingRules(data.rules);
+        if (data.hoops) setBackendHoops(data.hoops);
+        setStoreSettings((prev) => ({
+          ...prev,
+          tshirtPrice: Number(data.rules.tshirt_base_price ?? prev.tshirtPrice),
+          hoodiePrice: Number(data.rules.hoodie_base_price ?? prev.hoodiePrice),
+          deliveryFee: Number(data.rules.delivery_fee ?? prev.deliveryFee),
+          freeDeliveryThreshold: Number(
+            data.rules.free_delivery_threshold ?? prev.freeDeliveryThreshold,
+          ),
+        }));
+      })
+      .catch(() => {
+        // Storefront continues cleanly if backend API is offline
+      });
+
+    fetchBackendCatalog()
+      .then((catalog) => {
+        if (active && catalog) {
+          applyBackendCatalog(catalog);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [applyBackendCatalog]);
+
+  // Passwordless customer email sign-in & placed batch orders
+  const [userEmail, setUserEmail] = useState(() => {
+    try {
+      return window.localStorage.getItem(USER_EMAIL_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [orders, setOrders] = useState(() => {
+    const data = loadJson(ORDERS_STORAGE_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+
+  // Cart & UI overlays
+  const [cart, setCart] = useState(() => {
+    const data = loadJson(CART_STORAGE_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
+  const [cartOpen, setCartOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CUSTOM_DESIGNS_KEY, JSON.stringify(customDesigns));
+    } catch {
+      // ignore quota overflow
+    }
+  }, [customDesigns]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DESIGN_EDITS_KEY, JSON.stringify(designEdits));
+    } catch {
+      // ignore
+    }
+  }, [designEdits]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(REMOVED_DESIGNS_KEY, JSON.stringify(removedDesignIds));
+    } catch {
+      // ignore
+    }
+  }, [removedDesignIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORE_SETTINGS_KEY, JSON.stringify(storeSettings));
+    } catch {
+      // ignore
+    }
+  }, [storeSettings]);
+
+  useEffect(() => {
+    try {
+      if (userEmail) {
+        window.localStorage.setItem(USER_EMAIL_KEY, userEmail);
+      } else {
+        window.localStorage.removeItem(USER_EMAIL_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, [userEmail]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+    } catch {
+      // ignore
+    }
+  }, [orders]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const showToast = useCallback((message, action = null) => {
+    setToast({
+      id: Date.now(),
+      message,
+      action,
+    });
+  }, []);
+
+  // Live garments & placements derived from editable storeSettings
+  const liveGarments = useMemo(() => buildLiveGarments(storeSettings), [storeSettings]);
+  const liveGarmentList = useMemo(
+    () => [liveGarments.tshirt, liveGarments.hoodie],
+    [liveGarments],
+  );
+  const livePlacements = useMemo(() => buildLivePlacements(storeSettings), [storeSettings]);
+
+  // Combined live catalog (AI-digitized designs + admin-added + edited built-ins, minus removed built-ins)
+  const allDesigns = useMemo(() => {
+    const removedSet = new Set(removedDesignIds);
+    const activeBuiltIns = DESIGNS.filter((d) => !removedSet.has(d.id)).map((d) => {
+      const patch = designEdits[d.id];
+      return patch ? { ...d, ...patch, isEdited: true } : d;
+    });
+    return [...aiDesigns, ...customDesigns, ...activeBuiltIns];
+  }, [aiDesigns, customDesigns, designEdits, removedDesignIds]);
+
+  const resolveDesign = useCallback(
+    (id) => {
+      if (!id) return null;
+      const live = allDesigns.find((d) => d.id === id);
+      if (live) return live;
+      const ai = aiDesigns.find((d) => d.id === id);
+      if (ai) return ai;
+      const custom = customDesigns.find((d) => d.id === id);
+      if (custom) return custom;
+      const fallback = getDesignById(id);
+      const patch = designEdits[fallback.id];
+      return patch ? { ...fallback, ...patch } : fallback;
+    },
+    [allDesigns, aiDesigns, customDesigns, designEdits],
+  );
+
+  // Sync an AI-uploaded/digitized backend design into live 2D Front/Back and 3D previews
+  const syncAiDesignToSlot = useCallback(
+    (backendDesign, { targetSlot = null, previewStage = 'auto', version = Date.now() } = {}) => {
+      if (!backendDesign?.id) return null;
+      const slotKey = targetSlot || backendDesign.placement || activeSlot;
+      const previews = backendDesign.previews || {};
+
+      let activePreviewUrl = null;
+      if (previewStage === 'original') {
+        activePreviewUrl = previews.original;
+      } else if (previewStage === 'transparent') {
+        activePreviewUrl = previews.edited || previews.transparent || previews.original;
+      } else {
+        activePreviewUrl =
+          previews.stitch_preview || previews.edited || previews.transparent || previews.original;
+      }
+
+      const cacheBustedUrl = activePreviewUrl ? `${activePreviewUrl}?v=${version}` : null;
+      const meta = backendDesign.stitch_metadata || null;
+      const cleanName = (backendDesign.original_filename || 'Custom artwork')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]+/g, ' ')
+        .trim();
+
+      const mapped = {
+        id: backendDesign.id,
+        aiDesignId: backendDesign.id,
+        name: cleanName || backendDesign.id,
+        category: 'AI Custom',
+        motif: 'himalaya',
+        colors: (meta?.threads || []).map((t) => t.hex).slice(0, 3),
+        frame: 'none',
+        stitchCount: meta?.stitch_count || 0,
+        tags: ['ai', 'custom', 'digitized'],
+        featured: true,
+        isAiDigitized: true,
+        assetUrl: cacheBustedUrl,
+        widthMm: meta?.width_mm || backendDesign.target_width_mm || 85,
+        heightMm:
+          meta?.height_mm || backendDesign.target_height_mm || backendDesign.target_width_mm || 85,
+        threads: meta?.threads || [],
+        engine: backendDesign.engine || 'lilo',
+        validationReport: backendDesign.validation_report || null,
+        pricing: backendDesign.pricing || null,
+        approved: Boolean(backendDesign.approved),
+        availableFormats: backendDesign.available_formats || [],
+        previews: backendDesign.previews || {},
+        backendRaw: backendDesign,
+      };
+
+      setAiDesigns((prev) => {
+        const exists = prev.some((item) => item.id === mapped.id);
+        return exists
+          ? prev.map((item) => (item.id === mapped.id ? mapped : item))
+          : [mapped, ...prev];
+      });
+      setActiveSlot(slotKey);
+      setSlotDesigns((prev) => ({
+        ...prev,
+        [slotKey]: mapped.id,
+      }));
+      return mapped;
+    },
+    [activeSlot],
+  );
+
+  // Keep active slot designs valid if a design was deleted
+  useEffect(() => {
+    if (allDesigns.length === 0) return;
+    const validIds = new Set(allDesigns.map((d) => d.id));
+    setSlotDesigns((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const slot of livePlacements) {
+        if (next[slot.id] && !validIds.has(next[slot.id])) {
+          next[slot.id] = allDesigns[0].id;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [allDesigns, livePlacements]);
+
+  const getLivePlacementById = useCallback(
+    (id) => livePlacements.find((p) => p.id === id) || livePlacements[0],
+    [livePlacements],
+  );
+
+  // Focus a placement slot (enables it with a default design if currently empty)
+  const selectPlacementSlot = useCallback(
+    (slotId) => {
+      const slotMeta = getLivePlacementById(slotId);
+      setActiveSlot(slotMeta.id);
+      setSlotDesigns((prev) => {
+        if (prev[slotMeta.id]) return prev;
+        const activeCount = Object.values(prev).filter(Boolean).length;
+        if (activeCount >= MAX_EMBROIDERY_SLOTS) return prev;
+        const fallbackId = allDesigns.some((d) => d.id === slotMeta.defaultDesignId)
+          ? slotMeta.defaultDesignId
+          : allDesigns[0]?.id || 'MI-001';
+        return { ...prev, [slotMeta.id]: fallbackId };
+      });
+    },
+    [allDesigns, getLivePlacementById],
+  );
+
+  // Freely toggle ANY embroidery placement ON or OFF (0 to 3 max)
+  const togglePlacementSlot = useCallback(
+    (slotId) => {
+      const slotMeta = getLivePlacementById(slotId);
+      setSlotDesigns((prev) => {
+        const isCurrentlyOn = Boolean(prev[slotMeta.id]);
+        const activeIds = livePlacements.map((p) => p.id).filter((id) => Boolean(prev[id]));
+
+        if (isCurrentlyOn) {
+          const next = { ...prev, [slotMeta.id]: null };
+          if (activeSlot === slotMeta.id) {
+            const remaining = activeIds.find((id) => id !== slotMeta.id);
+            if (remaining) setActiveSlot(remaining);
+          }
+          return next;
+        }
+
+        if (activeIds.length >= MAX_EMBROIDERY_SLOTS) {
+          showToast(`Maximum ${MAX_EMBROIDERY_SLOTS} embroidery placements per garment.`);
+          return prev;
+        }
+
+        const fallbackId = allDesigns.some((d) => d.id === slotMeta.defaultDesignId)
+          ? slotMeta.defaultDesignId
+          : allDesigns[0]?.id || 'MI-001';
+
+        setActiveSlot(slotMeta.id);
+        return { ...prev, [slotMeta.id]: fallbackId };
+      });
+    },
+    [activeSlot, allDesigns, livePlacements, getLivePlacementById, showToast],
+  );
+
+  // Assign a chosen design ID to the currently focused placement slot
+  const setDesignId = useCallback(
+    (newDesignId) => {
+      setSlotDesigns((prev) => ({
+        ...prev,
+        [activeSlot]: newDesignId,
+      }));
+    },
+    [activeSlot],
+  );
+
+  // ADMIN CRUD: Create new design
+  const addCustomDesign = useCallback(
+    ({ name, category = 'Street', stitchCount = 12000, tags = [], assetUrl, selectNow = true }) => {
+      const nextNum = DESIGNS.length + customDesigns.length + 1;
+      const uniqueSuffix = Date.now().toString().slice(-3);
+      const id = `MI-${nextNum}-${uniqueSuffix}`;
+      const cleanTags = Array.isArray(tags)
+        ? tags
+        : String(tags)
+            .split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean);
+
+      const newDesign = {
+        id,
+        name: (name || 'Custom embroidery').trim(),
+        category,
+        motif: 'himalaya',
+        colors: ['#F5F5F2', '#1F4BFF', '#94A3B8'],
+        frame: 'none',
+        stitchCount: Number(stitchCount) || 12000,
+        tags: [...new Set(['custom', 'photo', ...cleanTags])],
+        featured: true,
+        isCustomUpload: true,
+        assetUrl,
+        createdAt: new Date().toISOString(),
+      };
+
+      setCustomDesigns((prev) => [newDesign, ...prev]);
+      if (selectNow) {
+        setSlotDesigns((prev) => ({
+          ...prev,
+          [activeSlot]: id,
+        }));
+      }
+      showToast(`Added "${newDesign.name}" to the design vault`);
+      return newDesign;
+    },
+    [customDesigns.length, activeSlot, showToast],
+  );
+
+  // ADMIN CRUD: Update any existing design (custom OR built-in)
+  const updateDesign = useCallback(
+    (id, updates) => {
+      const cleanTags = Array.isArray(updates.tags)
+        ? updates.tags
+        : String(updates.tags ?? '')
+            .split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean);
+
+      const patch = {
+        name: (updates.name || '').trim(),
+        category: updates.category,
+        stitchCount: Number(updates.stitchCount) || 12000,
+        tags: cleanTags,
+        ...(updates.assetUrl !== undefined ? { assetUrl: updates.assetUrl || null } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+
+      const isCustom = customDesigns.some((d) => d.id === id);
+      if (isCustom) {
+        setCustomDesigns((prev) =>
+          prev.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+        );
+      } else {
+        setDesignEdits((prev) => ({
+          ...prev,
+          [id]: { ...(prev[id] || {}), ...patch },
+        }));
+      }
+
+      showToast(`Updated "${patch.name || id}"`);
+    },
+    [customDesigns, showToast],
+  );
+
+  // ADMIN CRUD: Remove any design (custom OR built-in) with Undo
+  const removeDesign = useCallback(
+    (id) => {
+      const customTarget = customDesigns.find((d) => d.id === id);
+      if (customTarget) {
+        setCustomDesigns((prev) => prev.filter((d) => d.id !== id));
+        showToast(`Removed "${customTarget.name}"`, {
+          label: 'Undo',
+          onClick: () => {
+            setCustomDesigns((prev) => [customTarget, ...prev]);
+          },
+        });
+        return;
+      }
+
+      const builtInTarget = DESIGNS.find((d) => d.id === id);
+      if (!builtInTarget) return;
+      const displayName = designEdits[id]?.name || builtInTarget.name;
+
+      setRemovedDesignIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      showToast(`Removed "${displayName}" from storefront`, {
+        label: 'Undo',
+        onClick: () => {
+          setRemovedDesignIds((prev) => prev.filter((rid) => rid !== id));
+        },
+      });
+    },
+    [customDesigns, designEdits, showToast],
+  );
+
+  const restoreAllRemoved = useCallback(() => {
+    setRemovedDesignIds([]);
+    showToast('Restored all default vault designs');
+  }, [showToast]);
+
+  // Private Admin Cookie Auth (HttpOnly signed session cookie verified by FastAPI)
+  const refreshAdminSession = useCallback(async () => {
+    try {
+      const res = await checkAdminSession();
+      if (res?.authenticated) {
+        setAdminUser(res.username || 'owner');
+        setAdminAuthReady(true);
+        return true;
+      }
+      setAdminUser('');
+      setAdminAuthReady(false);
+      return false;
+    } catch {
+      setAdminUser('');
+      setAdminAuthReady(false);
+      return false;
+    } finally {
+      setAdminAuthChecked(true);
+    }
+  }, []);
+
+  const signInAdmin = useCallback(
+    async (username, password) => {
+      const cleanUser = String(username || '').trim();
+      if (!cleanUser || !password) {
+        throw new Error('Enter your studio username and password.');
+      }
+      const res = await loginAdmin(cleanUser, password);
+      setAdminUser(res?.username || cleanUser);
+      setAdminAuthReady(true);
+      setAdminAuthChecked(true);
+      const catalog = await fetchBackendCatalog().catch(() => null);
+      if (catalog) applyBackendCatalog(catalog);
+      showToast(`Signed in to private studio as ${res?.username || cleanUser}`);
+      return res;
+    },
+    [applyBackendCatalog, showToast],
+  );
+
+  const signOutAdmin = useCallback(async () => {
+    try {
+      await logoutAdmin();
+    } catch {
+      // ignore network failure on logout
+    }
+    setAdminUser('');
+    setAdminAuthReady(false);
+    setAdminAuthChecked(true);
+    showToast('Signed out of private admin dashboard');
+  }, [showToast]);
+
+  // Backend-persisted Admin Catalog CRUD (SQLite + backend/storage/catalog/, HttpOnly cookie auth)
+  const uploadCatalogDesignToBackend = useCallback(
+    async ({ name, category = 'Street', stitchCount = 12500, tags = '', file = null, assetUrl = '', removeBg = false, selectNow = true }) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to upload designs.');
+      }
+      const res = await uploadAdminCatalogDesign('', {
+        name,
+        category,
+        stitchCount,
+        tags,
+        file,
+        assetUrl,
+        removeBg,
+      });
+      if (res?.catalog) applyBackendCatalog(res.catalog);
+      if (selectNow && res?.design?.id) {
+        setSlotDesigns((prev) => ({ ...prev, [activeSlot]: res.design.id }));
+      }
+      showToast(`Uploaded "${res?.design?.name || name}" to live design vault`);
+      return res?.design;
+    },
+    [adminAuthReady, applyBackendCatalog, activeSlot, showToast],
+  );
+
+  const updateCatalogDesignOnBackend = useCallback(
+    async (id, { name, category = 'Street', stitchCount = 12500, tags = '', file = null, assetUrl = '', removeBg = false }) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to edit designs.');
+      }
+      const res = await updateAdminCatalogDesign('', id, {
+        name,
+        category,
+        stitchCount,
+        tags,
+        file,
+        assetUrl,
+        removeBg,
+      });
+      if (res?.catalog) applyBackendCatalog(res.catalog);
+      showToast(`Updated "${res?.design?.name || name}"`);
+      return res?.design;
+    },
+    [adminAuthReady, applyBackendCatalog, showToast],
+  );
+
+  const deleteCatalogDesignOnBackend = useCallback(
+    async (id, label = '') => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to delete designs.');
+      }
+      const res = await deleteAdminCatalogDesign('', id);
+      if (res?.catalog) applyBackendCatalog(res.catalog);
+      const displayLabel = label || id;
+      if (res?.deleted?.was_custom) {
+        showToast(`Permanently deleted "${displayLabel}"`);
+      } else {
+        showToast(`Deleted "${displayLabel}" from storefront`, {
+          label: 'Undo',
+          onClick: async () => {
+            try {
+              const restored = await restoreAdminCatalogDesigns('', id);
+              if (restored?.catalog) applyBackendCatalog(restored.catalog);
+              showToast(`Restored "${displayLabel}"`);
+            } catch {
+              // ignore
+            }
+          },
+        });
+      }
+      return res;
+    },
+    [adminAuthReady, applyBackendCatalog, showToast],
+  );
+
+  const restoreCatalogDesignsOnBackend = useCallback(
+    async (designId = null) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to restore designs.');
+      }
+      const res = await restoreAdminCatalogDesigns('', designId);
+      if (res?.catalog) applyBackendCatalog(res.catalog);
+      showToast('Restored removed default vault designs');
+    },
+    [adminAuthReady, applyBackendCatalog, showToast],
+  );
+
+  // ADMIN: Update live pricing, fabrics, delivery & announcement settings
+  const updateStoreSettings = useCallback(
+    (nextSettings) => {
+      setStoreSettings((prev) => ({ ...prev, ...nextSettings }));
+      showToast('Updated storefront settings');
+    },
+    [showToast],
+  );
+
+  const resetStoreSettings = useCallback(() => {
+    setStoreSettings(DEFAULT_STORE_SETTINGS);
+    showToast('Reset storefront settings to defaults');
+  }, [showToast]);
+
+  // Passwordless Email Sign-In (no password required)
+  const signInWithEmail = useCallback(
+    (email, { silent = false } = {}) => {
+      const cleaned = String(email || '').trim().toLowerCase();
+      if (!cleaned) return false;
+      setUserEmail(cleaned);
+      setEmailModalOpen(false);
+      if (!silent) {
+        showToast(`Signed in as ${cleaned}`);
+      }
+      return true;
+    },
+    [showToast],
+  );
+
+  const signOutEmail = useCallback(() => {
+    setUserEmail('');
+    setEmailModalOpen(false);
+    showToast('Signed out');
+  }, [showToast]);
+
+  // Record placed batch orders so studio owner can email customers to confirm
+  const recordOrder = useCallback((orderRecord) => {
+    setOrders((prev) => [
+      {
+        ...orderRecord,
+        createdAt: new Date().toISOString(),
+        emailConfirmed: false,
+      },
+      ...prev,
+    ]);
+  }, []);
+
+  const toggleOrderConfirmed = useCallback((orderNumber) => {
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.orderNumber === orderNumber ? { ...o, emailConfirmed: !o.emailConfirmed } : o,
+      ),
+    );
+  }, []);
+
+  // Derived active embroidery slots (0 to 3 items)
+  const activeEmbroiderySlots = useMemo(() => {
+    return livePlacements
+      .map((p) => {
+        const dId = slotDesigns[p.id];
+        if (!dId) return null;
+        const design = resolveDesign(dId);
+        if (!design) return null;
+        return { placement: p, design };
+      })
+      .filter(Boolean);
+  }, [livePlacements, slotDesigns, resolveDesign]);
+
+  const currentGarment = liveGarments[garmentId] || liveGarments.hoodie;
+  const currentColor = getColorById(colorId);
+  const currentPlacement = getLivePlacementById(activeSlot);
+  const activeDesignId = slotDesigns[activeSlot] || activeEmbroiderySlots[0]?.design.id || allDesigns[0]?.id || 'MI-001';
+  const currentDesign = resolveDesign(activeDesignId) || allDesigns[0];
+
+  // Dynamic price combining live backend stitch-based pricing when an AI design is active
+  const currentPrice = useMemo(() => {
+    const aiSlots = activeEmbroiderySlots.filter((s) => s.design?.isAiDigitized);
+    if (aiSlots.length === 0) {
+      return computeMultiSlotPrice(garmentId, slotDesigns, storeSettings);
+    }
+    let total = currentGarment.price;
+    const presetSlots = activeEmbroiderySlots.filter((s) => !s.design?.isAiDigitized);
+    for (const s of aiSlots) {
+      if (s.design.pricing?.embroidery_subtotal_npr != null) {
+        total += Number(s.design.pricing.embroidery_subtotal_npr);
+      } else if (backendPricingRules) {
+        total += Number(backendPricingRules.setup_customization_fee || 150);
+      }
+    }
+    for (const s of presetSlots) {
+      total += s.placement.id === 'back-print'
+        ? Number(storeSettings.backAddonPrice ?? 350)
+        : Number(storeSettings.extraChestPrice ?? 250);
+    }
+    return Math.round(total);
+  }, [activeEmbroiderySlots, garmentId, slotDesigns, storeSettings, currentGarment.price, backendPricingRules]);
+
+  const unapprovedAiSlot = useMemo(
+    () =>
+      activeEmbroiderySlots.find(
+        (s) => s.design?.isAiDigitized && (!s.design.validationReport?.valid || !s.design.approved),
+      ) || null,
+    [activeEmbroiderySlots],
+  );
+
+  const addCurrentToCart = useCallback(() => {
+    if (unapprovedAiSlot) {
+      showToast(
+        !unapprovedAiSlot.design.validationReport?.valid
+          ? `Digitize and validate "${unapprovedAiSlot.design.name}" before adding to bag.`
+          : `Approve the stitch simulation for "${unapprovedAiSlot.design.name}" before adding to bag.`,
+      );
+      return;
+    }
+
+    const slotSignature =
+      activeEmbroiderySlots.length > 0
+        ? activeEmbroiderySlots.map((s) => `${s.placement.id}:${s.design.id}`).join('|')
+        : 'plain-blank';
+    const cartKey = `${garmentId}__${colorId}__${size}__${slotSignature}`;
+
+    const embroiderySlotsPayload = activeEmbroiderySlots.map((s) => ({
+      placementId: s.placement.id,
+      placementName: s.placement.name,
+      designId: s.design.id,
+      aiDesignId: s.design.isAiDigitized ? s.design.aiDesignId : null,
+      designName: s.design.name,
+      designCategory: s.design.category,
+      stitchCount: s.design.stitchCount || null,
+      widthMm: s.design.widthMm || null,
+      heightMm: s.design.heightMm || null,
+      threads: s.design.threads || null,
+      approved: s.design.isAiDigitized ? Boolean(s.design.approved) : true,
+    }));
+
+    const primary = embroiderySlotsPayload[0];
+    const itemPayload = {
+      cartKey,
+      garmentId,
+      garmentName: currentGarment.name,
+      colorId,
+      colorName: currentColor.name,
+      colorHex: currentColor.hex,
+      isDarkFabric: currentColor.isDark,
+      size,
+      placementId: primary ? primary.placementId : 'plain-blank',
+      placementName:
+        activeEmbroiderySlots.length > 0
+          ? activeEmbroiderySlots.map((s) => s.placement.name).join(' + ')
+          : 'Plain blank (no embroidery)',
+      designId: primary ? primary.designId : null,
+      designName:
+        embroiderySlotsPayload.length === 0
+          ? 'Plain blank'
+          : embroiderySlotsPayload.length === 1
+          ? primary.designName
+          : `${embroiderySlotsPayload.length} custom stitches`,
+      embroiderySlots: embroiderySlotsPayload,
+      unitPrice: currentPrice,
+      quantity: 1,
+    };
+
+    setCart((prev) => {
+      const existing = prev.find((i) => i.cartKey === cartKey);
+      if (existing) {
+        return prev.map((i) =>
+          i.cartKey === cartKey ? { ...i, quantity: i.quantity + 1 } : i,
+        );
+      }
+      return [itemPayload, ...prev];
+    });
+
+    const stitchLabel =
+      activeEmbroiderySlots.length === 0
+        ? 'plain blank'
+        : `${activeEmbroiderySlots.length} ${
+            activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'
+          }`;
+
+    showToast(`Added ${currentGarment.shortName} (${stitchLabel}, Size ${size}) to bag`, {
+      label: 'Open bag',
+      onClick: () => setCartOpen(true),
+    });
+  }, [
+    unapprovedAiSlot,
+    activeEmbroiderySlots,
+    garmentId,
+    colorId,
+    size,
+    currentGarment,
+    currentColor,
+    currentPrice,
+    showToast,
+  ]);
+
+  // Add a curated pre-made hoodie or T-shirt straight to the shopping bag
+  const addPremadeToCart = useCallback(
+    (product, selectedSize = 'L') => {
+      if (!product) return;
+      const g = liveGarments[product.garmentId] || liveGarments.hoodie;
+      const c = getColorById(product.colorId);
+      const slotsPayload = livePlacements
+        .map((p) => {
+          const dId = product.slotDesigns?.[p.id];
+          if (!dId) return null;
+          const design = resolveDesign(dId);
+          if (!design) return null;
+          return {
+            placementId: p.id,
+            placementName: p.name,
+            designId: design.id,
+            aiDesignId: null,
+            designName: design.name,
+            designCategory: design.category,
+            stitchCount: design.stitchCount || null,
+            approved: true,
+          };
+        })
+        .filter(Boolean);
+
+      const unitPrice = computeMultiSlotPrice(
+        product.garmentId,
+        product.slotDesigns,
+        storeSettings,
+      );
+      const slotSignature =
+        slotsPayload.length > 0
+          ? slotsPayload.map((s) => `${s.placementId}:${s.designId}`).join('|')
+          : 'plain-blank';
+      const cartKey = `premade__${product.id}__${selectedSize}__${slotSignature}`;
+      const primary = slotsPayload[0];
+
+      const itemPayload = {
+        cartKey,
+        premadeId: product.id,
+        garmentId: product.garmentId,
+        garmentName: product.name,
+        colorId: c.id,
+        colorName: c.name,
+        colorHex: c.hex,
+        isDarkFabric: c.isDark,
+        size: selectedSize,
+        placementId: primary ? primary.placementId : 'plain-blank',
+        placementName:
+          slotsPayload.length > 0
+            ? slotsPayload.map((s) => s.placementName).join(' + ')
+            : 'Plain blank',
+        designId: primary ? primary.designId : null,
+        designName:
+          slotsPayload.length === 1
+            ? primary.designName
+            : `${slotsPayload.length} curated stitches`,
+        embroiderySlots: slotsPayload,
+        unitPrice,
+        quantity: 1,
+      };
+
+      setCart((prev) => {
+        const existing = prev.find((i) => i.cartKey === cartKey);
+        if (existing) {
+          return prev.map((i) =>
+            i.cartKey === cartKey ? { ...i, quantity: i.quantity + 1 } : i,
+          );
+        }
+        return [itemPayload, ...prev];
+      });
+
+      showToast(`Added ${product.name} (Size ${selectedSize}) to bag`, {
+        label: 'Open bag',
+        onClick: () => setCartOpen(true),
+      });
+    },
+    [liveGarments, livePlacements, resolveDesign, storeSettings, showToast],
+  );
+
+  // Load any pre-made garment directly into the Customizer so shoppers can tweak it
+  const loadPremadeIntoCustomizer = useCallback(
+    (product, selectedSize = 'L') => {
+      if (!product) return;
+      setGarmentId(product.garmentId);
+      setColorId(product.colorId);
+      setSize(selectedSize);
+      setSlotDesigns({
+        'left-chest': product.slotDesigns?.['left-chest'] || null,
+        'center-chest': product.slotDesigns?.['center-chest'] || null,
+        'back-print': product.slotDesigns?.['back-print'] || null,
+      });
+      const firstActive =
+        (product.defaultView === 'back' && product.slotDesigns?.['back-print']
+          ? 'back-print'
+          : null) ||
+        ['left-chest', 'center-chest', 'back-print'].find((k) =>
+          Boolean(product.slotDesigns?.[k]),
+        ) ||
+        'left-chest';
+      setActiveSlot(firstActive);
+      showToast(`Loaded "${product.name}" into customizer`);
+      const el = document.getElementById('customize');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    },
+    [showToast],
+  );
+
+  const updateQuantity = useCallback((cartKey, delta) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.cartKey === cartKey
+            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  }, []);
+
+  const removeItem = useCallback((cartKey) => {
+    setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setCart([]);
+  }, []);
+
+  const itemCount = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart],
+  );
+
+  const subtotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [cart],
+  );
+
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme,
+      toggleTheme,
+      garmentId,
+      setGarmentId,
+      colorId,
+      setColorId,
+      size,
+      setSize,
+      liveGarments,
+      liveGarmentList,
+      livePlacements,
+      storeSettings,
+      backendPricingRules,
+      setBackendPricingRules,
+      backendHoops,
+      backendCatalogSynced,
+      adminUser,
+      adminAuthReady,
+      adminAuthChecked,
+      refreshAdminSession,
+      signInAdmin,
+      signOutAdmin,
+      uploadCatalogDesignToBackend,
+      updateCatalogDesignOnBackend,
+      deleteCatalogDesignOnBackend,
+      restoreCatalogDesignsOnBackend,
+      aiDesigns,
+      syncAiDesignToSlot,
+      unapprovedAiSlot,
+      updateStoreSettings,
+      resetStoreSettings,
+      slotDesigns,
+      activeSlot,
+      placementId: activeSlot,
+      setPlacementId: selectPlacementSlot,
+      selectPlacementSlot,
+      togglePlacementSlot,
+      activeEmbroiderySlots,
+      designId: activeDesignId,
+      setDesignId,
+      allDesigns,
+      customDesigns,
+      designEdits,
+      removedDesignIds,
+      addCustomDesign,
+      updateDesign,
+      removeDesign,
+      restoreAllRemoved,
+      resolveDesign,
+      currentGarment,
+      currentColor,
+      currentPlacement,
+      currentDesign,
+      currentPrice,
+      cart,
+      itemCount,
+      subtotal,
+      cartOpen,
+      setCartOpen,
+      adminOpen,
+      setAdminOpen,
+      userEmail,
+      emailModalOpen,
+      setEmailModalOpen,
+      signInWithEmail,
+      signOutEmail,
+      orders,
+      recordOrder,
+      toggleOrderConfirmed,
+      addCurrentToCart,
+      addPremadeToCart,
+      loadPremadeIntoCustomizer,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      toast,
+      showToast,
+      dismissToast: () => setToast(null),
+    }),
+    [
+      theme,
+      setTheme,
+      toggleTheme,
+      garmentId,
+      colorId,
+      size,
+      liveGarments,
+      liveGarmentList,
+      livePlacements,
+      storeSettings,
+      backendPricingRules,
+      backendHoops,
+      backendCatalogSynced,
+      adminUser,
+      adminAuthReady,
+      adminAuthChecked,
+      refreshAdminSession,
+      signInAdmin,
+      signOutAdmin,
+      uploadCatalogDesignToBackend,
+      updateCatalogDesignOnBackend,
+      deleteCatalogDesignOnBackend,
+      restoreCatalogDesignsOnBackend,
+      aiDesigns,
+      syncAiDesignToSlot,
+      unapprovedAiSlot,
+      updateStoreSettings,
+      resetStoreSettings,
+      slotDesigns,
+      activeSlot,
+      selectPlacementSlot,
+      togglePlacementSlot,
+      activeEmbroiderySlots,
+      activeDesignId,
+      setDesignId,
+      allDesigns,
+      customDesigns,
+      designEdits,
+      removedDesignIds,
+      addCustomDesign,
+      updateDesign,
+      removeDesign,
+      restoreAllRemoved,
+      resolveDesign,
+      currentGarment,
+      currentColor,
+      currentPlacement,
+      currentDesign,
+      currentPrice,
+      cart,
+      itemCount,
+      subtotal,
+      cartOpen,
+      adminOpen,
+      userEmail,
+      emailModalOpen,
+      signInWithEmail,
+      signOutEmail,
+      orders,
+      recordOrder,
+      toggleOrderConfirmed,
+      addCurrentToCart,
+      addPremadeToCart,
+      loadPremadeIntoCustomizer,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      toast,
+      showToast,
+    ],
+  );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) {
+    throw new Error('useStore must be used inside StoreProvider');
+  }
+  return ctx;
+}

@@ -1,0 +1,42 @@
+# Secrets & local environment files (NEVER commit)
+.env
+.env.*
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Private database, uploads, stitch files, dev outbox & ONNX models
+backend/storage/
+
+# Dependencies
+node_modules/
+tools/lilo/node_modules/
+tools/lilo/**/node_modules/
+backend/.venv/
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Build outputs & logs
+dist/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Huge Windows-only binaries & stray/local workspace folders
+tools/inkstitch/
+Microsoft/
+.agents/
+SKILL.md
+SKILLS.md
+3d.md
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

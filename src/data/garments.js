@@ -1,0 +1,220 @@
+export const GARMENTS = {
+  tshirt: {
+    id: 'tshirt',
+    name: 'Oversized T-shirt',
+    shortName: 'T-shirt',
+    price: 1499,
+    fabric: '280 GSM combed cotton',
+    fitNote: 'Drop shoulder, wide boxy cut, thick ribbed collar',
+    sizeChart: {
+      S: { chestCm: 54, lengthCm: 69, shoulderCm: 51 },
+      M: { chestCm: 57, lengthCm: 72, shoulderCm: 54 },
+      L: { chestCm: 60, lengthCm: 75, shoulderCm: 57 },
+      XL: { chestCm: 64, lengthCm: 78, shoulderCm: 60 },
+    },
+  },
+  hoodie: {
+    id: 'hoodie',
+    name: 'Heavyweight Hoodie',
+    shortName: 'Hoodie',
+    price: 2899,
+    fabric: '440 GSM loopback fleece',
+    fitNote: 'Structured double hood, kangaroo pocket, heavyweight cuffs',
+    sizeChart: {
+      S: { chestCm: 58, lengthCm: 67, shoulderCm: 55 },
+      M: { chestCm: 61, lengthCm: 70, shoulderCm: 58 },
+      L: { chestCm: 64, lengthCm: 73, shoulderCm: 61 },
+      XL: { chestCm: 68, lengthCm: 76, shoulderCm: 64 },
+    },
+  },
+};
+
+export const GARMENT_LIST = [GARMENTS.tshirt, GARMENTS.hoodie];
+
+export const COLORS = [
+  {
+    id: 'black',
+    name: 'Pitch Black',
+    hex: '#141517',
+    shadeHex: '#0A0B0D',
+    highlightHex: '#282A2F',
+    stitchBorder: 'rgba(255,255,255,0.14)',
+    isDark: true,
+  },
+  {
+    id: 'off-white',
+    name: 'Off-White',
+    hex: '#ECEAE2',
+    shadeHex: '#DDD9CE',
+    highlightHex: '#F7F6F1',
+    stitchBorder: 'rgba(0,0,0,0.12)',
+    isDark: false,
+  },
+  {
+    id: 'charcoal',
+    name: 'Charcoal',
+    hex: '#383B42',
+    shadeHex: '#27292E',
+    highlightHex: '#4E525B',
+    stitchBorder: 'rgba(255,255,255,0.16)',
+    isDark: true,
+  },
+  {
+    id: 'forest',
+    name: 'Forest Green',
+    hex: '#1D3B2F',
+    shadeHex: '#13271F',
+    highlightHex: '#2D5444',
+    stitchBorder: 'rgba(255,255,255,0.16)',
+    isDark: true,
+  },
+];
+
+export const SIZES = ['S', 'M', 'L', 'XL'];
+
+export const MAX_EMBROIDERY_SLOTS = 3;
+
+export const PLACEMENTS = [
+  {
+    id: 'left-chest',
+    name: 'Left chest',
+    roleLabel: 'Classic logo spot',
+    sizeSpec: '9 x 9 cm',
+    description: 'Wearer’s left chest where streetwear logos sit',
+    view: 'front',
+    extraPrice: 0,
+    addonPrice: 200,
+    defaultDesignId: 'MI-001',
+  },
+  {
+    id: 'center-chest',
+    name: 'Center chest',
+    roleLabel: 'Front centerpiece',
+    sizeSpec: '20 x 20 cm',
+    description: 'Centered mid-chest front stitch',
+    view: 'front',
+    extraPrice: 0,
+    addonPrice: 250,
+    defaultDesignId: 'MI-020',
+  },
+  {
+    id: 'back-print',
+    name: 'Back print',
+    roleLabel: 'Full-back graphic',
+    sizeSpec: '28 x 28 cm',
+    description: 'Large high-density embroidery across the back',
+    view: 'back',
+    extraPrice: 200,
+    addonPrice: 350,
+    defaultDesignId: 'MI-013',
+  },
+];
+
+export const PAYMENT_METHODS = [
+  {
+    id: 'esewa',
+    name: 'eSewa',
+    detail: 'Instant wallet verification on order confirmation',
+  },
+  {
+    id: 'khalti',
+    name: 'Khalti',
+    detail: 'Pay via Khalti wallet or linked Nepal bank',
+  },
+  {
+    id: 'cod',
+    name: 'Cash on delivery',
+    detail: 'Pay in cash when your weekend drop arrives',
+  },
+];
+
+export function formatNPR(amount) {
+  return `NPR ${Number(amount).toLocaleString('en-IN')}`;
+}
+
+export function getColorById(id) {
+  return COLORS.find((c) => c.id === id) || COLORS[0];
+}
+
+export function getPlacementById(id) {
+  return PLACEMENTS.find((p) => p.id === id) || PLACEMENTS[0];
+}
+
+export const DEFAULT_STORE_SETTINGS = {
+  tshirtPrice: 1499,
+  tshirtFabric: '280 GSM combed cotton',
+  hoodiePrice: 2899,
+  hoodieFabric: '440 GSM loopback fleece',
+  extraChestPrice: 250,
+  backSoloPrice: 200,
+  backAddonPrice: 350,
+  deliveryFee: 150,
+  freeDeliveryThreshold: 2500,
+  announcementOverride: '',
+};
+
+export function buildLiveGarments(settings = DEFAULT_STORE_SETTINGS) {
+  return {
+    tshirt: {
+      ...GARMENTS.tshirt,
+      price: Number(settings.tshirtPrice) || GARMENTS.tshirt.price,
+      fabric: settings.tshirtFabric?.trim() || GARMENTS.tshirt.fabric,
+    },
+    hoodie: {
+      ...GARMENTS.hoodie,
+      price: Number(settings.hoodiePrice) || GARMENTS.hoodie.price,
+      fabric: settings.hoodieFabric?.trim() || GARMENTS.hoodie.fabric,
+    },
+  };
+}
+
+export function buildLivePlacements(settings = DEFAULT_STORE_SETTINGS) {
+  const extraChest = Number(settings.extraChestPrice ?? 250);
+  const backSolo = Number(settings.backSoloPrice ?? 200);
+  const backAddon = Number(settings.backAddonPrice ?? 350);
+
+  return PLACEMENTS.map((p) => {
+    if (p.id === 'center-chest') return { ...p, addonPrice: extraChest };
+    if (p.id === 'left-chest') return { ...p, addonPrice: extraChest };
+    if (p.id === 'back-print') return { ...p, extraPrice: backSolo, addonPrice: backAddon };
+    return p;
+  });
+}
+
+export function computeItemPrice(garmentId, placementId, settings = DEFAULT_STORE_SETTINGS) {
+  const garments = buildLiveGarments(settings);
+  const placements = buildLivePlacements(settings);
+  const garment = garments[garmentId] || garments.hoodie;
+  const placement = placements.find((p) => p.id === placementId) || placements[0];
+  return garment.price + (placement.extraPrice || 0);
+}
+
+/**
+ * Computes total garment price in NPR for 0 to 3 active embroidery placements.
+ */
+export function computeMultiSlotPrice(garmentId, slotDesigns, settings = DEFAULT_STORE_SETTINGS) {
+  const garments = buildLiveGarments(settings);
+  const garment = garments[garmentId] || garments.hoodie;
+  const activeIds = PLACEMENTS.map((p) => p.id).filter((id) => Boolean(slotDesigns?.[id]));
+
+  if (activeIds.length === 0) return garment.price;
+  if (activeIds.length === 1) {
+    return computeItemPrice(garmentId, activeIds[0], settings);
+  }
+
+  let total = garment.price;
+  const hasFront = activeIds.includes('left-chest') || activeIds.includes('center-chest');
+  const frontCount =
+    (activeIds.includes('left-chest') ? 1 : 0) + (activeIds.includes('center-chest') ? 1 : 0);
+
+  if (frontCount === 2) {
+    total += Number(settings.extraChestPrice ?? 250);
+  }
+  if (activeIds.includes('back-print')) {
+    total += hasFront
+      ? Number(settings.backAddonPrice ?? 350)
+      : Number(settings.backSoloPrice ?? 200);
+  }
+
+  return total;
+}
