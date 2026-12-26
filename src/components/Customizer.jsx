@@ -10,6 +10,8 @@ import {
   Plus,
   X,
   Sparkles,
+  ArrowDown,
+  ArrowUp,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -51,6 +53,7 @@ export function Customizer() {
     currentPrice,
     unapprovedAiSlot,
     addCurrentToCart,
+    showToast,
   } = useStore();
 
   const [viewMode, setViewMode] = useState('both'); // 'both' | 'front' | 'back'
@@ -58,9 +61,47 @@ export function Customizer() {
   const [artworkMode, setArtworkMode] = useState('vault'); // 'vault' | 'ai-upload'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [pickerFlash, setPickerFlash] = useState(false);
+  const [stageFlash, setStageFlash] = useState(false);
   const fileInputRef = useRef(null);
+  const previewStageRef = useRef(null);
+  const designPickerRef = useRef(null);
+  const flashTimerRef = useRef(null);
 
   const batch = useMemo(() => getBatchStatus(), []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  const jumpToDesignPicker = (placementId, shouldToggleEnable = false) => {
+    if (shouldToggleEnable) {
+      togglePlacementSlot(placementId);
+    } else {
+      selectPlacementSlot(placementId);
+    }
+    setPickerFlash(true);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setPickerFlash(false), 1400);
+    window.requestAnimationFrame(() => {
+      designPickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const handleConfirmAndViewPreview = () => {
+    const activeAssigned = slotDesigns[currentPlacement.id]
+      ? resolveDesign(slotDesigns[currentPlacement.id])
+      : resolveDesign(designId);
+    setStageFlash(true);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setStageFlash(false), 1400);
+    previewStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (activeAssigned) {
+      showToast(`Confirmed ${activeAssigned.name} on ${currentPlacement.name.toLowerCase()}`);
+    }
+  };
 
   // If user is in single-side view (front or back), auto-flip when switching slot; keep 'both' open if selected
   useEffect(() => {
@@ -108,7 +149,18 @@ export function Customizer() {
     });
   }, [allDesigns, searchQuery, selectedCategory]);
 
-  const visibleInlineDesigns = filteredDesigns.slice(0, 36);
+  const categoryCounts = useMemo(() => {
+    const counts = { All: allDesigns.length };
+    for (const d of allDesigns) {
+      counts[d.category] = (counts[d.category] || 0) + 1;
+    }
+    return counts;
+  }, [allDesigns]);
+
+  const visibleInlineDesigns = filteredDesigns;
+  const activeSlotDesign = slotDesigns[currentPlacement.id]
+    ? resolveDesign(slotDesigns[currentPlacement.id])
+    : resolveDesign(designId);
 
   const frontSlotCount = activeEmbroiderySlots.filter((s) => s.placement.view === 'front').length;
   const backSlotCount = activeEmbroiderySlots.filter((s) => s.placement.view === 'back').length;
@@ -146,8 +198,18 @@ export function Customizer() {
         {/* 12-Col Workbench Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT 7 COLS: Sticky Concrete Studio Stage */}
-          <div className="lg:col-span-7 lg:sticky lg:top-20">
-            <div className="rounded-md bg-[#EAECE8] dark:bg-[#222630] border border-[#D4D7D1] dark:border-[#282C36] fabric-weave overflow-hidden">
+          <div
+            id="customize-stage"
+            ref={previewStageRef}
+            className="lg:col-span-7 lg:sticky lg:top-20 scroll-mt-24"
+          >
+            <div
+              className={`rounded-md bg-[#EAECE8] dark:bg-[#222630] border fabric-weave overflow-hidden transition-shadow duration-300 ${
+                stageFlash
+                  ? 'border-[#1F4BFF] ring-2 ring-[#1F4BFF]'
+                  : 'border-[#D4D7D1] dark:border-[#282C36]'
+              }`}
+            >
               {/* Top Stage Controls */}
               <div className="px-4 sm:px-5 py-3.5 border-b border-[#D4D7D1] dark:border-[#2D323E] flex flex-wrap items-center justify-between gap-3 bg-[#EAECE8]/90 dark:bg-[#14161B]/95">
                 <div
@@ -405,7 +467,7 @@ export function Customizer() {
                 </span>
               </div>
               <p className="text-xs text-[#4B4F56] dark:text-[#A0A6B2] mb-3.5">
-                Add up to 3 stitches per garment. Select any active slot to change its artwork below.
+                Tap any placement to jump straight to the design picker, then confirm to jump back to your live garment view.
               </p>
 
               <div className="space-y-2.5">
@@ -426,11 +488,11 @@ export function Customizer() {
                           : 'border-[#D4D7D1] dark:border-[#282C36] bg-[#F7F7F5] dark:bg-[#14161B]'
                       }`}
                     >
-                      {/* Main clickable slot area: focuses/activates this placement */}
+                      {/* Main clickable slot area: selects placement & scrolls directly to design picker */}
                       <button
                         type="button"
-                        onClick={() => selectPlacementSlot(p.id)}
-                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                        onClick={() => jumpToDesignPicker(p.id, false)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group"
                       >
                         <div
                           className={`w-11 h-11 rounded shrink-0 flex items-center justify-center p-1.5 border ${
@@ -461,6 +523,10 @@ export function Customizer() {
                               ? `${assignedDesign.name} (${p.sizeSpec})`
                               : `Optional slot (${p.sizeSpec}, +${formatNPR(p.addonPrice)})`}
                           </p>
+                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#1F4BFF] dark:text-[#608CFF] group-hover:underline">
+                            <span>{isEnabled ? 'Choose design' : 'Add & choose design'}</span>
+                            <ArrowDown className="w-3 h-3" aria-hidden="true" />
+                          </span>
                         </div>
                       </button>
 
@@ -479,8 +545,8 @@ export function Customizer() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => togglePlacementSlot(p.id)}
-                          aria-label={`Add ${p.name} embroidery`}
+                          onClick={() => jumpToDesignPicker(p.id, true)}
+                          aria-label={`Add ${p.name} embroidery and choose design`}
                           className="px-3 py-1.5 rounded text-xs font-semibold bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-white transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -493,8 +559,14 @@ export function Customizer() {
               </div>
             </div>
 
-            {/* Step 4: Design Selector (Machine-Ready Vault OR AI Custom Embroidery Studio) */}
-            <div className="pb-6 border-b border-[#D4D7D1] dark:border-[#282C36]">
+            {/* Step 4: Design Selector (Full Machine-Ready Vault OR AI Custom Embroidery Studio) */}
+            <div
+              id="design-vault"
+              ref={designPickerRef}
+              className={`pb-6 border-b border-[#D4D7D1] dark:border-[#282C36] scroll-mt-24 rounded-md transition-all duration-300 ${
+                pickerFlash ? 'ring-2 ring-[#1F4BFF] ring-offset-4 ring-offset-[#F7F7F5] dark:ring-offset-[#0A0B0E]' : ''
+              }`}
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
                 <h3 className="font-display text-lg font-bold text-black dark:text-[#F5F6F3]">
                   4. Pick stitch for {currentPlacement.name.toLowerCase()}
@@ -517,12 +589,6 @@ export function Customizer() {
                       <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Quick PNG</span>
                     </button>
-                    <a
-                      href="#design-vault"
-                      className="text-xs font-semibold text-[#1F4BFF] dark:text-[#608CFF] hover:underline"
-                    >
-                      Open full {allDesigns.length} vault
-                    </a>
                   </div>
                 )}
               </div>
@@ -584,7 +650,9 @@ export function Customizer() {
 
                   {/* Category Tabs */}
                   <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Design categories">
-                    {DESIGN_CATEGORIES.map((cat) => {
+                    {DESIGN_CATEGORIES.filter(
+                      (cat) => cat === 'All' || (categoryCounts[cat] || 0) > 0,
+                    ).map((cat) => {
                       const active = cat === selectedCategory;
                       return (
                         <button
@@ -593,13 +661,13 @@ export function Customizer() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer tnum ${
                             active
                               ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
                               : 'bg-[#EAECE8] dark:bg-[#191C23] text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3]'
                           }`}
                         >
-                          {cat}
+                          {cat} ({categoryCounts[cat] || 0})
                         </button>
                       );
                     })}
@@ -607,7 +675,7 @@ export function Customizer() {
 
                   {/* Scrollable Stitch Grid */}
                   {visibleInlineDesigns.length > 0 ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[260px] overflow-y-auto pr-1 vault-scroll">
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[360px] overflow-y-auto pr-1 vault-scroll">
                       {visibleInlineDesigns.map((d) => {
                         const active = d.id === designId;
                         return (
@@ -667,14 +735,31 @@ export function Customizer() {
                     </div>
                   )}
 
-                  {filteredDesigns.length > visibleInlineDesigns.length && (
-                    <div className="mt-2.5 flex items-center justify-between text-xs text-[#4B4F56] dark:text-[#A0A6B2]">
-                      <span className="tnum">
-                        Showing {visibleInlineDesigns.length} of {filteredDesigns.length} matches
-                      </span>
-                      <a href="#design-vault" className="font-semibold text-black dark:text-[#F5F6F3] hover:underline">
-                        View all {filteredDesigns.length} below
-                      </a>
+                  {/* Confirm Selection & Jump Straight Back to Live Garment Viewing Stage */}
+                  {activeSlotDesign && (
+                    <div className="mt-3 p-3 rounded-md bg-white dark:bg-[#191C23] border border-[#1F4BFF]/50 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 rounded bg-[#141517] p-1 flex items-center justify-center shrink-0">
+                          <EmbroideryArtwork design={activeSlotDesign} withRelief={false} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#608CFF] leading-tight">
+                            {currentPlacement.name} selected
+                          </p>
+                          <p className="text-xs font-bold text-black dark:text-[#F5F6F3] truncate">
+                            {activeSlotDesign.name}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleConfirmAndViewPreview}
+                        className="px-4 py-2 rounded-full bg-[#1F4BFF] hover:bg-[#1438CC] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                        <span>Confirm & view {currentGarment.shortName.toLowerCase()}</span>
+                        <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
                     </div>
                   )}
                 </>

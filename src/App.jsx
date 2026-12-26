@@ -3,7 +3,6 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PremadeSection } from './components/PremadeSection';
 import { Customizer } from './components/Customizer';
-import { DesignVault } from './components/DesignVault';
 import { FitVisualizer3D } from './components/FitVisualizer3D';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
@@ -49,7 +48,6 @@ export default function App() {
           <Hero />
           <PremadeSection />
           <Customizer />
-          <DesignVault />
           <FitVisualizer3D />
           <HowItWorks />
         </main>

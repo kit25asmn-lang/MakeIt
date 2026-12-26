@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Search, Check } from 'lucide-react';
+import { Search, Check, ArrowUp, X } from 'lucide-react';
 import { DESIGN_CATEGORIES } from '../data/designs';
 import { useStore } from '../context/StoreContext';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
@@ -12,6 +12,7 @@ export function DesignVault() {
   const [category, setCategory] = useState('All');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [previewOnLight, setPreviewOnLight] = useState(false);
+  const [pickedDesign, setPickedDesign] = useState(null);
 
   const categoryCounts = useMemo(() => {
     const counts = {
@@ -44,13 +45,18 @@ export function DesignVault() {
 
   const handleSelectDesign = (design) => {
     setDesignId(design.id);
-    showToast(`Stitched ${design.name} onto ${currentPlacement.name.toLowerCase()}`, {
-      label: 'View preview',
-      onClick: () => {
-        const el = document.getElementById('customize');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      },
-    });
+    setPickedDesign(design);
+  };
+
+  const handleConfirmVaultDesign = () => {
+    if (pickedDesign) {
+      showToast(`Confirmed ${pickedDesign.name} on ${currentPlacement.name.toLowerCase()}`);
+    }
+    setPickedDesign(null);
+    const stage = document.getElementById('customize-stage') || document.getElementById('customize');
+    if (stage) {
+      stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   return (
@@ -248,7 +254,7 @@ export function DesignVault() {
               No embroidery designs found for "{search}"
             </p>
             <p className="mt-1 text-sm text-[#4B4F56] dark:text-[#A0A6B2]">
-              Try searching a theme like Oni, Nepal, Ramen, Skate, or switch back to All categories.
+              Try searching a theme like Dragon, Oni, Tiger, Tokyo, Samurai, Brush, or switch back to All categories.
             </p>
             <button
               type="button"
@@ -264,6 +270,48 @@ export function DesignVault() {
           </div>
         )}
       </div>
+
+      {/* Floating Confirm Bar when picking a design from the full vault below */}
+      {pickedDesign && (
+        <div
+          role="region"
+          aria-label="Confirm selected embroidery design"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl rounded-full bg-black dark:bg-[#191C23] text-white border border-white/15 dark:border-[#1F4BFF]/60 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[#141517] border border-white/15 p-1 flex items-center justify-center shrink-0">
+              <EmbroideryArtwork design={pickedDesign} withRelief={false} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] text-[#93B4FF] font-semibold leading-tight truncate">
+                Applied to {currentPlacement.name}
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-white truncate">
+                {pickedDesign.name}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleConfirmVaultDesign}
+              className="px-4 py-2 rounded-full bg-[#1F4BFF] hover:bg-[#1438CC] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Confirm & view garment</span>
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickedDesign(null)}
+              aria-label="Dismiss confirm bar"
+              className="p-1.5 rounded-full text-[#9DA3AE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
