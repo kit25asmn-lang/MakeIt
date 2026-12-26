@@ -1044,7 +1044,7 @@ def admin_email_auth_request(req: AdminEmailChallengeRequest, request: Request):
         mark_admin_challenge_used(challenge_id)
         raise HTTPException(
             status_code=502,
-            detail=f"Could not send admin verification email via SMTP: {exc}",
+            detail=f"Could not send admin verification email: {exc}",
         ) from exc
 
     return {

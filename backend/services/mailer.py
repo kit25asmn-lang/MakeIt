@@ -1,10 +1,17 @@
 from datetime import datetime, timezone
 from email.message import EmailMessage
+import json
 import smtplib
+import socket
+import ssl
 from typing import Any, Dict
+import urllib.error
+import urllib.request
 
 from config import (
     DEV_OUTBOX_DIR,
+    RESEND_API_KEY,
+    RESEND_FROM,
     SMTP_FROM,
     SMTP_HOST,
     SMTP_PASSWORD,
@@ -13,8 +20,84 @@ from config import (
 )
 
 
+def is_resend_configured() -> bool:
+    return bool(RESEND_API_KEY)
+
+
 def is_smtp_configured() -> bool:
     return bool(SMTP_HOST and SMTP_USER and SMTP_PASSWORD)
+
+
+def _send_via_resend(
+    *,
+    recipient_email: str,
+    subject: str,
+    plain_body: str,
+    html_body: str,
+) -> Dict[str, Any]:
+    """Send email over HTTPS (port 443) via Resend API — works on Railway/Render where SMTP ports are blocked."""
+    payload = json.dumps(
+        {
+            "from": RESEND_FROM or "MakeIt Studio <onboarding@resend.dev>",
+            "to": [recipient_email],
+            "subject": subject,
+            "text": plain_body,
+            "html": html_body,
+        }
+    ).encode("utf-8")
+
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "MakeIt-Studio/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+            if resp.status >= 400:
+                raise RuntimeError(f"Resend HTTP {resp.status}: {body}")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Resend API error ({exc.code}): {err_body}") from exc
+
+    return {
+        "delivery": "resend",
+        "sent": True,
+        "detail": f"Verification email sent to {recipient_email}. Check your inbox for the 6-digit code or link.",
+    }
+
+
+def _resolve_ipv4_host(host: str, port: int) -> str:
+    """Resolve IPv4 address explicitly so containers without IPv6 routing avoid [Errno 101]."""
+    try:
+        infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+        if infos:
+            return infos[0][4][0]
+    except OSError:
+        pass
+    return host
+
+
+class _IPv4SMTP(smtplib.SMTP):
+    """SMTP client that connects via IPv4 while preserving original hostname for TLS SNI/cert validation."""
+
+    def _get_socket(self, host, port, timeout):
+        ipv4 = _resolve_ipv4_host(host, port)
+        return socket.create_connection((ipv4, port), timeout, self.source_address)
+
+
+class _IPv4SMTP_SSL(smtplib.SMTP_SSL):
+    """SMTP_SSL client that connects via IPv4 while preserving original hostname for TLS SNI/cert validation."""
+
+    def _get_socket(self, host, port, timeout):
+        ipv4 = _resolve_ipv4_host(host, port)
+        raw = socket.create_connection((ipv4, port), timeout, self.source_address)
+        return self.context.wrap_socket(raw, server_hostname=host)
 
 
 def send_admin_verification_email(
@@ -71,7 +154,16 @@ def send_admin_verification_email(
   </body>
 </html>"""
 
-    # Always write a clean local audit preview when SMTP is not configured
+    # 1. Prefer HTTPS Email API (Resend, port 443) when configured — never blocked by Railway/Render SMTP firewalls
+    if is_resend_configured():
+        return _send_via_resend(
+            recipient_email=recipient_email,
+            subject=subject,
+            plain_body=plain_body,
+            html_body=html_body,
+        )
+
+    # 2. Local fallback when neither Resend nor SMTP is configured
     if not is_smtp_configured():
         ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         outbox_payload = (
@@ -95,12 +187,13 @@ def send_admin_verification_email(
             "sent": False,
             "outbox_file": "backend/storage/dev_outbox/latest_admin_verify.txt",
             "detail": (
-                "SMTP is not configured in backend/.env yet. Verification email was saved privately "
+                "Email provider is not configured yet. Verification email was saved privately "
                 "to backend/storage/dev_outbox/latest_admin_verify.txt (and printed in the backend terminal). "
-                "Add SMTP_USER and a Gmail App Password in backend/.env to deliver real emails to Gmail."
+                "Add RESEND_API_KEY (recommended on Railway) or SMTP_USER/SMTP_PASSWORD to deliver real emails."
             ),
         }
 
+    # 3. Direct SMTP delivery (with IPv4 fallback for containers without IPv6 routing)
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = SMTP_FROM or SMTP_USER
@@ -108,14 +201,15 @@ def send_admin_verification_email(
     msg.set_content(plain_body)
     msg.add_alternative(html_body, subtype="html")
 
+    context = ssl.create_default_context()
     if SMTP_PORT == 465:
-        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15) as smtp:
+        with _IPv4SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15, context=context) as smtp:
             smtp.login(SMTP_USER, SMTP_PASSWORD)
             smtp.send_message(msg)
     else:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as smtp:
+        with _IPv4SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as smtp:
             smtp.ehlo()
-            smtp.starttls()
+            smtp.starttls(context=context)
             smtp.ehlo()
             smtp.login(SMTP_USER, SMTP_PASSWORD)
             smtp.send_message(msg)
