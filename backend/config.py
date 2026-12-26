@@ -62,6 +62,7 @@ if PUBLIC_APP_URL and PUBLIC_APP_URL not in ALLOWED_ORIGINS:
 DIST_DIR = PROJECT_ROOT / "dist"
 _storage_dir_env = os.environ.get("STORAGE_DIR", "").strip()
 STORAGE_DIR = Path(_storage_dir_env).resolve() if _storage_dir_env else (BACKEND_DIR / "storage")
+STARTER_PACK_DIR = BACKEND_DIR / "starter_pack"
 DESIGNS_DIR = STORAGE_DIR / "designs"
 CATALOG_DIR = STORAGE_DIR / "catalog"
 PREMADE_DIR = STORAGE_DIR / "premade"

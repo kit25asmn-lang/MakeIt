@@ -7,7 +7,7 @@ const BATCH_STEPS = [
     timing: 'Monday to Friday',
     title: 'Pick and customize',
     description:
-      'Choose your heavyweight tee or hoodie blank, pick one of three placements, dial in your size on the 3D fit model, and select your embroidery from 312 designs before Friday 6 PM.',
+      'Choose your heavyweight tee or hoodie blank, pick up to three placements, dial in your size on the 3D fit model, and select from our Chinese, Korean & Anime embroidery vault (or upload your own artwork) before Friday 6 PM.',
   },
   {
     number: '2',

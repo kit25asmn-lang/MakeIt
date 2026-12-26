@@ -240,8 +240,14 @@ export function regionsToDesign(regions: Region[], threads: readonly ThreadEntry
         build: (id, name, threadId) => ({ id, name, kind: "fill", threadId, geometry: { shell, holes }, params: fillParams }),
       });
     };
-    // Shapes wider on average than a satin column are fills outright; the rest are cut per stroke.
-    const plan = meanWidth > SATIN_MAX_WIDTH_MM ? null : strokePlan(p.geom, strokeOpts);
+    // Shapes wider on average than a satin column — or intricate multi-hole outline webs whose
+    // straight-skeleton explodes cubically — are sewn cleanly as tatami fills instead.
+    const totalPts = shell.length + holes.reduce((acc, h) => acc + h.length, 0);
+    const tooComplexForSkeleton = holes.length > 6 || totalPts > 400;
+    const plan =
+      meanWidth > SATIN_MAX_WIDTH_MM || tooComplexForSkeleton
+        ? null
+        : strokePlan(p.geom, strokeOpts);
     if (!plan) return asFill();
     const n = plan.satins.length + plan.runs.length;
     for (const s of plan.satins) {

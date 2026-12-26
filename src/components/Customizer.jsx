@@ -95,9 +95,7 @@ export function Customizer() {
   const filteredDesigns = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return allDesigns.filter((d) => {
-      if (selectedCategory === 'Studio examples') {
-        if (!d.assetUrl) return false;
-      } else if (selectedCategory !== 'All' && d.category !== selectedCategory) {
+      if (selectedCategory !== 'All' && d.category !== selectedCategory) {
         return false;
       }
       if (!q) return true;
@@ -495,7 +493,7 @@ export function Customizer() {
               </div>
             </div>
 
-            {/* Step 4: Design Selector (312 Preset Vault OR AI Custom Embroidery Studio) */}
+            {/* Step 4: Design Selector (Machine-Ready Vault OR AI Custom Embroidery Studio) */}
             <div className="pb-6 border-b border-[#D4D7D1] dark:border-[#282C36]">
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
                 <h3 className="font-display text-lg font-bold text-black dark:text-[#F5F6F3]">

@@ -18,9 +18,11 @@ import {
   checkAdminSession,
   logoutAdmin,
   uploadAdminCatalogDesign,
+  uploadAdminCatalogPhotoAndDigitize,
   updateAdminCatalogDesign,
   deleteAdminCatalogDesign,
   restoreAdminCatalogDesigns,
+  pollJob,
   createAdminPremadeProduct,
   updateAdminPremadeProduct,
   deleteAdminPremadeProduct,
@@ -57,9 +59,9 @@ function getInitialTheme() {
 }
 
 const INITIAL_SLOT_DESIGNS = {
-  'left-chest': 'MI-001',
+  'left-chest': 'MI-KR-01',
   'center-chest': null,
-  'back-print': 'MI-013',
+  'back-print': 'MI-CN-01',
 };
 
 function loadJson(key, fallback) {
@@ -109,7 +111,9 @@ export function StoreProvider({ children }) {
   // Admin-managed persistent catalog CRUD & store settings
   const [customDesigns, setCustomDesigns] = useState(() => {
     const data = loadJson(CUSTOM_DESIGNS_KEY, []);
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data)
+      ? data.filter((d) => d && !String(d.id || '').startsWith('MI-PACK-'))
+      : [];
   });
   const [designEdits, setDesignEdits] = useState(() => {
     const data = loadJson(DESIGN_EDITS_KEY, {});
@@ -369,12 +373,15 @@ export function StoreProvider({ children }) {
     return [...customPremadeProducts, ...activeBuiltIns];
   }, [customPremadeProducts, premadeEdits, removedPremadeIds]);
 
-  // Combined live catalog (AI-digitized designs + admin-added + edited built-ins, minus removed built-ins)
+  // Combined live catalog (AI-digitized + admin-uploaded + 25 machine-ready built-ins, deduplicated by ID)
   const allDesigns = useMemo(() => {
     const removedSet = new Set(removedDesignIds);
-    const activeBuiltIns = DESIGNS.filter((d) => !removedSet.has(d.id)).map((d) => {
+    const customIds = new Set(customDesigns.map((d) => d.id));
+    const activeBuiltIns = DESIGNS.filter(
+      (d) => !removedSet.has(d.id) && !customIds.has(d.id),
+    ).map((d) => {
       const patch = designEdits[d.id];
-      return patch ? { ...d, ...patch, isEdited: true } : d;
+      return patch ? { ...d, ...patch } : d;
     });
     return [...aiDesigns, ...customDesigns, ...activeBuiltIns];
   }, [aiDesigns, customDesigns, designEdits, removedDesignIds]);
@@ -494,7 +501,7 @@ export function StoreProvider({ children }) {
         if (activeCount >= MAX_EMBROIDERY_SLOTS) return prev;
         const fallbackId = allDesigns.some((d) => d.id === slotMeta.defaultDesignId)
           ? slotMeta.defaultDesignId
-          : allDesigns[0]?.id || 'MI-001';
+          : allDesigns[0]?.id || 'MI-KR-01';
         return { ...prev, [slotMeta.id]: fallbackId };
       });
     },
@@ -525,7 +532,7 @@ export function StoreProvider({ children }) {
 
         const fallbackId = allDesigns.some((d) => d.id === slotMeta.defaultDesignId)
           ? slotMeta.defaultDesignId
-          : allDesigns[0]?.id || 'MI-001';
+          : allDesigns[0]?.id || 'MI-KR-01';
 
         setActiveSlot(slotMeta.id);
         return { ...prev, [slotMeta.id]: fallbackId };
@@ -713,6 +720,57 @@ export function StoreProvider({ children }) {
   }, [showToast]);
 
   // Backend-persisted Admin Catalog CRUD (SQLite + backend/storage/catalog/, HttpOnly cookie auth)
+  const uploadCatalogPhotoAndDigitizeOnBackend = useCallback(
+    async (
+      {
+        name,
+        category = 'Street',
+        tags = '',
+        targetWidthMm = 90,
+        maxColors = 6,
+        removeBg = true,
+        designIdOverride = '',
+        file = null,
+        selectNow = false,
+      },
+      onProgress = null,
+    ) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to upload and digitize designs.');
+      }
+      if (!file) {
+        throw new Error('Select a photo (PNG, JPG, WebP, or SVG) to convert into embroidery.');
+      }
+      const startRes = await uploadAdminCatalogPhotoAndDigitize('', {
+        name,
+        category,
+        tags,
+        targetWidthMm,
+        maxColors,
+        removeBg,
+        designIdOverride,
+        file,
+      });
+      const jobId = startRes?.job?.id;
+      if (!jobId) {
+        throw new Error('Backend did not return a digitization job ID.');
+      }
+      if (onProgress) onProgress(startRes.job);
+      const doneJob = await pollJob(jobId, onProgress, { intervalMs: 700, maxAttempts: 180 });
+      const result = doneJob?.result || {};
+      if (result.catalog) applyBackendCatalog(result.catalog);
+      if (selectNow && result.design?.id) {
+        setSlotDesigns((prev) => ({ ...prev, [activeSlot]: result.design.id }));
+      }
+      const stitchTxt = result.design?.stitchCount
+        ? ` (${Number(result.design.stitchCount).toLocaleString()} stitches)`
+        : '';
+      showToast(`Converted & published "${result.design?.name || name}"${stitchTxt}`);
+      return result.design;
+    },
+    [adminAuthReady, applyBackendCatalog, activeSlot, showToast],
+  );
+
   const uploadCatalogDesignToBackend = useCallback(
     async ({ name, category = 'Street', stitchCount = 12500, tags = '', file = null, assetUrl = '', removeBg = false, selectNow = true }) => {
       if (!adminAuthReady) {
@@ -1001,7 +1059,7 @@ export function StoreProvider({ children }) {
   const currentGarment = liveGarments[garmentId] || liveGarments.hoodie;
   const currentColor = getColorById(colorId);
   const currentPlacement = getLivePlacementById(activeSlot);
-  const activeDesignId = slotDesigns[activeSlot] || activeEmbroiderySlots[0]?.design.id || allDesigns[0]?.id || 'MI-001';
+  const activeDesignId = slotDesigns[activeSlot] || activeEmbroiderySlots[0]?.design.id || allDesigns[0]?.id || 'MI-KR-01';
   const currentDesign = resolveDesign(activeDesignId) || allDesigns[0];
 
   // Dynamic price combining live backend stitch-based pricing when an AI design is active
@@ -1288,6 +1346,7 @@ export function StoreProvider({ children }) {
       signInAdmin,
       signOutAdmin,
       uploadCatalogDesignToBackend,
+      uploadCatalogPhotoAndDigitizeOnBackend,
       updateCatalogDesignOnBackend,
       deleteCatalogDesignOnBackend,
       restoreCatalogDesignsOnBackend,
@@ -1380,6 +1439,7 @@ export function StoreProvider({ children }) {
       signInAdmin,
       signOutAdmin,
       uploadCatalogDesignToBackend,
+      uploadCatalogPhotoAndDigitizeOnBackend,
       updateCatalogDesignOnBackend,
       deleteCatalogDesignOnBackend,
       restoreCatalogDesignsOnBackend,

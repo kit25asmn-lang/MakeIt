@@ -1,425 +1,1745 @@
-/**
- * Centralized MakeIt Embroidery Vault (312 designs across 6 categories).
- *
- * Swapping in production embroidery assets:
- * Set `assetUrl` on any design entry (e.g. `/embroidery/MI-001.png` or a CDN URL).
- * The `EmbroideryArtwork` renderer automatically prefers `assetUrl` over the
- * built-in vector stitch artwork so real digitized embroidery previews can drop
- * in one by one or in bulk with zero component changes.
- */
+// 53 machine-ready Chinese, Korean, Anime, Street, and CJK Typography embroidery packs.
+// Every design has real pyembroidery-validated .PES, .DST, .JEF, and .EXP files
+// in backend/starter_pack/ ready for one-click download in /studio-admin.
 
 export const DESIGN_CATEGORIES = [
   'All',
-  'Studio examples',
-  'Minimal',
+  'Chinese',
+  'Korean',
   'Anime',
   'Street',
   'Typography',
-  'Retro',
-  'Abstract',
+  'Minimal',
 ];
 
-const FEATURED_SEEDS = [
-  // MINIMAL (6 featured)
+export const DESIGNS = [
   {
-    name: 'Himalayan Contour',
-    category: 'Minimal',
-    motif: 'himalaya',
-    colors: ['#F5F5F2', '#1F4BFF', '#94A3B8'],
-    stitchCount: 6800,
-    tags: ['nepal', 'mountain', 'everest', 'linework', 'clean', 'photo'],
-    assetUrl: '/embroidery/mi-001-himalaya.png',
+    "id": "MI-CN-01",
+    "name": "Ryuu Crimson Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "ryuu",
+      "anime",
+      "crimson",
+      "gold"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#feba35",
+      "#f0f0f0"
+    ],
+    "stitchCount": 20240,
+    "widthMm": 94.8,
+    "heightMm": 111.2,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-01_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Single Line Crane',
-    category: 'Minimal',
-    motif: 'crane',
-    colors: ['#F5F5F2', '#E11D48', '#CBD5E1'],
-    stitchCount: 5400,
-    tags: ['bird', 'origami', 'clean', 'zen'],
+    "id": "MI-CN-02",
+    "name": "Jade Coil Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "jade",
+      "emerald",
+      "streetwear"
+    ],
+    "palette": [
+      "#132b1a",
+      "#ba9800",
+      "#d0a660"
+    ],
+    "stitchCount": 17532,
+    "widthMm": 94.6,
+    "heightMm": 124.0,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-02_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Patan Spire',
-    category: 'Minimal',
-    motif: 'pagoda',
-    colors: ['#F59E0B', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 7200,
-    tags: ['kathmandu', 'nepal', 'temple', 'architecture'],
+    "id": "MI-CN-03",
+    "name": "Fenghuang Fire Phoenix",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "phoenix",
+      "fenghuang",
+      "fire",
+      "gold",
+      "anime",
+      "crest"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#e8a900",
+      "#008777"
+    ],
+    "stitchCount": 22349,
+    "widthMm": 96.6,
+    "heightMm": 93.0,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-03_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Bonsai Silhouette',
-    category: 'Minimal',
-    motif: 'bonsai',
-    colors: ['#34D399', '#D6D3D1', '#F5F5F2'],
-    stitchCount: 6200,
-    tags: ['tree', 'nature', 'botanical', 'calm'],
+    "id": "MI-CN-04",
+    "name": "Imperial Cloud Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "imperial",
+      "cloud",
+      "gold",
+      "jade"
+    ],
+    "palette": [
+      "#293133",
+      "#d0a660",
+      "#008777",
+      "#ed171f"
+    ],
+    "stitchCount": 26733,
+    "widthMm": 96.8,
+    "heightMm": 97.2,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-04_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Lunar Phase Stack',
-    category: 'Minimal',
-    motif: 'lunar',
-    colors: ['#F5F5F2', '#60A5FA', '#94A3B8'],
-    stitchCount: 4900,
-    tags: ['moon', 'space', 'celestial', 'minimal'],
+    "id": "MI-CN-05",
+    "name": "Imperial Banner Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "banner",
+      "imperial",
+      "gold",
+      "cobalt",
+      "crimson"
+    ],
+    "palette": [
+      "#0b3d91",
+      "#ffd911",
+      "#efe3b9",
+      "#c70156"
+    ],
+    "stitchCount": 24949,
+    "widthMm": 120.8,
+    "heightMm": 144.4,
+    "threadCount": 9,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-05_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 3.0)"
   },
   {
-    name: 'Endless Knot',
-    category: 'Minimal',
-    motif: 'knot',
-    colors: ['#FACC15', '#F5F5F2', '#FB7185'],
-    stitchCount: 7600,
-    tags: ['nepal', 'heritage', 'geometric', 'sacred'],
-  },
-
-  // ANIME (6 featured)
-  {
-    name: 'Chrome Oni',
-    category: 'Anime',
-    motif: 'oni',
-    colors: ['#EF4444', '#F5F5F2', '#FACC15'],
-    stitchCount: 15800,
-    tags: ['mask', 'demon', 'japanese', 'tokyo', 'photo'],
-    assetUrl: '/embroidery/mi-007-oni.png',
-  },
-  {
-    name: 'Koi Drift',
-    category: 'Anime',
-    motif: 'koi',
-    colors: ['#FB923C', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 14200,
-    tags: ['fish', 'water', 'wave', 'japanese'],
-  },
-  {
-    name: 'Cyber Kitsune',
-    category: 'Anime',
-    motif: 'kitsune',
-    colors: ['#F5F5F2', '#EF4444', '#1F4BFF'],
-    stitchCount: 14900,
-    tags: ['fox', 'mask', 'spirit', 'mecha'],
+    "id": "MI-CN-06",
+    "name": "Twelve-Symbol Imperial Crest",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "imperial",
+      "dragon",
+      "phoenix",
+      "crest",
+      "heritage",
+      "gold"
+    ],
+    "palette": [
+      "#ffd911",
+      "#095ba6",
+      "#ed171f",
+      "#7d6f00"
+    ],
+    "stitchCount": 15782,
+    "widthMm": 125.8,
+    "heightMm": 121.6,
+    "threadCount": 12,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-06_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
   },
   {
-    name: 'Midnight Ramen',
-    category: 'Anime',
-    motif: 'ramen',
-    colors: ['#FBBF24', '#EF4444', '#F5F5F2'],
-    stitchCount: 12400,
-    tags: ['food', 'noodles', 'bowl', 'late night'],
+    "id": "MI-CN-07",
+    "name": "Shanghai Crimson Lantern",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "lantern",
+      "shanghai",
+      "crimson",
+      "gold",
+      "festival",
+      "calligraphy"
+    ],
+    "palette": [
+      "#ed171f",
+      "#feba35",
+      "#ffd911",
+      "#fe9e32"
+    ],
+    "stitchCount": 10287,
+    "widthMm": 68.8,
+    "heightMm": 219.6,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-07_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC0 Public Domain)"
   },
   {
-    name: 'Katana Petal',
-    category: 'Anime',
-    motif: 'katana',
-    colors: ['#E2E8F0', '#F472B6', '#1F4BFF'],
-    stitchCount: 11800,
-    tags: ['sword', 'sakura', 'blade', 'samurai'],
+    "id": "MI-CN-08",
+    "name": "Qing Sun Dragon Medallion",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "medallion",
+      "qing",
+      "sun",
+      "gold",
+      "azure"
+    ],
+    "palette": [
+      "#ffd911",
+      "#0b3d91",
+      "#f0f0f0",
+      "#008777"
+    ],
+    "stitchCount": 25430,
+    "widthMm": 120.8,
+    "heightMm": 120.8,
+    "threadCount": 12,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-08_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
-    name: 'Mecha Eye',
-    category: 'Anime',
-    motif: 'mecha-eye',
-    colors: ['#38BDF8', '#F5F5F2', '#EF4444'],
-    stitchCount: 13200,
-    tags: ['cyberpunk', 'visor', 'robot', 'sci-fi'],
-  },
-
-  // STREET (6 featured)
-  {
-    name: 'Dragon Coil',
-    category: 'Street',
-    motif: 'dragon',
-    colors: ['#10B981', '#FACC15', '#F5F5F2'],
-    stitchCount: 17400,
-    tags: ['serpent', 'bold', 'skate', 'graffiti', 'photo'],
-    assetUrl: '/embroidery/mi-013-dragon.png',
-  },
-  {
-    name: 'Acid Melt Smile',
-    category: 'Street',
-    motif: 'melt-smile',
-    colors: ['#FACC15', '#1F4BFF', '#F5F5F2'],
-    stitchCount: 10900,
-    tags: ['smiley', 'drip', 'skate', 'underground'],
-  },
-  {
-    name: 'High Voltage Bolt',
-    category: 'Street',
-    motif: 'bolt',
-    colors: ['#3B82F6', '#FACC15', '#F5F5F2'],
-    stitchCount: 8400,
-    tags: ['lightning', 'electric', 'energy', 'punk'],
+    "id": "MI-CN-09",
+    "name": "Azure Heraldic Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "azure",
+      "crimson",
+      "heraldry",
+      "streetwear"
+    ],
+    "palette": [
+      "#0b3d91",
+      "#f0f0f0",
+      "#0e1f7c",
+      "#b2afd4"
+    ],
+    "stitchCount": 9210,
+    "widthMm": 134.2,
+    "heightMm": 82.4,
+    "threadCount": 8,
+    "assetUrl": "/api/starter-pack/assets/MI-CN-09_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
-    name: 'Barbed Heart',
-    category: 'Street',
-    motif: 'barbed-heart',
-    colors: ['#F43F5E', '#CBD5E1', '#F5F5F2'],
-    stitchCount: 11600,
-    tags: ['wire', 'y2k', 'grunge', 'love'],
+    "id": "MI-KR-01",
+    "name": "Seoul Mugunghwa Taegeuk",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "seoul",
+      "taegeuk",
+      "mugunghwa",
+      "crest",
+      "hangul",
+      "gold"
+    ],
+    "palette": [
+      "#d0a660",
+      "#f0f0f0",
+      "#0a55a3",
+      "#c70156"
+    ],
+    "stitchCount": 11930,
+    "widthMm": 115.6,
+    "heightMm": 116.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-01_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
   },
   {
-    name: 'Webbed Star',
-    category: 'Street',
-    motif: 'web-star',
-    colors: ['#F5F5F2', '#1F4BFF', '#94A3B8'],
-    stitchCount: 10200,
-    tags: ['spiderweb', 'y2k', 'chrome', 'star'],
+    "id": "MI-KR-02",
+    "name": "Baekho White Tiger",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "baekho",
+      "tiger",
+      "anime",
+      "white",
+      "cobalt",
+      "streetwear"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#0b3d91",
+      "#c70156"
+    ],
+    "stitchCount": 16838,
+    "widthMm": 93.4,
+    "heightMm": 89.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-02_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Kathmandu Skate Club',
-    category: 'Street',
-    motif: 'skate-deck',
-    colors: ['#F5F5F2', '#EF4444', '#FACC15'],
-    stitchCount: 12100,
-    tags: ['nepal', 'ktm', 'skateboard', 'crew'],
-  },
-
-  // TYPOGRAPHY (6 featured)
-  {
-    name: 'MakeIt Stitch Mark',
-    category: 'Typography',
-    motif: 'type-makeit',
-    colors: ['#F5F5F2', '#1F4BFF', '#94A3B8'],
-    stitchCount: 9200,
-    tags: ['brand', 'logo', 'wordmark', 'signature'],
-  },
-  {
-    name: 'KTM 44600 Postal',
-    category: 'Typography',
-    motif: 'type-ktm',
-    colors: ['#F5F5F2', '#EF4444', '#FACC15'],
-    stitchCount: 8700,
-    tags: ['kathmandu', 'nepal', 'zip', 'local', 'photo'],
-    assetUrl: '/embroidery/mi-020-ktm-44600.png',
-  },
-  {
-    name: 'Zero Signal',
-    category: 'Typography',
-    motif: 'type-signal',
-    colors: ['#38BDF8', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 9600,
-    tags: ['offline', 'genz', 'statement', 'bold'],
+    "id": "MI-KR-03",
+    "name": "Royal Bonghwang Phoenixes",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "bonghwang",
+      "phoenix",
+      "royal",
+      "gold",
+      "hibiscus",
+      "seoul"
+    ],
+    "palette": [
+      "#d0a660"
+    ],
+    "stitchCount": 8574,
+    "widthMm": 135.6,
+    "heightMm": 82.4,
+    "threadCount": 1,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-03_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
   },
   {
-    name: 'Made on Friday',
-    category: 'Typography',
-    motif: 'type-friday',
-    colors: ['#FACC15', '#F5F5F2', '#10B981'],
-    stitchCount: 8900,
-    tags: ['batch', 'weekend', 'drop', 'studio'],
+    "id": "MI-KR-04",
+    "name": "Gyeongbokgung Dancheong Art",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "dancheong",
+      "palace",
+      "seoul",
+      "floral",
+      "jade",
+      "traditional"
+    ],
+    "palette": [
+      "#000000",
+      "#ffd911",
+      "#66ba49",
+      "#4b6baf"
+    ],
+    "stitchCount": 21493,
+    "widthMm": 135.4,
+    "heightMm": 67.2,
+    "threadCount": 12,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-04_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
-    name: 'Still Loading 99%',
-    category: 'Typography',
-    motif: 'type-loading',
-    colors: ['#A78BFA', '#F5F5F2', '#38BDF8'],
-    stitchCount: 9100,
-    tags: ['digital', 'humor', 'internet', 'clean'],
+    "id": "MI-KR-05",
+    "name": "Joseon Plum Blossom Crest",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "joseon",
+      "ihwamun",
+      "plum",
+      "blossom",
+      "crimson",
+      "crest"
+    ],
+    "palette": [
+      "#ed171f"
+    ],
+    "stitchCount": 5053,
+    "widthMm": 100.8,
+    "heightMm": 100.8,
+    "threadCount": 1,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-05_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
   },
   {
-    name: 'No Rush Studio',
-    category: 'Typography',
-    motif: 'type-norush',
-    colors: ['#FB923C', '#F5F5F2', '#FACC15'],
-    stitchCount: 8300,
-    tags: ['slow fashion', 'craft', 'heavyweight'],
-  },
-
-  // RETRO (6 featured)
-  {
-    name: '808 Mixtape Cassette',
-    category: 'Retro',
-    motif: 'cassette',
-    colors: ['#F59E0B', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 13400,
-    tags: ['music', 'tape', '90s', 'hiphop', 'photo'],
-    assetUrl: '/embroidery/mi-025-cassette.png',
-  },
-  {
-    name: 'Horizon Grid Sun',
-    category: 'Retro',
-    motif: 'retro-sun',
-    colors: ['#FB7185', '#FACC15', '#38BDF8'],
-    stitchCount: 12900,
-    tags: ['synthwave', '80s', 'sunset', 'vapor'],
-  },
-  {
-    name: 'Pixel Arcade Heart',
-    category: 'Retro',
-    motif: 'pixel-heart',
-    colors: ['#EF4444', '#F5F5F2', '#F472B6'],
-    stitchCount: 7900,
-    tags: ['8bit', 'gaming', 'arcade', 'pixel'],
+    "id": "MI-KR-06",
+    "name": "Korean Empire Royal Seal",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "seal",
+      "stamp",
+      "calligraphy",
+      "crimson",
+      "joseon",
+      "vintage"
+    ],
+    "palette": [
+      "#ed171f"
+    ],
+    "stitchCount": 12414,
+    "widthMm": 100.8,
+    "heightMm": 100.4,
+    "threadCount": 1,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-06_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
-    name: 'CRT Static Smiley',
-    category: 'Retro',
-    motif: 'crt-tv',
-    colors: ['#34D399', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 11800,
-    tags: ['television', 'vhs', '90s', 'lofi'],
+    "id": "MI-KR-07",
+    "name": "Hwatu Red-Crowned Crane",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "hwatu",
+      "crane",
+      "sun",
+      "pine",
+      "vintage",
+      "card"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 18693,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-07_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
-    name: 'Vinyl Groove 45',
-    category: 'Retro',
-    motif: 'vinyl',
-    colors: ['#F5F5F2', '#EF4444', '#FACC15'],
-    stitchCount: 10600,
-    tags: ['record', 'music', 'dj', 'analog'],
+    "id": "MI-KR-08",
+    "name": "Shadow Panther Bolt",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "panther",
+      "athletic",
+      "anime",
+      "lightning",
+      "streetwear"
+    ],
+    "palette": [
+      "#000000",
+      "#0b3d91",
+      "#f0f0f0",
+      "#2584bb"
+    ],
+    "stitchCount": 7212,
+    "widthMm": 95.6,
+    "heightMm": 52.8,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-KR-08_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Checker Flag Flame',
-    category: 'Retro',
-    motif: 'checker-flame',
-    colors: ['#F5F5F2', '#FB923C', '#EF4444'],
-    stitchCount: 11400,
-    tags: ['racing', 'motorsport', 'vintage', 'y2k'],
-  },
-
-  // ABSTRACT (6 featured)
-  {
-    name: 'Wireframe Globe',
-    category: 'Abstract',
-    motif: 'globe',
-    colors: ['#38BDF8', '#F5F5F2', '#1F4BFF'],
-    stitchCount: 10500,
-    tags: ['world', 'grid', 'y2k', 'geometry'],
-  },
-  {
-    name: 'Contour Face Study',
-    category: 'Abstract',
-    motif: 'contour-face',
-    colors: ['#F5F5F2', '#FB923C', '#94A3B8'],
-    stitchCount: 8600,
-    tags: ['art', 'line', 'editorial', 'gallery'],
-  },
-  {
-    name: 'Spiral Vortex',
-    category: 'Abstract',
-    motif: 'spiral',
-    colors: ['#1F4BFF', '#F5F5F2', '#38BDF8'],
-    stitchCount: 11200,
-    tags: ['optical', 'hypnotic', 'curve', 'bold'],
+    "id": "MI-AN-01",
+    "name": "Cyber Emerald Dragon",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "dragon",
+      "cyber",
+      "mecha",
+      "emerald",
+      "flame"
+    ],
+    "palette": [
+      "#66ba49",
+      "#000000",
+      "#a8deeb",
+      "#f0f0f0"
+    ],
+    "stitchCount": 22755,
+    "widthMm": 93.8,
+    "heightMm": 108.8,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-01_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Chrome Butterfly',
-    category: 'Abstract',
-    motif: 'butterfly',
-    colors: ['#C084FC', '#F5F5F2', '#38BDF8'],
-    stitchCount: 13100,
-    tags: ['wings', 'symmetry', 'y2k', 'iridescent', 'photo'],
-    assetUrl: '/embroidery/mi-034-butterfly.png',
+    "id": "MI-AN-02",
+    "name": "Crimson Oni Demon",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "oni",
+      "demon",
+      "mask",
+      "japanese",
+      "tokyo"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#f0f0f0",
+      "#2a1301"
+    ],
+    "stitchCount": 16964,
+    "widthMm": 92.6,
+    "heightMm": 124.6,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-02_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Kinetic Wave Crest',
-    category: 'Abstract',
-    motif: 'wave',
-    colors: ['#3B82F6', '#F5F5F2', '#60A5FA'],
-    stitchCount: 12300,
-    tags: ['ocean', 'flow', 'curve', 'movement'],
+    "id": "MI-AN-03",
+    "name": "Ronin Katana Sun",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "samurai",
+      "ronin",
+      "katana",
+      "sakura"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#878787",
+      "#a8a8a8"
+    ],
+    "stitchCount": 8563,
+    "widthMm": 92.6,
+    "heightMm": 84.2,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-03_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
   {
-    name: 'Prism Fracture',
-    category: 'Abstract',
-    motif: 'prism',
-    colors: ['#F5F5F2', '#F43F5E', '#FACC15'],
-    stitchCount: 9800,
-    tags: ['triangle', 'crystal', 'bauhaus', 'shapes'],
+    "id": "MI-AN-04",
+    "name": "Shibuya Koi Wave",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "koi",
+      "wave",
+      "shibuya",
+      "japanese"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#293133",
+      "#fe370f",
+      "#000000"
+    ],
+    "stitchCount": 15030,
+    "widthMm": 94.8,
+    "heightMm": 99.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-04_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
   },
-];
-
-// Curated studio thread palettes + edition prefixes to generate 312 distinct catalog entries
-const EDITION_VARIANTS = [
-  { suffix: 'Cobalt Edition', colors: ['#1F4BFF', '#F5F5F2', '#93C5FD'], frame: 'ring', stitchDelta: 900 },
-  { suffix: 'Crimson Thread', colors: ['#EF4444', '#F5F5F2', '#FCA5A5'], frame: 'corner', stitchDelta: 650 },
-  { suffix: 'Solar Gold', colors: ['#FACC15', '#F5F5F2', '#FB923C'], frame: 'badge', stitchDelta: 1100 },
-  { suffix: 'Alpine Mint', colors: ['#10B981', '#F5F5F2', '#6EE7B7'], frame: 'stamp', stitchDelta: 800 },
-  { suffix: 'Ultraviolet', colors: ['#8B5CF6', '#F5F5F2', '#38BDF8'], frame: 'bar', stitchDelta: 750 },
-  { suffix: 'Monochrome Chalk', colors: ['#F5F5F2', '#94A3B8', '#CBD5E1'], frame: 'none', stitchDelta: -300 },
-  { suffix: 'Ember Orange', colors: ['#F97316', '#FACC15', '#F5F5F2'], frame: 'ring', stitchDelta: 950 },
-  { suffix: 'Electric Cyan', colors: ['#06B6D4', '#F5F5F2', '#1F4BFF'], frame: 'corner', stitchDelta: 600 },
-];
-
-const EXTRA_COLLECTIONS = [
-  { prefix: 'Patan', colors: ['#F59E0B', '#EF4444', '#F5F5F2'], frame: 'badge' },
-  { prefix: 'Thamel Night', colors: ['#38BDF8', '#F472B6', '#F5F5F2'], frame: 'ring' },
-  { prefix: 'Pokhara Mist', colors: ['#34D399', '#93C5FD', '#F5F5F2'], frame: 'corner' },
-  { prefix: 'Jhamsikhel', colors: ['#FB923C', '#F5F5F2', '#1F4BFF'], frame: 'stamp' },
-];
-
-function buildVault() {
-  const list = [];
-  let index = 1;
-
-  const formatId = (num) => `MI-${String(num).padStart(3, '0')}`;
-
-  // 1. Add all 36 signature handcrafted designs first (prioritizing the 6 real photo-stitch examples at the top of the catalog)
-  for (const seed of FEATURED_SEEDS) {
-    list.push({
-      id: formatId(index),
-      name: seed.name,
-      category: seed.category,
-      motif: seed.motif,
-      colors: seed.colors,
-      frame: 'none',
-      stitchCount: seed.stitchCount,
-      tags: seed.tags,
-      featured: true,
-      assetUrl: seed.assetUrl || null,
-    });
-    index += 1;
+  {
+    "id": "MI-AN-05",
+    "name": "Aero Wing Anime Flame",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "wing",
+      "bolt",
+      "flame",
+      "athletic",
+      "streetwear"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#0a55a3",
+      "#f0f0f0"
+    ],
+    "stitchCount": 9336,
+    "widthMm": 93.8,
+    "heightMm": 91.4,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-05_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
+  },
+  {
+    "id": "MI-AN-06",
+    "name": "Sakura Festival Hanafuda",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "sakura",
+      "cherry-blossom",
+      "hanafuda",
+      "tokyo",
+      "pink",
+      "card"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#ed171f",
+      "#915fac"
+    ],
+    "stitchCount": 27237,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-06_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-07",
+    "name": "Autumn Maple Spirit Deer",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "deer",
+      "maple",
+      "hanafuda",
+      "spirit",
+      "autumn",
+      "kyoto"
+    ],
+    "palette": [
+      "#2a1301",
+      "#f0f0f0",
+      "#feb343",
+      "#a8ddc4"
+    ],
+    "stitchCount": 27987,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-07_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-08",
+    "name": "Monarch Spirit Butterfly",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "butterfly",
+      "monarch",
+      "spirit",
+      "streetwear"
+    ],
+    "palette": [
+      "#000000",
+      "#686ab0",
+      "#d8ccc6",
+      "#0b3d91"
+    ],
+    "stitchCount": 13525,
+    "widthMm": 92.6,
+    "heightMm": 73.2,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-08_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Royalty-free MakeIt Studio Pack"
+  },
+  {
+    "id": "MI-AN-09",
+    "name": "Chakra Wind Shuriken",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "shuriken",
+      "chakra",
+      "shinobi",
+      "energy",
+      "ice-blue",
+      "ninja"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#a8deeb",
+      "#4b6baf",
+      "#000000"
+    ],
+    "stitchCount": 4820,
+    "widthMm": 110.6,
+    "heightMm": 110.4,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-09_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 3.0)"
+  },
+  {
+    "id": "MI-AN-10",
+    "name": "Shinobi Fuuma Shuriken",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "fuuma",
+      "shuriken",
+      "shinobi",
+      "rising-sun",
+      "crimson",
+      "ninja"
+    ],
+    "palette": [
+      "#ed171f",
+      "#a8a8a8",
+      "#000000",
+      "#878787"
+    ],
+    "stitchCount": 7907,
+    "widthMm": 110.2,
+    "heightMm": 110.2,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-10_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 3.0)"
+  },
+  {
+    "id": "MI-AN-11",
+    "name": "Great Wave Kanagawa",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "great-wave",
+      "kanagawa",
+      "hokusai",
+      "ukiyo-e",
+      "ocean",
+      "tokyo"
+    ],
+    "palette": [
+      "#d8ccc6",
+      "#0e1f7c",
+      "#134a76",
+      "#efe3b9"
+    ],
+    "stitchCount": 20803,
+    "widthMm": 150.8,
+    "heightMm": 106.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-11_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
+  },
+  {
+    "id": "MI-AN-12",
+    "name": "Crimson Mount Fuji",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "fuji",
+      "hokusai",
+      "crimson",
+      "ukiyo-e",
+      "mountain",
+      "japanese"
+    ],
+    "palette": [
+      "#293133",
+      "#d8ccc6",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 21961,
+    "widthMm": 145.8,
+    "heightMm": 94.4,
+    "threadCount": 6,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-12_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (Public Domain)"
+  },
+  {
+    "id": "MI-AN-13",
+    "name": "Wild Boar Spirit Hanafuda",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "boar",
+      "hanafuda",
+      "spirit",
+      "slayer",
+      "gold",
+      "crimson"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#2a1301",
+      "#ed171f",
+      "#feb343"
+    ],
+    "stitchCount": 31663,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-13_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-14",
+    "name": "Peony & Spirit Butterflies",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "peony",
+      "butterfly",
+      "hanafuda",
+      "crimson",
+      "gold",
+      "floral"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#ed171f",
+      "#2a1301",
+      "#66ba49"
+    ],
+    "stitchCount": 35216,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-14_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-15",
+    "name": "Rain & Willow Ronin",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "ronin",
+      "samurai",
+      "umbrella",
+      "hanafuda",
+      "willow",
+      "kyoto"
+    ],
+    "palette": [
+      "#a8ddc4",
+      "#2a1301",
+      "#f0f0f0",
+      "#b54c64"
+    ],
+    "stitchCount": 29891,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 9,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-15_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-16",
+    "name": "Hanafuda Fire Phoenix",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "phoenix",
+      "hanafuda",
+      "crimson",
+      "indigo",
+      "mythic",
+      "card"
+    ],
+    "palette": [
+      "#2a1301",
+      "#fee3c5",
+      "#ed171f",
+      "#66ba49"
+    ],
+    "stitchCount": 39042,
+    "widthMm": 95.8,
+    "heightMm": 156.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-16_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-AN-17",
+    "name": "Kendo Samurai Duel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "kendo",
+      "samurai",
+      "sword",
+      "duel",
+      "warrior",
+      "tokyo"
+    ],
+    "palette": [
+      "#134a76",
+      "#d8ccc6",
+      "#000000",
+      "#095ba6"
+    ],
+    "stitchCount": 14363,
+    "widthMm": 105.6,
+    "heightMm": 191.0,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-17_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Openverse / Rawpixel (CC0 Public Domain)"
+  },
+  {
+    "id": "MI-ST-01",
+    "name": "Apex Wildcat × Anime Flame",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "wildcat",
+      "panther",
+      "anime",
+      "crest",
+      "cobalt",
+      "crimson"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#0a55a3",
+      "#ed171f"
+    ],
+    "stitchCount": 12626,
+    "widthMm": 109.4,
+    "heightMm": 131.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-ST-01_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original x Wikimedia CC BY-SA 3.0"
+  },
+  {
+    "id": "MI-ST-02",
+    "name": "Thunder Wing × Anime Bolt",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "wing",
+      "lightning",
+      "flame",
+      "anime",
+      "gold",
+      "crest"
+    ],
+    "palette": [
+      "#ffd911",
+      "#000000",
+      "#132b1a",
+      "#008777"
+    ],
+    "stitchCount": 12846,
+    "widthMm": 115.0,
+    "heightMm": 142.2,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-ST-02_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
+    "id": "MI-ST-03",
+    "name": "Azure Flame Phoenix Crest",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "phoenix",
+      "wings",
+      "flame",
+      "cobalt",
+      "crimson",
+      "anime"
+    ],
+    "palette": [
+      "#095ba6",
+      "#ed171f",
+      "#ffd911"
+    ],
+    "stitchCount": 10012,
+    "widthMm": 120.4,
+    "heightMm": 123.2,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-ST-03_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Wikimedia Commons (CC0 Public Domain)"
+  },
+  {
+    "id": "MI-ST-04",
+    "name": "Tokyo Roaring Tiger Crest",
+    "category": "Street",
+    "tags": [
+      "street",
+      "tiger",
+      "roaring",
+      "tokyo",
+      "vintage",
+      "gold",
+      "crimson",
+      "athletic"
+    ],
+    "palette": [
+      "#000000",
+      "#fee3c5",
+      "#f73866",
+      "#f0f0f0"
+    ],
+    "stitchCount": 19242,
+    "widthMm": 115.6,
+    "heightMm": 108.6,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-ST-04_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "Openverse / Rawpixel (CC0 Public Domain)"
+  },
+  {
+    "id": "MI-ST-05",
+    "name": "Shinobi Wolf × Blood Moon",
+    "category": "Street",
+    "tags": [
+      "street",
+      "wolf",
+      "anime",
+      "katana",
+      "blood-moon",
+      "shinobi",
+      "crimson"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#f0f0f0"
+    ],
+    "stitchCount": 13222,
+    "widthMm": 115.6,
+    "heightMm": 115.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-ST-05_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original x Wikimedia CC0 / CC BY-SA 4.0"
+  },
+  {
+    "id": "MI-TY-01",
+    "name": "武士道 Bushido Shodo",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "kanji",
+      "calligraphy",
+      "bushido",
+      "shodo",
+      "samurai",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 13936,
+    "widthMm": 89.6,
+    "heightMm": 190.8,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-01_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)"
+  },
+  {
+    "id": "MI-TY-02",
+    "name": "風林火山 Furinkazan Banner",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "kanji",
+      "furinkazan",
+      "calligraphy",
+      "banner",
+      "gold",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#e8a900",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 21007,
+    "widthMm": 88.6,
+    "heightMm": 181.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-02_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)"
+  },
+  {
+    "id": "MI-TY-03",
+    "name": "東京 Tokyo Street Box",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "tokyo",
+      "katakana",
+      "kanji",
+      "streetwear",
+      "box-logo",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 14812,
+    "widthMm": 130.6,
+    "heightMm": 91.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-03_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)"
+  },
+  {
+    "id": "MI-TY-04",
+    "name": "侍 Samurai Rising Sun",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "samurai",
+      "kanji",
+      "katakana",
+      "rising-sun",
+      "shodo",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#f0f0f0",
+      "#e8a900"
+    ],
+    "stitchCount": 16583,
+    "widthMm": 115.6,
+    "heightMm": 124.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-04_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)"
+  },
+  {
+    "id": "MI-TY-05",
+    "name": "鬼 Oni Demon Kanji",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "oni",
+      "demon",
+      "kanji",
+      "anime",
+      "crimson",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#e8a900",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 12266,
+    "widthMm": 111.6,
+    "heightMm": 119.4,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-05_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)"
+  },
+  {
+    "id": "MI-TY-06",
+    "name": "無常 Mujo Zen Brush",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "zen",
+      "mujo",
+      "kanji",
+      "minimal",
+      "enso",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 11009,
+    "widthMm": 100.6,
+    "heightMm": 121.2,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-06_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)"
+  },
+  {
+    "id": "MI-TY-07",
+    "name": "雷神 Raijin Thunder Kanji",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "raijin",
+      "thunder",
+      "kanji",
+      "anime",
+      "lightning",
+      "cobalt",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#0a55a3",
+      "#f0f0f0",
+      "#e8a900"
+    ],
+    "stitchCount": 13943,
+    "widthMm": 120.4,
+    "heightMm": 101.4,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-07_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)"
+  },
+  {
+    "id": "MI-TY-08",
+    "name": "龍 Imperial Dragon Shodo",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "japanese",
+      "dragon",
+      "hanzi",
+      "kanji",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#e8a900"
+    ],
+    "stitchCount": 17635,
+    "widthMm": 115.6,
+    "heightMm": 115.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-08_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Ma Shan Zheng)"
+  },
+  {
+    "id": "MI-TY-09",
+    "name": "猛虎 Fierce Tiger Hanzi",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "tiger",
+      "hanzi",
+      "calligraphy",
+      "crimson",
+      "gold",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#f0f0f0",
+      "#e8a900"
+    ],
+    "stitchCount": 23500,
+    "widthMm": 94.6,
+    "heightMm": 174.4,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-09_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)"
+  },
+  {
+    "id": "MI-TY-10",
+    "name": "天命 Mandate of Heaven",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "tianming",
+      "destiny",
+      "hanzi",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#e8a900",
+      "#ed171f"
+    ],
+    "stitchCount": 17511,
+    "widthMm": 92.6,
+    "heightMm": 163.0,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-10_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)"
+  },
+  {
+    "id": "MI-TY-11",
+    "name": "无畏 Fearless Red Chop",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "fearless",
+      "seal",
+      "chop",
+      "hanzi",
+      "crimson",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#f0f0f0",
+      "#000000"
+    ],
+    "stitchCount": 14257,
+    "widthMm": 105.6,
+    "heightMm": 105.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-11_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)"
+  },
+  {
+    "id": "MI-TY-12",
+    "name": "江湖 Jianghu Wuxia Brush",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "wuxia",
+      "jianghu",
+      "hanzi",
+      "jade",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#008777",
+      "#e8a900",
+      "#f0f0f0"
+    ],
+    "stitchCount": 17144,
+    "widthMm": 130.6,
+    "heightMm": 87.4,
+    "threadCount": 6,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-12_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)"
+  },
+  {
+    "id": "MI-TY-13",
+    "name": "서울 Seoul Street Crest",
+    "category": "Typography",
+    "tags": [
+      "korean",
+      "seoul",
+      "hangul",
+      "streetwear",
+      "cobalt",
+      "crimson",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#0a55a3",
+      "#ed171f"
+    ],
+    "stitchCount": 16434,
+    "widthMm": 130.6,
+    "heightMm": 90.6,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-13_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Black Han Sans)"
+  },
+  {
+    "id": "MI-TY-14",
+    "name": "호랑이 Seoul Tiger Hangul",
+    "category": "Typography",
+    "tags": [
+      "korean",
+      "tiger",
+      "hangul",
+      "seoul",
+      "gold",
+      "crimson",
+      "streetwear",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#e8a900",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 17285,
+    "widthMm": 130.6,
+    "heightMm": 87.6,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-14_preview.png?v=4",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Black Han Sans)"
   }
-
-  // Keep studio photo-stitch examples surfaced first while preserving stable IDs (MI-001..MI-036)
-  list.sort((a, b) => Number(Boolean(b.assetUrl)) - Number(Boolean(a.assetUrl)));
-
-  // 2. Add 7 distinct thread-edition variations for each of the 36 seeds (252 entries -> 288 total)
-  for (let v = 0; v < 7; v += 1) {
-    const edition = EDITION_VARIANTS[v];
-    for (let s = 0; s < FEATURED_SEEDS.length; s += 1) {
-      const seed = FEATURED_SEEDS[s];
-      list.push({
-        id: formatId(index),
-        name: `${seed.name} (${edition.suffix})`,
-        category: seed.category,
-        motif: seed.motif,
-        colors: edition.colors,
-        frame: edition.frame,
-        stitchCount: Math.max(4200, seed.stitchCount + edition.stitchDelta),
-        tags: [...seed.tags, edition.suffix.toLowerCase()],
-        featured: false,
-        assetUrl: null,
-      });
-      index += 1;
-    }
-  }
-
-  // 3. Add 24 Nepal-city studio special editions to reach 312 total designs (52 per category)
-  for (let c = 0; c < EXTRA_COLLECTIONS.length; c += 1) {
-    const col = EXTRA_COLLECTIONS[c];
-    for (let k = 0; k < 6; k += 1) {
-      // Pick 1 seed from each of the 6 categories
-      const seed = FEATURED_SEEDS[k * 6 + (c % 6)];
-      list.push({
-        id: formatId(index),
-        name: `${col.prefix} ${seed.name}`,
-        category: seed.category,
-        motif: seed.motif,
-        colors: col.colors,
-        frame: col.frame,
-        stitchCount: seed.stitchCount + 1250,
-        tags: [...seed.tags, col.prefix.toLowerCase(), 'nepal', 'limited'],
-        featured: false,
-        assetUrl: null,
-      });
-      index += 1;
-    }
-  }
-
-  return list;
-}
-
-export const DESIGNS = buildVault();
-export const DESIGN_COUNT = DESIGNS.length; // 312 designs
+];
 
 export function getDesignById(id) {
   return DESIGNS.find((d) => d.id === id) || DESIGNS[0];

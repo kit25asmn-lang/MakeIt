@@ -4,7 +4,7 @@ import { DESIGN_CATEGORIES } from '../data/designs';
 import { useStore } from '../context/StoreContext';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 60;
 
 export function DesignVault() {
   const { designId, setDesignId, currentPlacement, allDesigns, showToast } = useStore();
@@ -16,7 +16,6 @@ export function DesignVault() {
   const categoryCounts = useMemo(() => {
     const counts = {
       All: allDesigns.length,
-      'Studio examples': allDesigns.filter((d) => Boolean(d.assetUrl)).length,
     };
     for (const d of allDesigns) {
       counts[d.category] = (counts[d.category] || 0) + 1;
@@ -27,9 +26,7 @@ export function DesignVault() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allDesigns.filter((d) => {
-      if (category === 'Studio examples') {
-        if (!d.assetUrl) return false;
-      } else if (category !== 'All' && d.category !== category) {
+      if (category !== 'All' && d.category !== category) {
         return false;
       }
       if (!q) return true;
@@ -115,7 +112,9 @@ export function DesignVault() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           {/* Categories */}
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Vault categories">
-            {DESIGN_CATEGORIES.map((cat) => {
+            {DESIGN_CATEGORIES.filter(
+              (cat) => cat === 'All' || (categoryCounts[cat] || 0) > 0,
+            ).map((cat) => {
               const active = cat === category;
               return (
                 <button

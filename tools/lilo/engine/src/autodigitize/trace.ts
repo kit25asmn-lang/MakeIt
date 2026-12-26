@@ -98,14 +98,29 @@ export function traceQuantized(q: Quantized, config: TraceConfig = DEFAULT_TRACE
     maxIterations: 10,
     spliceThreshold: 45,
     filterSpeckle: config.filterSpeckle,
-    colorPrecision: 1,
+    colorPrecision: 6,
     layerDifference: 16,
     pathPrecision: 2,
   });
-  const markerHex = "#" + marker.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+  // Drop any traced <path> whose fill colour belongs to the chroma-key background marker
+  // (vtracer may shift RGB slightly when clustering/quantizing, so compare RGB distance instead of exact hex).
+  const isMarkerFill = (line: string): boolean => {
+    const m = /\bfill="#([0-9a-fA-F]{6})"/i.exec(line);
+    if (!m) return false;
+    const h = m[1];
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    const dMarker = Math.hypot(r - marker[0], g - marker[1], b - marker[2]);
+    const dPalette =
+      colours.length > 0
+        ? Math.min(...colours.map((c) => Math.hypot(r - c[0], g - c[1], b - c[2])))
+        : Infinity;
+    return dMarker < dPalette && dMarker < 140;
+  };
   const svg = raw
     .split("\n")
-    .filter((line) => !line.toUpperCase().includes(`FILL="${markerHex}"`))
+    .filter((line) => !isMarkerFill(line))
     .join("\n");
   return { svg };
 }

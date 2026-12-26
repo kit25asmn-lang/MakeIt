@@ -27,6 +27,8 @@ import {
   Moon,
   Shirt,
   Check,
+  FileCode2,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatNPR } from '../data/garments';
@@ -36,6 +38,7 @@ import {
   fetchBackendPricing,
   updateAdminPricing,
   downloadAdminAsset,
+  downloadAdminCatalogMachineFile,
   requestAdminEmailVerification,
   verifyAdminEmailCode,
   verifyAdminEmailToken,
@@ -43,7 +46,7 @@ import {
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 import { AdminPremadeTab } from './AdminPremadeTab';
 
-const BASE_CATEGORIES = ['Minimal', 'Anime', 'Street', 'Typography', 'Retro', 'Abstract'];
+const BASE_CATEGORIES = ['Chinese', 'Korean', 'Anime', 'Street', 'Typography', 'Minimal'];
 const PAGE_LIMIT = 30;
 const ORDER_STATUS_OPTIONS = [
   {
@@ -113,6 +116,7 @@ export function PrivateAdminPage() {
     signInAdmin,
     signOutAdmin,
     uploadCatalogDesignToBackend,
+    uploadCatalogPhotoAndDigitizeOnBackend,
     updateCatalogDesignOnBackend,
     deleteCatalogDesignOnBackend,
     restoreCatalogDesignsOnBackend,
@@ -143,18 +147,22 @@ export function PrivateAdminPage() {
 
   // Upload / Edit Design form state
   const [editingId, setEditingId] = useState(null);
-  const [sourceMode, setSourceMode] = useState('upload');
+  const [sourceMode, setSourceMode] = useState('photo_digitize'); // 'photo_digitize' | 'embroidery_file' | 'url'
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('Street');
+  const [category, setCategory] = useState('Chinese');
   const [stitchCount, setStitchCount] = useState('12500');
+  const [targetWidthMm, setTargetWidthMm] = useState('90');
+  const [maxColors, setMaxColors] = useState('6');
   const [tagsText, setTagsText] = useState('');
   const [assetUrlInput, setAssetUrlInput] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState('');
-  const [removeBg, setRemoveBg] = useState(false);
+  const [removeBg, setRemoveBg] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [submittingDesign, setSubmittingDesign] = useState(false);
+  const [digitizeStageText, setDigitizeStageText] = useState('');
   const [formError, setFormError] = useState('');
+  const [downloadingCatalogKey, setDownloadingCatalogKey] = useState('');
 
   // Catalog search & delete state
   const [search, setSearch] = useState('');
@@ -259,16 +267,21 @@ export function PrivateAdminPage() {
     [manageableDesigns],
   );
 
+  const machineReadyCount = useMemo(
+    () => manageableDesigns.filter((d) => (d.availableFormats || []).length > 0).length,
+    [manageableDesigns],
+  );
+
   const editedCount = useMemo(() => Object.keys(designEdits || {}).length, [designEdits]);
 
   const filteredDesigns = useMemo(() => {
     const q = search.trim().toLowerCase();
     return manageableDesigns.filter((d) => {
       if (filterScope === 'custom' && !d.isCustomUpload) return false;
-      if (filterScope === 'photo' && !d.assetUrl) return false;
+      if (filterScope === 'machine' && !(d.availableFormats || []).length) return false;
       if (filterScope === 'edited' && !d.isEdited && !d.isCustomUpload) return false;
       if (
-        !['all', 'custom', 'photo', 'edited'].includes(filterScope) &&
+        !['all', 'custom', 'machine', 'edited'].includes(filterScope) &&
         d.category !== filterScope
       ) {
         return false;
@@ -345,14 +358,18 @@ export function PrivateAdminPage() {
   const resetDesignForm = () => {
     if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
     setEditingId(null);
+    setSourceMode('photo_digitize');
     setSelectedFile(null);
     setLocalPreviewUrl('');
     setAssetUrlInput('');
     setName('');
-    setCategory('Street');
+    setCategory('Chinese');
     setStitchCount('12500');
+    setTargetWidthMm('90');
+    setMaxColors('6');
     setTagsText('');
-    setRemoveBg(false);
+    setRemoveBg(true);
+    setDigitizeStageText('');
     setFormError('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -361,8 +378,20 @@ export function PrivateAdminPage() {
     if (!file) return;
     setFormError('');
     if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const isEmbroideryFile = EXPORT_FORMATS.includes(ext);
+
     setSelectedFile(file);
-    setLocalPreviewUrl(URL.createObjectURL(file));
+    if (isEmbroideryFile) {
+      setSourceMode('embroidery_file');
+      setLocalPreviewUrl('');
+    } else {
+      if (sourceMode === 'embroidery_file') {
+        setSourceMode('photo_digitize');
+      }
+      setLocalPreviewUrl(URL.createObjectURL(file));
+    }
+
     if (!name.trim()) {
       const clean = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
       setName(clean ? clean.replace(/\b\w/g, (c) => c.toUpperCase()) : '');
@@ -373,14 +402,17 @@ export function PrivateAdminPage() {
     if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
     setEditingId(design.id);
     setName(design.name || '');
-    setCategory(design.category || 'Street');
+    setCategory(design.category || 'Chinese');
     setStitchCount(String(design.stitchCount || 12500));
+    setTargetWidthMm(String(Math.round(design.widthMm || 90)));
+    setMaxColors(String(design.threadCount || 6));
     setTagsText((design.tags || []).join(', '));
     setSelectedFile(null);
     setLocalPreviewUrl('');
     setAssetUrlInput(design.assetUrl || '');
-    setSourceMode(design.assetUrl ? 'url' : 'upload');
-    setRemoveBg(false);
+    setSourceMode(design.assetUrl ? 'url' : 'photo_digitize');
+    setRemoveBg(true);
+    setDigitizeStageText('');
     setFormError('');
     formPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -388,6 +420,7 @@ export function PrivateAdminPage() {
   const handleSubmitDesign = async (e) => {
     e.preventDefault();
     setFormError('');
+    setDigitizeStageText('');
 
     if (!name.trim() || name.trim().length < 2) {
       setFormError('Enter a design name (at least 2 characters).');
@@ -395,8 +428,12 @@ export function PrivateAdminPage() {
     }
 
     if (!editingId) {
-      if (sourceMode === 'upload' && !selectedFile) {
-        setFormError('Select or drop a PNG, JPG, WebP, or SVG design file.');
+      if (sourceMode === 'embroidery_file' && !selectedFile) {
+        setFormError('Select or drop a .PES, .DST, .JEF, or .EXP embroidery file.');
+        return;
+      }
+      if (sourceMode === 'photo_digitize' && !selectedFile) {
+        setFormError('Select or drop a PNG, JPG, WebP, or SVG photo to convert into embroidery.');
         return;
       }
       if (sourceMode === 'url' && !assetUrlInput.trim()) {
@@ -407,25 +444,45 @@ export function PrivateAdminPage() {
 
     setSubmittingDesign(true);
     try {
-      if (editingId) {
+      if (sourceMode === 'photo_digitize' && selectedFile) {
+        // Async job: remove background (u2netp) -> digitize to PES/DST/JEF/EXP -> pyembroidery validate -> publish
+        await uploadCatalogPhotoAndDigitizeOnBackend(
+          {
+            name: name.trim(),
+            category,
+            tags: tagsText,
+            targetWidthMm: Number(targetWidthMm) || 90,
+            maxColors: Number(maxColors) || 6,
+            removeBg,
+            designIdOverride: editingId || '',
+            file: selectedFile,
+            selectNow: false,
+          },
+          (job) => {
+            if (job?.stage_message) setDigitizeStageText(job.stage_message);
+          },
+        );
+        if (!editingId) setFilterScope('custom');
+      } else if (editingId) {
         await updateCatalogDesignOnBackend(editingId, {
           name: name.trim(),
           category,
           stitchCount: Number(stitchCount) || 12500,
           tags: tagsText,
-          file: sourceMode === 'upload' ? selectedFile : null,
+          file: sourceMode === 'embroidery_file' ? selectedFile : null,
           assetUrl: sourceMode === 'url' ? assetUrlInput.trim() : '',
-          removeBg: sourceMode === 'upload' ? removeBg : false,
+          removeBg: false,
         });
       } else {
+        // Direct embroidery file (.pes/.dst/.jef/.exp) or Image URL — instant, zero digitization needed
         await uploadCatalogDesignToBackend({
           name: name.trim(),
           category,
           stitchCount: Number(stitchCount) || 12500,
           tags: tagsText,
-          file: sourceMode === 'upload' ? selectedFile : null,
+          file: sourceMode === 'embroidery_file' ? selectedFile : null,
           assetUrl: sourceMode === 'url' ? assetUrlInput.trim() : '',
-          removeBg: sourceMode === 'upload' ? removeBg : false,
+          removeBg: false,
           selectNow: false,
         });
         setFilterScope('custom');
@@ -439,6 +496,25 @@ export function PrivateAdminPage() {
       }
     } finally {
       setSubmittingDesign(false);
+      setDigitizeStageText('');
+    }
+  };
+
+  const handleDownloadCatalogMachineFile = async (design, fmt) => {
+    const key = `${design.id}:${fmt}`;
+    setDownloadingCatalogKey(key);
+    try {
+      const slug = (design.name || design.id).replace(/[^a-z0-9-_]+/gi, '_');
+      await downloadAdminCatalogMachineFile('', design.id, fmt, `${slug}.${fmt}`);
+      showToast(`Downloaded ${slug}.${fmt}`);
+    } catch (err) {
+      if (err.status === 401) {
+        await refreshAdminSession();
+      } else {
+        showToast(err.message || `Could not download .${fmt} file.`);
+      }
+    } finally {
+      setDownloadingCatalogKey('');
     }
   };
 
@@ -889,7 +965,12 @@ export function PrivateAdminPage() {
   }
 
   // ================= GATE 3: AUTHENTICATED PRIVATE OWNER DASHBOARD =================
-  const previewSrc = sourceMode === 'upload' ? localPreviewUrl : assetUrlInput.trim();
+  const previewSrc =
+    sourceMode === 'photo_digitize'
+      ? localPreviewUrl
+      : sourceMode === 'url'
+      ? assetUrlInput.trim()
+      : '';
   const visibleRows = filteredDesigns.slice(0, visibleLimit);
 
   return (
@@ -1028,9 +1109,9 @@ export function PrivateAdminPage() {
                 </p>
               </div>
               <div className="p-4 rounded-md bg-white border border-[#D4D7D1]">
-                <p className="text-xs text-[#4B4F56]">Photo PNG / edited</p>
+                <p className="text-xs text-[#4B4F56]">Machine files ready</p>
                 <p className="font-display text-2xl font-extrabold text-[#0D7A4F] mt-0.5 tnum">
-                  {photoAssetCount} / {editedCount}
+                  {machineReadyCount} / {manageableDesigns.length}
                 </p>
               </div>
               <div className="p-4 rounded-md bg-white border border-[#D4D7D1] flex items-center justify-between gap-2">
@@ -1064,12 +1145,12 @@ export function PrivateAdminPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-display text-xl font-extrabold text-black">
-                      {editingId ? `Edit design (${editingId})` : 'Upload new design'}
+                      {editingId ? `Edit design (${editingId})` : 'Add design to vault'}
                     </h2>
                     <p className="mt-1 text-xs sm:text-sm text-[#4B4F56]">
                       {editingId
-                        ? 'Update metadata or replace the embroidery file in the database.'
-                        : 'Upload a PNG, JPG, WebP, or SVG. Stored on your backend server and published live immediately.'}
+                        ? 'Update details or replace with an embroidery file or photo.'
+                        : 'Upload a ready-made embroidery file directly, or upload a photo to auto-remove its background and digitize it into PES, DST, JEF, and EXP.'}
                     </p>
                   </div>
                   {editingId && (
@@ -1084,25 +1165,51 @@ export function PrivateAdminPage() {
                 </div>
 
                 <div
-                  className="mt-4 grid grid-cols-2 gap-1.5 p-1 rounded bg-[#EAECE8] border border-[#D4D7D1]"
+                  className="mt-4 grid grid-cols-3 gap-1 p-1 rounded bg-[#EAECE8] border border-[#D4D7D1]"
                   role="tablist"
+                  aria-label="Design upload type"
                 >
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={sourceMode === 'upload'}
+                    aria-selected={sourceMode === 'photo_digitize'}
                     onClick={() => {
-                      setSourceMode('upload');
+                      setSourceMode('photo_digitize');
+                      setSelectedFile(null);
+                      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+                      setLocalPreviewUrl('');
                       setFormError('');
+                      if (fileInputRef.current) fileInputRef.current.value = '';
                     }}
-                    className={`py-2 px-3 rounded-xs text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                      sourceMode === 'upload'
+                    className={`py-2 px-2 rounded-xs text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer ${
+                      sourceMode === 'photo_digitize'
                         ? 'bg-black text-white'
                         : 'text-[#4B4F56] hover:text-black'
                     }`}
                   >
-                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Upload file</span>
+                    <ImageIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Photo → Stitch</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={sourceMode === 'embroidery_file'}
+                    onClick={() => {
+                      setSourceMode('embroidery_file');
+                      setSelectedFile(null);
+                      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+                      setLocalPreviewUrl('');
+                      setFormError('');
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                    className={`py-2 px-2 rounded-xs text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer ${
+                      sourceMode === 'embroidery_file'
+                        ? 'bg-black text-white'
+                        : 'text-[#4B4F56] hover:text-black'
+                    }`}
+                  >
+                    <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Embroidery file</span>
                   </button>
                   <button
                     type="button"
@@ -1112,27 +1219,72 @@ export function PrivateAdminPage() {
                       setSourceMode('url');
                       setFormError('');
                     }}
-                    className={`py-2 px-3 rounded-xs text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`py-2 px-2 rounded-xs text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer ${
                       sourceMode === 'url'
                         ? 'bg-black text-white'
                         : 'text-[#4B4F56] hover:text-black'
                     }`}
                   >
-                    <LinkIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Image URL</span>
+                    <LinkIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Image URL</span>
                   </button>
                 </div>
 
                 <form onSubmit={handleSubmitDesign} noValidate className="mt-4 space-y-4">
-                  {sourceMode === 'upload' ? (
+                  {sourceMode === 'embroidery_file' ? (
                     <div className="space-y-2.5">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".pes,.dst,.jef,.exp"
+                        onChange={(e) => handlePickFile(e.target.files?.[0])}
+                        className="sr-only"
+                        aria-label="Upload ready-made embroidery machine file"
+                      />
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            fileInputRef.current?.click();
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setDragging(true);
+                        }}
+                        onDragLeave={() => setDragging(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragging(false);
+                          handlePickFile(e.dataTransfer.files?.[0]);
+                        }}
+                        className={`p-5 rounded-md border-2 border-dashed text-center transition-colors cursor-pointer ${
+                          dragging
+                            ? 'border-[#0D7A4F] bg-[#0D7A4F]/5'
+                            : 'border-[#C7CBC3] bg-[#F7F7F5] hover:border-black'
+                        }`}
+                      >
+                        <FileCode2 className="w-5 h-5 mx-auto text-[#0D7A4F]" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-semibold text-black">
+                          {selectedFile ? selectedFile.name : 'Click or drop .PES, .DST, .JEF, or .EXP'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#4B4F56]">
+                          Direct upload — no background removal or re-digitizing. Stitch count & preview extracted automatically.
+                        </p>
+                      </div>
+                    </div>
+                  ) : sourceMode === 'photo_digitize' ? (
+                    <div className="space-y-3">
                       <input
                         ref={fileInputRef}
                         type="file"
                         accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
                         onChange={(e) => handlePickFile(e.target.files?.[0])}
                         className="sr-only"
-                        aria-label="Upload private admin embroidery design file"
+                        aria-label="Upload photo to remove background and convert to embroidery"
                       />
                       <div
                         role="button"
@@ -1162,22 +1314,64 @@ export function PrivateAdminPage() {
                       >
                         <Upload className="w-5 h-5 mx-auto text-[#1F4BFF]" aria-hidden="true" />
                         <p className="mt-2 text-sm font-semibold text-black">
-                          {selectedFile ? selectedFile.name : 'Click or drop PNG, JPG, WebP, or SVG'}
+                          {selectedFile ? selectedFile.name : 'Click or drop photo (PNG, JPG, WebP, SVG)'}
                         </p>
                         <p className="mt-0.5 text-xs text-[#4B4F56]">
-                          Up to 10 MB, saved permanently to SQLite & server storage
+                          Removes background automatically and converts into validated PES, DST, JEF & EXP stitch files
                         </p>
                       </div>
 
-                      <label className="inline-flex items-center gap-2 text-xs text-black cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={removeBg}
-                          onChange={(e) => setRemoveBg(e.target.checked)}
-                          className="accent-[#1F4BFF] w-3.5 h-3.5"
-                        />
-                        <span>Auto-remove solid background with AI (rembg)</span>
-                      </label>
+                      <div className="p-3 rounded bg-[#F7F7F5] border border-[#D4D7D1] space-y-2.5">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-black cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={removeBg}
+                            onChange={(e) => setRemoveBg(e.target.checked)}
+                            className="accent-[#1F4BFF] w-3.5 h-3.5"
+                          />
+                          <span>Remove background automatically with AI (u2netp)</span>
+                        </label>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div>
+                            <label
+                              htmlFor="priv-width-mm"
+                              className="block text-[11px] font-semibold text-[#4B4F56] mb-1"
+                            >
+                              Embroidery width (mm)
+                            </label>
+                            <input
+                              id="priv-width-mm"
+                              type="number"
+                              min={35}
+                              max={260}
+                              value={targetWidthMm}
+                              onChange={(e) => setTargetWidthMm(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs text-black tnum"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="priv-max-colors"
+                              className="block text-[11px] font-semibold text-[#4B4F56] mb-1"
+                            >
+                              Max thread colors
+                            </label>
+                            <select
+                              id="priv-max-colors"
+                              value={maxColors}
+                              onChange={(e) => setMaxColors(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs text-black tnum"
+                            >
+                              {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => (
+                                <option key={c} value={c}>
+                                  {c} colors
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <div>
@@ -1236,7 +1430,7 @@ export function PrivateAdminPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className={sourceMode === 'url' ? 'grid grid-cols-2 gap-3' : ''}>
                     <div>
                       <label
                         htmlFor="priv-cat"
@@ -1257,24 +1451,26 @@ export function PrivateAdminPage() {
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <label
-                        htmlFor="priv-stitches"
-                        className="block text-xs font-semibold text-black mb-1.5"
-                      >
-                        Stitch count
-                      </label>
-                      <input
-                        id="priv-stitches"
-                        type="number"
-                        min={500}
-                        max={60000}
-                        step={1}
-                        value={stitchCount}
-                        onChange={(e) => setStitchCount(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded border border-[#D4D7D1] bg-white text-sm text-black tnum focus:border-black focus:outline-none"
-                      />
-                    </div>
+                    {sourceMode === 'url' && (
+                      <div>
+                        <label
+                          htmlFor="priv-stitches"
+                          className="block text-xs font-semibold text-black mb-1.5"
+                        >
+                          Stitch count
+                        </label>
+                        <input
+                          id="priv-stitches"
+                          type="number"
+                          min={500}
+                          max={60000}
+                          step={1}
+                          value={stitchCount}
+                          onChange={(e) => setStitchCount(e.target.value)}
+                          className="w-full px-3 py-2.5 rounded border border-[#D4D7D1] bg-white text-sm text-black tnum focus:border-black focus:outline-none"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -1293,6 +1489,13 @@ export function PrivateAdminPage() {
                       className="w-full px-3 py-2.5 rounded border border-[#D4D7D1] bg-white text-sm text-black focus:border-black focus:outline-none"
                     />
                   </div>
+
+                  {digitizeStageText && (
+                    <div className="p-3 rounded bg-[#1F4BFF]/10 border border-[#1F4BFF]/35 text-xs font-semibold text-[#1438CC] flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                      <span>{digitizeStageText}</span>
+                    </div>
+                  )}
 
                   {formError && (
                     <p role="alert" className="text-xs font-medium text-[#DC2626]">
@@ -1318,12 +1521,18 @@ export function PrivateAdminPage() {
                     )}
                     <span>
                       {submittingDesign
-                        ? removeBg
-                          ? 'Removing background & saving...'
+                        ? sourceMode === 'photo_digitize'
+                          ? 'Converting photo to embroidery...'
+                          : sourceMode === 'embroidery_file'
+                          ? 'Validating embroidery file...'
                           : 'Saving...'
                         : editingId
                         ? 'Save changes'
-                        : 'Upload design to vault'}
+                        : sourceMode === 'embroidery_file'
+                        ? 'Upload embroidery file'
+                        : sourceMode === 'photo_digitize'
+                        ? 'Remove background & make embroidery'
+                        : 'Add design to vault'}
                     </span>
                   </button>
                 </form>
@@ -1363,8 +1572,8 @@ export function PrivateAdminPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { id: 'all', label: `All (${manageableDesigns.length})` },
+                      { id: 'machine', label: `Machine-ready (${machineReadyCount})` },
                       { id: 'custom', label: `Uploaded (${customDesigns.length})` },
-                      { id: 'photo', label: `Photo PNG (${photoAssetCount})` },
                       { id: 'edited', label: `Modified (${customDesigns.length + editedCount})` },
                       ...BASE_CATEGORIES.map((c) => ({ id: c, label: c })),
                     ].map((tab) => (
@@ -1407,7 +1616,15 @@ export function PrivateAdminPage() {
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <p className="text-sm font-bold text-black truncate">{d.name}</p>
-                                  {d.isCustomUpload ? (
+                                  {d.sourceType === 'embroidery_file' ? (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#0D7A4F]/15 text-[#0D7A4F] text-[10px] font-semibold">
+                                      Embroidery file
+                                    </span>
+                                  ) : d.sourceType === 'photo_digitized' ? (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#1F4BFF]/15 text-[#1F4BFF] text-[10px] font-semibold">
+                                      Auto-digitized
+                                    </span>
+                                  ) : d.isCustomUpload ? (
                                     <span className="px-2 py-0.5 rounded-full bg-[#0D7A4F]/15 text-[#0D7A4F] text-[10px] font-semibold">
                                       Uploaded
                                     </span>
@@ -1423,7 +1640,29 @@ export function PrivateAdminPage() {
                                 </div>
                                 <p className="text-xs text-[#4B4F56] tnum">
                                   {d.id}, {d.category}, {Number(d.stitchCount || 0).toLocaleString()} stitches
+                                  {d.widthMm && d.heightMm
+                                    ? ` · ${Math.round(d.widthMm)}×${Math.round(d.heightMm)} mm`
+                                    : ''}
                                 </p>
+                                {Array.isArray(d.availableFormats) && d.availableFormats.length > 0 && (
+                                  <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                                    {d.availableFormats.map((fmt) => {
+                                      const dlKey = `${d.id}:${fmt}`;
+                                      return (
+                                        <button
+                                          key={fmt}
+                                          type="button"
+                                          disabled={downloadingCatalogKey === dlKey}
+                                          onClick={() => handleDownloadCatalogMachineFile(d, fmt)}
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EAECE8] hover:bg-black hover:text-white text-[10px] font-bold text-black uppercase transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                          <Download className="w-2.5 h-2.5" aria-hidden="true" />
+                                          <span>.{fmt}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
@@ -1563,6 +1802,9 @@ export function PrivateAdminPage() {
                       ORDER_STATUS_OPTIONS[0];
                     const aiDesignsMap = ord.ai_designs || {};
                     const aiDesignIds = Object.keys(aiDesignsMap);
+                    const catalogDesignsMap = ord.catalog_designs || {};
+                    const catalogDesignIds = Object.keys(catalogDesignsMap);
+                    const orderItems = Array.isArray(ord.items) ? ord.items : [];
                     const subject = encodeURIComponent(
                       `Confirm your MakeIt order ${ord.order_number} before Friday stitching`,
                     );
@@ -1663,6 +1905,138 @@ export function PrivateAdminPage() {
                             })}
                           </div>
                         </div>
+
+                        {/* Ordered Garments Summary */}
+                        {orderItems.length > 0 && (
+                          <div className="rounded-md border border-[#D4D7D1] bg-white p-3.5 space-y-2">
+                            <p className="text-xs font-bold text-black">
+                              Ordered garments ({orderItems.length})
+                            </p>
+                            <ul className="divide-y divide-[#EAECE8] text-xs">
+                              {orderItems.map((it, idx) => {
+                                const slots = Array.isArray(it.embroiderySlots)
+                                  ? it.embroiderySlots
+                                  : [];
+                                const slotSummary =
+                                  slots.length > 0
+                                    ? slots
+                                        .map(
+                                          (s) =>
+                                            `${s.placementName || s.placementId}: ${s.designName || s.designId} (${s.designId})`,
+                                        )
+                                        .join(' · ')
+                                    : it.designName
+                                    ? `${it.placementName || 'Placement'}: ${it.designName}`
+                                    : 'Plain blank';
+                                return (
+                                  <li
+                                    key={it.cartKey || `${ord.id}-item-${idx}`}
+                                    className="py-2 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-2"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="font-semibold text-black">
+                                        {it.quantity || 1}× {it.garmentName || 'Garment'} ({it.colorName || it.colorId}, Size {it.size})
+                                      </p>
+                                      <p className="text-[#4B4F56]">{slotSummary}</p>
+                                    </div>
+                                    {it.unitPrice != null && (
+                                      <span className="font-semibold text-black tnum shrink-0">
+                                        {formatNPR((it.unitPrice || 0) * (it.quantity || 1))}
+                                      </span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+
+                        {/* Direct Machine-File Downloads for Catalog / Ready-Made Stitches */}
+                        {catalogDesignIds.length > 0 && (
+                          <div className="rounded-md border border-[#D4D7D1] bg-[#F7F7F5] p-4 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-black">
+                                Machine embroidery files for this order ({catalogDesignIds.length})
+                              </p>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0D7A4F]/15 text-[#0D7A4F] text-[11px] font-semibold">
+                                <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                                <span>pyembroidery validated</span>
+                              </span>
+                            </div>
+                            <div className="space-y-2.5">
+                              {catalogDesignIds.map((cid) => {
+                                const cd = catalogDesignsMap[cid];
+                                if (!cd) return null;
+                                const fmts = Array.isArray(cd.availableFormats)
+                                  ? cd.availableFormats
+                                  : [];
+                                return (
+                                  <div
+                                    key={cid}
+                                    className="p-3 rounded border border-[#D4D7D1] bg-white flex flex-wrap items-center justify-between gap-3"
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <div className="w-12 h-12 rounded bg-[#141517] p-1.5 flex items-center justify-center shrink-0">
+                                        {cd.assetUrl ? (
+                                          <img
+                                            src={cd.assetUrl}
+                                            alt={cd.name}
+                                            className="max-h-full max-w-full object-contain"
+                                          />
+                                        ) : (
+                                          <FileCode2
+                                            className="w-5 h-5 text-[#9DA3AE]"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="text-sm font-bold text-black truncate">
+                                          {cd.name}{' '}
+                                          <span className="text-xs font-normal text-[#4B4F56] tnum">
+                                            ({cd.id})
+                                          </span>
+                                        </p>
+                                        <p className="text-xs text-[#4B4F56] tnum">
+                                          {Number(cd.stitchCount || 0).toLocaleString()} stitches
+                                          {cd.widthMm && cd.heightMm
+                                            ? ` · ${Math.round(cd.widthMm)}×${Math.round(cd.heightMm)} mm`
+                                            : ''}
+                                        </p>
+                                      </div>
+                                    </div>
+
+                                    {fmts.length > 0 ? (
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        {fmts.map((fmt) => {
+                                          const dlKey = `${cd.id}:${fmt}`;
+                                          return (
+                                            <button
+                                              key={fmt}
+                                              type="button"
+                                              disabled={downloadingCatalogKey === dlKey}
+                                              onClick={() =>
+                                                handleDownloadCatalogMachineFile(cd, fmt)
+                                              }
+                                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-black text-white hover:bg-[#1F4BFF] text-xs font-semibold uppercase transition-colors cursor-pointer disabled:opacity-50"
+                                            >
+                                              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                                              <span>.{fmt}</span>
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    ) : (
+                                      <span className="text-xs text-[#4B4F56]">
+                                        No machine files attached
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
 
                         {aiDesignIds.map((did) => {
                           const d = aiDesignsMap[did];

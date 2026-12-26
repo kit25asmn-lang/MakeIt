@@ -6,10 +6,10 @@ import { EmbroideryArtwork } from './EmbroideryArtwork';
 import { HeroHoop3D } from './HeroHoop3D';
 
 const HERO_PICKS = [
-  { id: 'MI-001', shortLabel: 'Peaks' },
-  { id: 'MI-007', shortLabel: 'Oni' },
-  { id: 'MI-013', shortLabel: 'Dragon' },
-  { id: 'MI-020', shortLabel: 'KTM' },
+  { id: 'MI-CN-01', shortLabel: 'Dragon' },
+  { id: 'MI-KR-02', shortLabel: 'Baekho' },
+  { id: 'MI-CN-03', shortLabel: 'Phoenix' },
+  { id: 'MI-AN-03', shortLabel: 'Katana' },
 ];
 
 export function Hero() {

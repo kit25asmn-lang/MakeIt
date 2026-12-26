@@ -24,12 +24,16 @@ const LILO_BUNDLE_PATH = path.join(LILO_ENGINE_DIR, "node_modules", ".makeit-lil
 // Compile @lilo/engine (TypeScript + ESM deps) once via esbuild into tools/lilo/engine/node_modules
 // so vtracer-wasm and @matthewjacobson/str8 resolve cleanly from tools/lilo/engine/node_modules.
 function ensureLiloBundle() {
-  const entryTs = path.join(LILO_SRC_DIR, "index.ts");
+  const watchedFiles = [
+    path.join(LILO_SRC_DIR, "index.ts"),
+    path.join(LILO_SRC_DIR, "autodigitize", "cleanup.ts"),
+    path.join(LILO_SRC_DIR, "autodigitize", "trace.ts"),
+  ];
   if (existsSync(LILO_BUNDLE_PATH)) {
     try {
-      if (statSync(LILO_BUNDLE_PATH).mtimeMs >= statSync(entryTs).mtimeMs) {
-        return LILO_BUNDLE_PATH;
-      }
+      const bundleMtime = statSync(LILO_BUNDLE_PATH).mtimeMs;
+      const isFresh = watchedFiles.every((f) => !existsSync(f) || bundleMtime >= statSync(f).mtimeMs);
+      if (isFresh) return LILO_BUNDLE_PATH;
     } catch {
       // Rebuild below
     }
@@ -299,9 +303,11 @@ async function main() {
     catalogueId: "brother-embroidery",
     widthMm: job.widthMm ? Number(job.widthMm) : undefined,
     heightMm: job.heightMm ? Number(job.heightMm) : undefined,
+    minRegionMm2: 2.5,
+    simplifyMm: 0.25,
     removeBackground: Boolean(job.removeBackground ?? false),
     hoop,
-    quality: "premium",
+    quality: "standard",
     fabric: "knit",
   };
 
@@ -357,28 +363,35 @@ async function main() {
   });
 
   const formats = Array.isArray(job.formats) && job.formats.length > 0 ? job.formats : ["pes", "dst", "jef", "exp"];
+  const label = (job.label || "MAKEIT").slice(0, 8);
   const files = {};
-  let primaryExport = null;
 
-  for (const fmt of formats) {
-    const ext = String(fmt).toLowerCase();
-    const res = engine.designToEmbroidery(design, ext, {
-      hoop,
-      label: (job.label || "MAKEIT").slice(0, 8),
-    });
-    const outFile = path.join(outputDir, `design.${ext}`);
-    writeFileSync(outFile, res.bytes);
-    files[ext] = outFile;
-    if (!primaryExport) primaryExport = res;
-  }
+  // Compute and validate the StitchPlan ONCE (instead of repeating 4x per export format)
+  const rawPlan = engine.designToStitchPlan(design);
+  const { plan: validatedPlan, warnings } = engine.validateForMachine(rawPlan, hoop, {
+    quality: design.sewing?.quality,
+    design,
+  });
+  const placedPlan = engine.applyOrigin(validatedPlan, engine.CENTER_ORIGIN);
+  const stats = engine.planStats(placedPlan);
 
-  if (!primaryExport || primaryExport.stats.stitchCount === 0) {
+  if (!stats || stats.stitchCount === 0) {
     throw new Error("Stitch planning produced 0 stitches. Try larger artwork dimensions or higher contrast.");
   }
 
+  for (const fmt of formats) {
+    const ext = String(fmt).toLowerCase();
+    const bytes = engine.writeEmbroidery(placedPlan, ext, { label });
+    const outFile = path.join(outputDir, `design.${ext}`);
+    writeFileSync(outFile, bytes);
+    files[ext] = outFile;
+  }
+
+  const primaryExport = { plan: placedPlan, warnings, stats };
+
   // Render transparent realistic stitch simulation PNG directly from the real StitchPlan
   const previewPngPath = path.join(outputDir, "stitch_preview.png");
-  const previewBytes = renderTransparentStitchPreview(primaryExport.plan, 900);
+  const previewBytes = renderTransparentStitchPreview(primaryExport.plan, 760);
   writeFileSync(previewPngPath, previewBytes);
 
   // Also save traced SVG if available (useful for Ink/Stitch cross-export)

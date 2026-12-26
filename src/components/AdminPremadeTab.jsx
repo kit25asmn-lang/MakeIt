@@ -48,7 +48,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
   const [previewSide, setPreviewSide] = useState('front');
   const [tag, setTag] = useState('New drop');
   const [subtitle, setSubtitle] = useState('');
-  const [leftChestId, setLeftChestId] = useState('MI-001');
+  const [leftChestId, setLeftChestId] = useState('MI-KR-01');
   const [centerChestId, setCenterChestId] = useState('');
   const [backPrintId, setBackPrintId] = useState('');
   const [priceOverride, setPriceOverride] = useState('');
@@ -145,7 +145,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
     setPreviewSide('front');
     setTag('New drop');
     setSubtitle('');
-    setLeftChestId('MI-001');
+    setLeftChestId('MI-KR-01');
     setCenterChestId('');
     setBackPrintId('');
     setPriceOverride('');

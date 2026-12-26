@@ -1,0 +1,6912 @@
+[
+  {
+    "id": "MI-CN-01",
+    "name": "Ryuu Crimson Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "ryuu",
+      "anime",
+      "crimson",
+      "gold"
+    ],
+    "stitch_count": 20240,
+    "width_mm": 94.8,
+    "height_mm": 111.2,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-208",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "208",
+        "name": "Orange",
+        "hex": "#feba35"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-CN-01_preview.png",
+    "files": {
+      "pes": "MI-CN-01/design.pes",
+      "dst": "MI-CN-01/design.dst",
+      "jef": "MI-CN-01/design.jef",
+      "exp": "MI-CN-01/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 20240,
+            "jump_count": 421,
+            "trim_count": 247,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 111.2,
+            "max_stitch_length_mm": 6.81,
+            "density_per_mm2": 1.92,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#feba35",
+                "description": "Orange",
+                "catalog_number": "12",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 20240,
+            "jump_count": 659,
+            "trim_count": 244,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 111.2,
+            "max_stitch_length_mm": 6.81,
+            "density_per_mm2": 1.92,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 20240,
+            "jump_count": 645,
+            "trim_count": 225,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 111.2,
+            "max_stitch_length_mm": 6.81,
+            "density_per_mm2": 1.92,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#fcb257",
+                "description": "Tangerine",
+                "catalog_number": "274",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 20240,
+            "jump_count": 645,
+            "trim_count": 244,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 111.2,
+            "max_stitch_length_mm": 6.81,
+            "density_per_mm2": 1.92,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:49:56.307966+00:00"
+    }
+  },
+  {
+    "id": "MI-CN-02",
+    "name": "Jade Coil Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "jade",
+      "emerald",
+      "streetwear"
+    ],
+    "stitch_count": 17532,
+    "width_mm": 94.6,
+    "height_mm": 124.0,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-519",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "519",
+        "name": "Olive Green",
+        "hex": "#132b1a"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-328",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "328",
+        "name": "Brass",
+        "hex": "#ba9800"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-348",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "348",
+        "name": "Khaki",
+        "hex": "#d0a660"
+      }
+    ],
+    "preview": "MI-CN-02_preview.png",
+    "files": {
+      "pes": "MI-CN-02/design.pes",
+      "dst": "MI-CN-02/design.dst",
+      "jef": "MI-CN-02/design.jef",
+      "exp": "MI-CN-02/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 17532,
+            "jump_count": 451,
+            "trim_count": 279,
+            "color_changes": 2,
+            "thread_stops": 3,
+            "width_mm": 94.6,
+            "height_mm": 124.0,
+            "max_stitch_length_mm": 6.77,
+            "density_per_mm2": 1.49,
+            "threads_in_file": [
+              {
+                "hex": "#132b1a",
+                "description": "Olive Green",
+                "catalog_number": "50",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ba9800",
+                "description": "Brass",
+                "catalog_number": "15",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#d0a660",
+                "description": "Khaki",
+                "catalog_number": "35",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 17532,
+            "jump_count": 688,
+            "trim_count": 277,
+            "color_changes": 2,
+            "thread_stops": 3,
+            "width_mm": 94.6,
+            "height_mm": 124.0,
+            "max_stitch_length_mm": 6.77,
+            "density_per_mm2": 1.49,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 17532,
+            "jump_count": 677,
+            "trim_count": 255,
+            "color_changes": 2,
+            "thread_stops": 3,
+            "width_mm": 94.6,
+            "height_mm": 124.0,
+            "max_stitch_length_mm": 6.77,
+            "density_per_mm2": 1.49,
+            "threads_in_file": [
+              {
+                "hex": "#003114",
+                "description": "Dark Green",
+                "catalog_number": "248",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#cba21c",
+                "description": "Old Gold",
+                "catalog_number": "272",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#c9a480",
+                "description": "Beige",
+                "catalog_number": "213",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 17532,
+            "jump_count": 677,
+            "trim_count": 277,
+            "color_changes": 2,
+            "thread_stops": 3,
+            "width_mm": 94.6,
+            "height_mm": 124.0,
+            "max_stitch_length_mm": 6.77,
+            "density_per_mm2": 1.49,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:59:19.650349+00:00"
+    }
+  },
+  {
+    "id": "MI-CN-03",
+    "name": "Fenghuang Fire Phoenix",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "phoenix",
+      "fenghuang",
+      "fire",
+      "gold",
+      "anime",
+      "crest"
+    ],
+    "stitch_count": 22349,
+    "width_mm": 96.6,
+    "height_mm": 93.0,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-808",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "808",
+        "name": "Deep Green",
+        "hex": "#003822"
+      }
+    ],
+    "preview": "MI-CN-03_preview.png",
+    "files": {
+      "pes": "MI-CN-03/design.pes",
+      "dst": "MI-CN-03/design.dst",
+      "jef": "MI-CN-03/design.jef",
+      "exp": "MI-CN-03/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 22349,
+            "jump_count": 677,
+            "trim_count": 359,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.6,
+            "height_mm": 93.0,
+            "max_stitch_length_mm": 5.8,
+            "density_per_mm2": 2.49,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#e8a900",
+                "description": "Deep Gold",
+                "catalog_number": "11",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#008777",
+                "description": "Teal Green",
+                "catalog_number": "3",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#003822",
+                "description": "Deep Green",
+                "catalog_number": "44",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 22349,
+            "jump_count": 913,
+            "trim_count": 356,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.6,
+            "height_mm": 93.0,
+            "max_stitch_length_mm": 5.8,
+            "density_per_mm2": 2.49,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 22349,
+            "jump_count": 893,
+            "trim_count": 322,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.6,
+            "height_mm": 93.0,
+            "max_stitch_length_mm": 5.8,
+            "density_per_mm2": 2.49,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#cba21c",
+                "description": "Old Gold",
+                "catalog_number": "272",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#007772",
+                "description": "Peacock Green",
+                "catalog_number": "251",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#003114",
+                "description": "Dark Green",
+                "catalog_number": "248",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 22349,
+            "jump_count": 893,
+            "trim_count": 356,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.6,
+            "height_mm": 93.0,
+            "max_stitch_length_mm": 5.8,
+            "density_per_mm2": 2.49,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:59:55.478114+00:00"
+    }
+  },
+  {
+    "id": "MI-CN-04",
+    "name": "Imperial Cloud Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "imperial",
+      "cloud",
+      "gold",
+      "jade"
+    ],
+    "stitch_count": 26733,
+    "width_mm": 96.8,
+    "height_mm": 97.2,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-348",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "348",
+        "name": "Khaki",
+        "hex": "#d0a660"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-CN-04_preview.png",
+    "files": {
+      "pes": "MI-CN-04/design.pes",
+      "dst": "MI-CN-04/design.dst",
+      "jef": "MI-CN-04/design.jef",
+      "exp": "MI-CN-04/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 26733,
+            "jump_count": 1174,
+            "trim_count": 519,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.8,
+            "height_mm": 97.2,
+            "max_stitch_length_mm": 6.44,
+            "density_per_mm2": 2.84,
+            "threads_in_file": [
+              {
+                "hex": "#293133",
+                "description": "Dark Gray",
+                "catalog_number": "23",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#d0a660",
+                "description": "Khaki",
+                "catalog_number": "35",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#008777",
+                "description": "Teal Green",
+                "catalog_number": "3",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 26733,
+            "jump_count": 1573,
+            "trim_count": 515,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.8,
+            "height_mm": 97.2,
+            "max_stitch_length_mm": 6.44,
+            "density_per_mm2": 2.84,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 26733,
+            "jump_count": 1551,
+            "trim_count": 432,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.8,
+            "height_mm": 97.2,
+            "max_stitch_length_mm": 6.44,
+            "density_per_mm2": 2.84,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#c9a480",
+                "description": "Beige",
+                "catalog_number": "213",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#007772",
+                "description": "Peacock Green",
+                "catalog_number": "251",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 26733,
+            "jump_count": 1551,
+            "trim_count": 515,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 96.8,
+            "height_mm": 97.2,
+            "max_stitch_length_mm": 6.44,
+            "density_per_mm2": 2.84,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T09:00:43.973162+00:00"
+    }
+  },
+  {
+    "id": "MI-CN-05",
+    "name": "Imperial Banner Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "banner",
+      "imperial",
+      "gold",
+      "cobalt",
+      "crimson"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 3.0)",
+    "stitch_count": 24949,
+    "width_mm": 120.8,
+    "height_mm": 144.4,
+    "thread_count": 9,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-843",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "843",
+        "name": "Beige",
+        "hex": "#efe3b9"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-107",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "107",
+        "name": "Dark Fuchsia",
+        "hex": "#c70156"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-333",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "333",
+        "name": "Amber Red",
+        "hex": "#b54c64"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-807",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "807",
+        "name": "Carmine",
+        "hex": "#f73866"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-086",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "086",
+        "name": "Deep Rose",
+        "hex": "#f64a8a"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-085",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "085",
+        "name": "Pink",
+        "hex": "#f993bc"
+      },
+      {
+        "index": 8,
+        "id": "brother-embroidery-812",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "812",
+        "name": "Cream Yellow",
+        "hex": "#fff08d"
+      }
+    ],
+    "preview": "MI-CN-05_preview.png",
+    "files": {
+      "pes": "MI-CN-05/design.pes",
+      "dst": "MI-CN-05/design.dst",
+      "jef": "MI-CN-05/design.jef",
+      "exp": "MI-CN-05/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 24949,
+          "width_mm": 120.8,
+          "height_mm": 144.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 24949,
+          "width_mm": 120.8,
+          "height_mm": 144.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 24949,
+          "width_mm": 120.8,
+          "height_mm": 144.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 24949,
+          "width_mm": 120.8,
+          "height_mm": 144.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-CN-06",
+    "name": "Twelve-Symbol Imperial Crest",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "imperial",
+      "dragon",
+      "phoenix",
+      "crest",
+      "heritage",
+      "gold"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 15782,
+    "width_mm": 125.8,
+    "height_mm": 121.6,
+    "thread_count": 12,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-420",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "420",
+        "name": "Electric Blue",
+        "hex": "#095ba6"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-330",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "330",
+        "name": "Russet Brown",
+        "hex": "#7d6f00"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-348",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "348",
+        "name": "Khaki",
+        "hex": "#d0a660"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-807",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "807",
+        "name": "Carmine",
+        "hex": "#f73866"
+      },
+      {
+        "index": 8,
+        "id": "brother-embroidery-517",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "517",
+        "name": "Dark Olive",
+        "hex": "#435607"
+      },
+      {
+        "index": 9,
+        "id": "brother-embroidery-614",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "614",
+        "name": "Purple",
+        "hex": "#4e2990"
+      },
+      {
+        "index": 10,
+        "id": "brother-embroidery-328",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "328",
+        "name": "Brass",
+        "hex": "#ba9800"
+      },
+      {
+        "index": 11,
+        "id": "brother-embroidery-339",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "339",
+        "name": "Clay Brown",
+        "hex": "#d15400"
+      }
+    ],
+    "preview": "MI-CN-06_preview.png",
+    "files": {
+      "pes": "MI-CN-06/design.pes",
+      "dst": "MI-CN-06/design.dst",
+      "jef": "MI-CN-06/design.jef",
+      "exp": "MI-CN-06/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 15782,
+          "width_mm": 125.8,
+          "height_mm": 121.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 15782,
+          "width_mm": 125.8,
+          "height_mm": 121.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 15782,
+          "width_mm": 125.8,
+          "height_mm": 121.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 15782,
+          "width_mm": 125.8,
+          "height_mm": 121.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-CN-07",
+    "name": "Shanghai Crimson Lantern",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "lantern",
+      "shanghai",
+      "crimson",
+      "gold",
+      "festival",
+      "calligraphy"
+    ],
+    "license": "Wikimedia Commons (CC0 Public Domain)",
+    "stitch_count": 10287,
+    "width_mm": 68.8,
+    "height_mm": 219.6,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-208",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "208",
+        "name": "Orange",
+        "hex": "#feba35"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-209",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "209",
+        "name": "Tangerine",
+        "hex": "#fe9e32"
+      }
+    ],
+    "preview": "MI-CN-07_preview.png",
+    "files": {
+      "pes": "MI-CN-07/design.pes",
+      "dst": "MI-CN-07/design.dst",
+      "jef": "MI-CN-07/design.jef",
+      "exp": "MI-CN-07/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 10287,
+          "width_mm": 68.8,
+          "height_mm": 219.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 10287,
+          "width_mm": 68.8,
+          "height_mm": 219.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 10287,
+          "width_mm": 68.8,
+          "height_mm": 219.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 10287,
+          "width_mm": 68.8,
+          "height_mm": 219.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-CN-08",
+    "name": "Qing Sun Dragon Medallion",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "medallion",
+      "qing",
+      "sun",
+      "gold",
+      "azure"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 25430,
+    "width_mm": 120.8,
+    "height_mm": 120.8,
+    "thread_count": 12,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-420",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "420",
+        "name": "Electric Blue",
+        "hex": "#095ba6"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-070",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "070",
+        "name": "Corn Flower",
+        "hex": "#4b6baf"
+      },
+      {
+        "index": 8,
+        "id": "brother-embroidery-804",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "804",
+        "name": "Lavender",
+        "hex": "#b2afd4"
+      },
+      {
+        "index": 9,
+        "id": "brother-embroidery-019",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "019",
+        "name": "Sky Blue",
+        "hex": "#2584bb"
+      },
+      {
+        "index": 10,
+        "id": "brother-embroidery-124",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "124",
+        "name": "Flesh Pink",
+        "hex": "#fdd9de"
+      },
+      {
+        "index": 11,
+        "id": "brother-embroidery-017",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "017",
+        "name": "Light Blue",
+        "hex": "#a8deeb"
+      }
+    ],
+    "preview": "MI-CN-08_preview.png",
+    "files": {
+      "pes": "MI-CN-08/design.pes",
+      "dst": "MI-CN-08/design.dst",
+      "jef": "MI-CN-08/design.jef",
+      "exp": "MI-CN-08/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 25430,
+          "width_mm": 120.8,
+          "height_mm": 120.8
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 25430,
+          "width_mm": 120.8,
+          "height_mm": 120.8
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 25430,
+          "width_mm": 120.8,
+          "height_mm": 120.8
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 25430,
+          "width_mm": 120.8,
+          "height_mm": 120.8
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-CN-09",
+    "name": "Azure Heraldic Dragon",
+    "category": "Chinese",
+    "tags": [
+      "chinese",
+      "dragon",
+      "azure",
+      "crimson",
+      "heraldry",
+      "streetwear"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 9210,
+    "width_mm": 134.2,
+    "height_mm": 82.4,
+    "thread_count": 8,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-007",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "007",
+        "name": "Prussian Blue",
+        "hex": "#0e1f7c"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-804",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "804",
+        "name": "Lavender",
+        "hex": "#b2afd4"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-607",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "607",
+        "name": "Wistaria Violet",
+        "hex": "#686ab0"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-415",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "415",
+        "name": "Peacock Blue",
+        "hex": "#134a76"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      }
+    ],
+    "preview": "MI-CN-09_preview.png",
+    "files": {
+      "pes": "MI-CN-09/design.pes",
+      "dst": "MI-CN-09/design.dst",
+      "jef": "MI-CN-09/design.jef",
+      "exp": "MI-CN-09/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 9210,
+          "width_mm": 134.2,
+          "height_mm": 82.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 9210,
+          "width_mm": 134.2,
+          "height_mm": 82.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 9210,
+          "width_mm": 134.2,
+          "height_mm": 82.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 9210,
+          "width_mm": 134.2,
+          "height_mm": 82.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-01",
+    "name": "Seoul Mugunghwa Taegeuk",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "seoul",
+      "taegeuk",
+      "mugunghwa",
+      "crest",
+      "hangul",
+      "gold"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 11930,
+    "width_mm": 115.6,
+    "height_mm": 116.0,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-348",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "348",
+        "name": "Khaki",
+        "hex": "#d0a660"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-107",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "107",
+        "name": "Dark Fuchsia",
+        "hex": "#c70156"
+      }
+    ],
+    "preview": "MI-KR-01_preview.png",
+    "files": {
+      "pes": "MI-KR-01/design.pes",
+      "dst": "MI-KR-01/design.dst",
+      "jef": "MI-KR-01/design.jef",
+      "exp": "MI-KR-01/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 11930,
+          "width_mm": 115.6,
+          "height_mm": 116.0
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 11930,
+          "width_mm": 115.6,
+          "height_mm": 116.0
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 11930,
+          "width_mm": 115.6,
+          "height_mm": 116.0
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 11930,
+          "width_mm": 115.6,
+          "height_mm": 116.0
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-02",
+    "name": "Baekho White Tiger",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "baekho",
+      "tiger",
+      "anime",
+      "white",
+      "cobalt",
+      "streetwear"
+    ],
+    "stitch_count": 16838,
+    "width_mm": 93.4,
+    "height_mm": 89.0,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-107",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "107",
+        "name": "Dark Fuchsia",
+        "hex": "#c70156"
+      }
+    ],
+    "preview": "MI-KR-02_preview.png",
+    "files": {
+      "pes": "MI-KR-02/design.pes",
+      "dst": "MI-KR-02/design.dst",
+      "jef": "MI-KR-02/design.jef",
+      "exp": "MI-KR-02/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 16838,
+            "jump_count": 322,
+            "trim_count": 159,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 93.4,
+            "height_mm": 89.0,
+            "max_stitch_length_mm": 6.65,
+            "density_per_mm2": 2.03,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#0b3d91",
+                "description": "Ultramarine",
+                "catalog_number": "21",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#c70156",
+                "description": "Dark Fuchsia",
+                "catalog_number": "51",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 16838,
+            "jump_count": 444,
+            "trim_count": 156,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 93.4,
+            "height_mm": 89.0,
+            "max_stitch_length_mm": 6.65,
+            "density_per_mm2": 2.03,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 16838,
+            "jump_count": 434,
+            "trim_count": 138,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 93.4,
+            "height_mm": 89.0,
+            "max_stitch_length_mm": 6.65,
+            "density_per_mm2": 2.03,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#0b2f84",
+                "description": "Blue",
+                "catalog_number": "207",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#984161",
+                "description": "Wine",
+                "catalog_number": "267",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 16838,
+            "jump_count": 434,
+            "trim_count": 156,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 93.4,
+            "height_mm": 89.0,
+            "max_stitch_length_mm": 6.65,
+            "density_per_mm2": 2.03,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T09:01:18.641928+00:00"
+    }
+  },
+  {
+    "id": "MI-KR-03",
+    "name": "Royal Bonghwang Phoenixes",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "bonghwang",
+      "phoenix",
+      "royal",
+      "gold",
+      "hibiscus",
+      "seoul"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 8574,
+    "width_mm": 135.6,
+    "height_mm": 82.4,
+    "thread_count": 1,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-348",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "348",
+        "name": "Khaki",
+        "hex": "#d0a660"
+      }
+    ],
+    "preview": "MI-KR-03_preview.png",
+    "files": {
+      "pes": "MI-KR-03/design.pes",
+      "dst": "MI-KR-03/design.dst",
+      "jef": "MI-KR-03/design.jef",
+      "exp": "MI-KR-03/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 8574,
+          "width_mm": 135.6,
+          "height_mm": 82.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 8574,
+          "width_mm": 135.6,
+          "height_mm": 82.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 8574,
+          "width_mm": 135.6,
+          "height_mm": 82.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 8574,
+          "width_mm": 135.6,
+          "height_mm": 82.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-04",
+    "name": "Gyeongbokgung Dancheong Art",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "dancheong",
+      "palace",
+      "seoul",
+      "floral",
+      "jade",
+      "traditional"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 21493,
+    "width_mm": 135.4,
+    "height_mm": 67.2,
+    "thread_count": 12,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-509",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "509",
+        "name": "Leaf Green",
+        "hex": "#66ba49"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-070",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "070",
+        "name": "Corn Flower",
+        "hex": "#4b6baf"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-307",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "307",
+        "name": "Linen",
+        "hex": "#fee3c5"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-209",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "209",
+        "name": "Tangerine",
+        "hex": "#fe9e32"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 8,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 9,
+        "id": "brother-embroidery-399",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "399",
+        "name": "Warm Gray",
+        "hex": "#d8ccc6"
+      },
+      {
+        "index": 10,
+        "id": "brother-embroidery-843",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "843",
+        "name": "Beige",
+        "hex": "#efe3b9"
+      },
+      {
+        "index": 11,
+        "id": "brother-embroidery-812",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "812",
+        "name": "Cream Yellow",
+        "hex": "#fff08d"
+      }
+    ],
+    "preview": "MI-KR-04_preview.png",
+    "files": {
+      "pes": "MI-KR-04/design.pes",
+      "dst": "MI-KR-04/design.dst",
+      "jef": "MI-KR-04/design.jef",
+      "exp": "MI-KR-04/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 21493,
+          "width_mm": 135.4,
+          "height_mm": 67.2
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 21493,
+          "width_mm": 135.4,
+          "height_mm": 67.2
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 21493,
+          "width_mm": 135.4,
+          "height_mm": 67.2
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 21493,
+          "width_mm": 135.4,
+          "height_mm": 67.2
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-05",
+    "name": "Joseon Plum Blossom Crest",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "joseon",
+      "ihwamun",
+      "plum",
+      "blossom",
+      "crimson",
+      "crest"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 5053,
+    "width_mm": 100.8,
+    "height_mm": 100.8,
+    "thread_count": 1,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-KR-05_preview.png",
+    "files": {
+      "pes": "MI-KR-05/design.pes",
+      "dst": "MI-KR-05/design.dst",
+      "jef": "MI-KR-05/design.jef",
+      "exp": "MI-KR-05/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 5053,
+          "width_mm": 100.8,
+          "height_mm": 100.8
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 5053,
+          "width_mm": 100.8,
+          "height_mm": 100.8
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 5053,
+          "width_mm": 100.8,
+          "height_mm": 100.8
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 5053,
+          "width_mm": 100.8,
+          "height_mm": 100.8
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-06",
+    "name": "Korean Empire Royal Seal",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "seal",
+      "stamp",
+      "calligraphy",
+      "crimson",
+      "joseon",
+      "vintage"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 12414,
+    "width_mm": 100.8,
+    "height_mm": 100.4,
+    "thread_count": 1,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-KR-06_preview.png",
+    "files": {
+      "pes": "MI-KR-06/design.pes",
+      "dst": "MI-KR-06/design.dst",
+      "jef": "MI-KR-06/design.jef",
+      "exp": "MI-KR-06/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 12414,
+          "width_mm": 100.8,
+          "height_mm": 100.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 12414,
+          "width_mm": 100.8,
+          "height_mm": 100.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 12414,
+          "width_mm": 100.8,
+          "height_mm": 100.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 12414,
+          "width_mm": 100.8,
+          "height_mm": 100.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-07",
+    "name": "Hwatu Red-Crowned Crane",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "hwatu",
+      "crane",
+      "sun",
+      "pine",
+      "vintage",
+      "card"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 18693,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-KR-07_preview.png",
+    "files": {
+      "pes": "MI-KR-07/design.pes",
+      "dst": "MI-KR-07/design.dst",
+      "jef": "MI-KR-07/design.jef",
+      "exp": "MI-KR-07/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 18693,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 18693,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 18693,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 18693,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-KR-08",
+    "name": "Shadow Panther Bolt",
+    "category": "Korean",
+    "tags": [
+      "korean",
+      "panther",
+      "athletic",
+      "anime",
+      "lightning",
+      "streetwear"
+    ],
+    "stitch_count": 7212,
+    "width_mm": 95.6,
+    "height_mm": 52.8,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-019",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "019",
+        "name": "Sky Blue",
+        "hex": "#2584bb"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-070",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "070",
+        "name": "Corn Flower",
+        "hex": "#4b6baf"
+      }
+    ],
+    "preview": "MI-KR-08_preview.png",
+    "files": {
+      "pes": "MI-KR-08/design.pes",
+      "dst": "MI-KR-08/design.dst",
+      "jef": "MI-KR-08/design.jef",
+      "exp": "MI-KR-08/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 7212,
+            "jump_count": 205,
+            "trim_count": 111,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 95.6,
+            "height_mm": 52.8,
+            "max_stitch_length_mm": 6.75,
+            "density_per_mm2": 1.43,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#0b3d91",
+                "description": "Ultramarine",
+                "catalog_number": "21",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#2584bb",
+                "description": "Sky Blue",
+                "catalog_number": "32",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#4b6baf",
+                "description": "Cornflower Blue",
+                "catalog_number": "4",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 7212,
+            "jump_count": 249,
+            "trim_count": 108,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 95.6,
+            "height_mm": 52.8,
+            "max_stitch_length_mm": 6.75,
+            "density_per_mm2": 1.43,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 7212,
+            "jump_count": 247,
+            "trim_count": 88,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 95.6,
+            "height_mm": 52.8,
+            "max_stitch_length_mm": 6.75,
+            "density_per_mm2": 1.43,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#0b2f84",
+                "description": "Blue",
+                "catalog_number": "207",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#4f83ab",
+                "description": "Bright Blue",
+                "catalog_number": "230",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#386cae",
+                "description": "Ocean Blue",
+                "catalog_number": "222",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 7212,
+            "jump_count": 247,
+            "trim_count": 108,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 95.6,
+            "height_mm": 52.8,
+            "max_stitch_length_mm": 6.75,
+            "density_per_mm2": 1.43,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:50:38.221142+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-01",
+    "name": "Cyber Emerald Dragon",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "dragon",
+      "cyber",
+      "mecha",
+      "emerald",
+      "flame"
+    ],
+    "stitch_count": 22755,
+    "width_mm": 93.8,
+    "height_mm": 108.8,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-509",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "509",
+        "name": "Leaf Green",
+        "hex": "#66ba49"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-017",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "017",
+        "name": "Light Blue",
+        "hex": "#a8deeb"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      }
+    ],
+    "preview": "MI-AN-01_preview.png",
+    "files": {
+      "pes": "MI-AN-01/design.pes",
+      "dst": "MI-AN-01/design.dst",
+      "jef": "MI-AN-01/design.jef",
+      "exp": "MI-AN-01/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 22755,
+            "jump_count": 702,
+            "trim_count": 440,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 108.8,
+            "max_stitch_length_mm": 6.66,
+            "density_per_mm2": 2.23,
+            "threads_in_file": [
+              {
+                "hex": "#66ba49",
+                "description": "Leaf Green",
+                "catalog_number": "37",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#a8deeb",
+                "description": "Light Blue",
+                "catalog_number": "53",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#293133",
+                "description": "Dark Gray",
+                "catalog_number": "23",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 22755,
+            "jump_count": 1122,
+            "trim_count": 436,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 108.8,
+            "max_stitch_length_mm": 6.66,
+            "density_per_mm2": 2.23,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 22755,
+            "jump_count": 1098,
+            "trim_count": 389,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 108.8,
+            "max_stitch_length_mm": 6.66,
+            "density_per_mm2": 2.23,
+            "threads_in_file": [
+              {
+                "hex": "#7fc21c",
+                "description": "Yellow Green",
+                "catalog_number": "218",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#b2e1e3",
+                "description": "Baby Blue",
+                "catalog_number": "228",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 22755,
+            "jump_count": 1098,
+            "trim_count": 436,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 108.8,
+            "max_stitch_length_mm": 6.66,
+            "density_per_mm2": 2.23,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:50:26.829773+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-02",
+    "name": "Crimson Oni Demon",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "oni",
+      "demon",
+      "mask",
+      "japanese",
+      "tokyo"
+    ],
+    "stitch_count": 16964,
+    "width_mm": 92.6,
+    "height_mm": 124.6,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      }
+    ],
+    "preview": "MI-AN-02_preview.png",
+    "files": {
+      "pes": "MI-AN-02/design.pes",
+      "dst": "MI-AN-02/design.dst",
+      "jef": "MI-AN-02/design.jef",
+      "exp": "MI-AN-02/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 16964,
+            "jump_count": 268,
+            "trim_count": 165,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 92.6,
+            "height_mm": 124.6,
+            "max_stitch_length_mm": 7.14,
+            "density_per_mm2": 1.47,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#2a1301",
+                "description": "Dark Brown",
+                "catalog_number": "24",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 16964,
+            "jump_count": 379,
+            "trim_count": 163,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 92.6,
+            "height_mm": 124.6,
+            "max_stitch_length_mm": 7.14,
+            "density_per_mm2": 1.47,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 16964,
+            "jump_count": 371,
+            "trim_count": 145,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 92.6,
+            "height_mm": 124.6,
+            "max_stitch_length_mm": 7.14,
+            "density_per_mm2": 1.47,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#33200a",
+                "description": "Dark Sepia",
+                "catalog_number": "260",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 16964,
+            "jump_count": 371,
+            "trim_count": 163,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 92.6,
+            "height_mm": 124.6,
+            "max_stitch_length_mm": 7.14,
+            "density_per_mm2": 1.47,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:51:25.875189+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-03",
+    "name": "Ronin Katana Sun",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "samurai",
+      "ronin",
+      "katana",
+      "sakura"
+    ],
+    "stitch_count": 8563,
+    "width_mm": 92.6,
+    "height_mm": 84.2,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-817",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "817",
+        "name": "Gray",
+        "hex": "#878787"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-AN-03_preview.png",
+    "files": {
+      "pes": "MI-AN-03/design.pes",
+      "dst": "MI-AN-03/design.dst",
+      "jef": "MI-AN-03/design.jef",
+      "exp": "MI-AN-03/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 8563,
+            "jump_count": 145,
+            "trim_count": 85,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 84.2,
+            "max_stitch_length_mm": 5.1,
+            "density_per_mm2": 1.1,
+            "threads_in_file": [
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#878787",
+                "description": "Gray",
+                "catalog_number": "39",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#a8a8a8",
+                "description": "Silver",
+                "catalog_number": "16",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 8563,
+            "jump_count": 240,
+            "trim_count": 82,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 84.2,
+            "max_stitch_length_mm": 5.1,
+            "density_per_mm2": 1.1,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 8563,
+            "jump_count": 234,
+            "trim_count": 62,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 84.2,
+            "max_stitch_length_mm": 5.1,
+            "density_per_mm2": 1.1,
+            "threads_in_file": [
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#889b9b",
+                "description": "Gray",
+                "catalog_number": "221",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#a0b8cc",
+                "description": "Pale Sky",
+                "catalog_number": "216",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 8563,
+            "jump_count": 234,
+            "trim_count": 82,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 84.2,
+            "max_stitch_length_mm": 5.1,
+            "density_per_mm2": 1.1,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:50:54.708023+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-04",
+    "name": "Shibuya Koi Wave",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "koi",
+      "wave",
+      "shibuya",
+      "japanese"
+    ],
+    "stitch_count": 15030,
+    "width_mm": 94.8,
+    "height_mm": 99.0,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-030",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "030",
+        "name": "Vermilion",
+        "hex": "#fe370f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      }
+    ],
+    "preview": "MI-AN-04_preview.png",
+    "files": {
+      "pes": "MI-AN-04/design.pes",
+      "dst": "MI-AN-04/design.dst",
+      "jef": "MI-AN-04/design.jef",
+      "exp": "MI-AN-04/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 15030,
+            "jump_count": 234,
+            "trim_count": 117,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 99.0,
+            "max_stitch_length_mm": 6.68,
+            "density_per_mm2": 1.6,
+            "threads_in_file": [
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#293133",
+                "description": "Dark Gray",
+                "catalog_number": "23",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#fe370f",
+                "description": "Vermilion",
+                "catalog_number": "28",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 15030,
+            "jump_count": 315,
+            "trim_count": 115,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 99.0,
+            "max_stitch_length_mm": 6.68,
+            "density_per_mm2": 1.6,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 15030,
+            "jump_count": 309,
+            "trim_count": 104,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 99.0,
+            "max_stitch_length_mm": 6.68,
+            "density_per_mm2": 1.6,
+            "threads_in_file": [
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#ff0000",
+                "description": "Red",
+                "catalog_number": "225",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 15030,
+            "jump_count": 309,
+            "trim_count": 115,
+            "color_changes": 3,
+            "thread_stops": 4,
+            "width_mm": 94.8,
+            "height_mm": 99.0,
+            "max_stitch_length_mm": 6.68,
+            "density_per_mm2": 1.6,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:51:09.553339+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-05",
+    "name": "Aero Wing Anime Flame",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "wing",
+      "bolt",
+      "flame",
+      "athletic",
+      "streetwear"
+    ],
+    "stitch_count": 9336,
+    "width_mm": 93.8,
+    "height_mm": 91.4,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-420",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "420",
+        "name": "Electric Blue",
+        "hex": "#095ba6"
+      }
+    ],
+    "preview": "MI-AN-05_preview.png",
+    "files": {
+      "pes": "MI-AN-05/design.pes",
+      "dst": "MI-AN-05/design.dst",
+      "jef": "MI-AN-05/design.jef",
+      "exp": "MI-AN-05/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 9336,
+            "jump_count": 273,
+            "trim_count": 103,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 91.4,
+            "max_stitch_length_mm": 6.47,
+            "density_per_mm2": 1.09,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#ed171f",
+                "description": "Red",
+                "catalog_number": "5",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#0a55a3",
+                "description": "Blue",
+                "catalog_number": "2",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#f0f0f0",
+                "description": "White",
+                "catalog_number": "29",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#095ba6",
+                "description": "Electric Blue",
+                "catalog_number": "59",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 9336,
+            "jump_count": 313,
+            "trim_count": 100,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 91.4,
+            "max_stitch_length_mm": 6.47,
+            "density_per_mm2": 1.09,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 9336,
+            "jump_count": 311,
+            "trim_count": 89,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 91.4,
+            "max_stitch_length_mm": 6.47,
+            "density_per_mm2": 1.09,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3311f",
+                "description": "Burnt Orange",
+                "catalog_number": "235",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#386cae",
+                "description": "Ocean Blue",
+                "catalog_number": "222",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e5e5e5",
+                "description": "Silver Gray",
+                "catalog_number": "220",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#386cae",
+                "description": "Ocean Blue",
+                "catalog_number": "222",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 9336,
+            "jump_count": 311,
+            "trim_count": 100,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 93.8,
+            "height_mm": 91.4,
+            "max_stitch_length_mm": 6.47,
+            "density_per_mm2": 1.09,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T08:50:46.543893+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-06",
+    "name": "Sakura Festival Hanafuda",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "sakura",
+      "cherry-blossom",
+      "hanafuda",
+      "tokyo",
+      "pink",
+      "card"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 27237,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-612",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "612",
+        "name": "Lilac",
+        "hex": "#915fac"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      }
+    ],
+    "preview": "MI-AN-06_preview.png",
+    "files": {
+      "pes": "MI-AN-06/design.pes",
+      "dst": "MI-AN-06/design.dst",
+      "jef": "MI-AN-06/design.jef",
+      "exp": "MI-AN-06/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 27237,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 27237,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 27237,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 27237,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-07",
+    "name": "Autumn Maple Spirit Deer",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "deer",
+      "maple",
+      "hanafuda",
+      "spirit",
+      "autumn",
+      "kyoto"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 27987,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-126",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "126",
+        "name": "Pumpkin",
+        "hex": "#feb343"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-542",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "542",
+        "name": "Seacrest",
+        "hex": "#a8ddc4"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-339",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "339",
+        "name": "Clay Brown",
+        "hex": "#d15400"
+      }
+    ],
+    "preview": "MI-AN-07_preview.png",
+    "files": {
+      "pes": "MI-AN-07/design.pes",
+      "dst": "MI-AN-07/design.dst",
+      "jef": "MI-AN-07/design.jef",
+      "exp": "MI-AN-07/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 27987,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 27987,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 27987,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 27987,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-08",
+    "name": "Monarch Spirit Butterfly",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "butterfly",
+      "monarch",
+      "spirit",
+      "streetwear"
+    ],
+    "stitch_count": 13525,
+    "width_mm": 92.6,
+    "height_mm": 73.2,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-607",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "607",
+        "name": "Wistaria Violet",
+        "hex": "#686ab0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-399",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "399",
+        "name": "Warm Gray",
+        "hex": "#d8ccc6"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-406",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "406",
+        "name": "Ultramarine",
+        "hex": "#0b3d91"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      }
+    ],
+    "preview": "MI-AN-08_preview.png",
+    "files": {
+      "pes": "MI-AN-08/design.pes",
+      "dst": "MI-AN-08/design.dst",
+      "jef": "MI-AN-08/design.jef",
+      "exp": "MI-AN-08/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "metrics": {
+            "stitch_count": 13525,
+            "jump_count": 423,
+            "trim_count": 153,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 73.2,
+            "max_stitch_length_mm": 6.09,
+            "density_per_mm2": 2.0,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "20",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#686ab0",
+                "description": "Wisteria Violet",
+                "catalog_number": "46",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#d8ccc6",
+                "description": "Warm Gray",
+                "catalog_number": "40",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#0b3d91",
+                "description": "Ultramarine",
+                "catalog_number": "21",
+                "brand": "Brother"
+              },
+              {
+                "hex": "#a8a8a8",
+                "description": "Silver",
+                "catalog_number": "16",
+                "brand": "Brother"
+              }
+            ]
+          }
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "metrics": {
+            "stitch_count": 13525,
+            "jump_count": 456,
+            "trim_count": 150,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 73.2,
+            "max_stitch_length_mm": 6.09,
+            "density_per_mm2": 2.0,
+            "threads_in_file": []
+          }
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "metrics": {
+            "stitch_count": 13525,
+            "jump_count": 454,
+            "trim_count": 140,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 73.2,
+            "max_stitch_length_mm": 6.09,
+            "density_per_mm2": 2.0,
+            "threads_in_file": [
+              {
+                "hex": "#000000",
+                "description": "Black",
+                "catalog_number": "002",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#386cae",
+                "description": "Ocean Blue",
+                "catalog_number": "222",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#e3c4b4",
+                "description": "Beige Gray",
+                "catalog_number": "223",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#0b2f84",
+                "description": "Blue",
+                "catalog_number": "207",
+                "brand": "Jef"
+              },
+              {
+                "hex": "#889b9b",
+                "description": "Gray",
+                "catalog_number": "221",
+                "brand": "Jef"
+              }
+            ]
+          }
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "metrics": {
+            "stitch_count": 13525,
+            "jump_count": 454,
+            "trim_count": 150,
+            "color_changes": 4,
+            "thread_stops": 5,
+            "width_mm": 92.6,
+            "height_mm": 73.2,
+            "max_stitch_length_mm": 6.09,
+            "density_per_mm2": 2.0,
+            "threads_in_file": []
+          }
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": [],
+      "validated_at": "2026-12-26T09:01:54.623122+00:00"
+    }
+  },
+  {
+    "id": "MI-AN-09",
+    "name": "Chakra Wind Shuriken",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "shuriken",
+      "chakra",
+      "shinobi",
+      "energy",
+      "ice-blue",
+      "ninja"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 3.0)",
+    "stitch_count": 4820,
+    "width_mm": 110.6,
+    "height_mm": 110.4,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-017",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "017",
+        "name": "Light Blue",
+        "hex": "#a8deeb"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-070",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "070",
+        "name": "Corn Flower",
+        "hex": "#4b6baf"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      }
+    ],
+    "preview": "MI-AN-09_preview.png",
+    "files": {
+      "pes": "MI-AN-09/design.pes",
+      "dst": "MI-AN-09/design.dst",
+      "jef": "MI-AN-09/design.jef",
+      "exp": "MI-AN-09/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 4820,
+          "width_mm": 110.6,
+          "height_mm": 110.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 4820,
+          "width_mm": 110.6,
+          "height_mm": 110.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 4820,
+          "width_mm": 110.6,
+          "height_mm": 110.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 4820,
+          "width_mm": 110.6,
+          "height_mm": 110.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-10",
+    "name": "Shinobi Fuuma Shuriken",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "fuuma",
+      "shuriken",
+      "shinobi",
+      "rising-sun",
+      "crimson",
+      "ninja"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 3.0)",
+    "stitch_count": 7907,
+    "width_mm": 110.2,
+    "height_mm": 110.2,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-817",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "817",
+        "name": "Gray",
+        "hex": "#878787"
+      }
+    ],
+    "preview": "MI-AN-10_preview.png",
+    "files": {
+      "pes": "MI-AN-10/design.pes",
+      "dst": "MI-AN-10/design.dst",
+      "jef": "MI-AN-10/design.jef",
+      "exp": "MI-AN-10/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 7907,
+          "width_mm": 110.2,
+          "height_mm": 110.2
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 7907,
+          "width_mm": 110.2,
+          "height_mm": 110.2
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 7907,
+          "width_mm": 110.2,
+          "height_mm": 110.2
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 7907,
+          "width_mm": 110.2,
+          "height_mm": 110.2
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-11",
+    "name": "Great Wave Kanagawa",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "great-wave",
+      "kanagawa",
+      "hokusai",
+      "ukiyo-e",
+      "ocean",
+      "tokyo"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 20803,
+    "width_mm": 150.8,
+    "height_mm": 106.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-399",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "399",
+        "name": "Warm Gray",
+        "hex": "#d8ccc6"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-007",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "007",
+        "name": "Prussian Blue",
+        "hex": "#0e1f7c"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-415",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "415",
+        "name": "Peacock Blue",
+        "hex": "#134a76"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-843",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "843",
+        "name": "Beige",
+        "hex": "#efe3b9"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      }
+    ],
+    "preview": "MI-AN-11_preview.png",
+    "files": {
+      "pes": "MI-AN-11/design.pes",
+      "dst": "MI-AN-11/design.dst",
+      "jef": "MI-AN-11/design.jef",
+      "exp": "MI-AN-11/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 20803,
+          "width_mm": 150.8,
+          "height_mm": 106.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 20803,
+          "width_mm": 150.8,
+          "height_mm": 106.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 20803,
+          "width_mm": 150.8,
+          "height_mm": 106.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 20803,
+          "width_mm": 150.8,
+          "height_mm": 106.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-12",
+    "name": "Crimson Mount Fuji",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "fuji",
+      "hokusai",
+      "crimson",
+      "ukiyo-e",
+      "mountain",
+      "japanese"
+    ],
+    "license": "Wikimedia Commons (Public Domain)",
+    "stitch_count": 21961,
+    "width_mm": 145.8,
+    "height_mm": 94.4,
+    "thread_count": 6,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-399",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "399",
+        "name": "Warm Gray",
+        "hex": "#d8ccc6"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-817",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "817",
+        "name": "Gray",
+        "hex": "#878787"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      }
+    ],
+    "preview": "MI-AN-12_preview.png",
+    "files": {
+      "pes": "MI-AN-12/design.pes",
+      "dst": "MI-AN-12/design.dst",
+      "jef": "MI-AN-12/design.jef",
+      "exp": "MI-AN-12/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 21961,
+          "width_mm": 145.8,
+          "height_mm": 94.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 21961,
+          "width_mm": 145.8,
+          "height_mm": 94.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 21961,
+          "width_mm": 145.8,
+          "height_mm": 94.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 21961,
+          "width_mm": 145.8,
+          "height_mm": 94.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-13",
+    "name": "Wild Boar Spirit Hanafuda",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "boar",
+      "hanafuda",
+      "spirit",
+      "slayer",
+      "gold",
+      "crimson"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 31663,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-126",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "126",
+        "name": "Pumpkin",
+        "hex": "#feb343"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-509",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "509",
+        "name": "Leaf Green",
+        "hex": "#66ba49"
+      }
+    ],
+    "preview": "MI-AN-13_preview.png",
+    "files": {
+      "pes": "MI-AN-13/design.pes",
+      "dst": "MI-AN-13/design.dst",
+      "jef": "MI-AN-13/design.jef",
+      "exp": "MI-AN-13/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 31663,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 31663,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 31663,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 31663,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-14",
+    "name": "Peony & Spirit Butterflies",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "peony",
+      "butterfly",
+      "hanafuda",
+      "crimson",
+      "gold",
+      "floral"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 35216,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-509",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "509",
+        "name": "Leaf Green",
+        "hex": "#66ba49"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-339",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "339",
+        "name": "Clay Brown",
+        "hex": "#d15400"
+      }
+    ],
+    "preview": "MI-AN-14_preview.png",
+    "files": {
+      "pes": "MI-AN-14/design.pes",
+      "dst": "MI-AN-14/design.dst",
+      "jef": "MI-AN-14/design.jef",
+      "exp": "MI-AN-14/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 35216,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 35216,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 35216,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 35216,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-15",
+    "name": "Rain & Willow Ronin",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "ronin",
+      "samurai",
+      "umbrella",
+      "hanafuda",
+      "willow",
+      "kyoto"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 29891,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 9,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-542",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "542",
+        "name": "Seacrest",
+        "hex": "#a8ddc4"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-333",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "333",
+        "name": "Amber Red",
+        "hex": "#b54c64"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-126",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "126",
+        "name": "Pumpkin",
+        "hex": "#feb343"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-337",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "337",
+        "name": "Reddish Brown",
+        "hex": "#d15c00"
+      },
+      {
+        "index": 6,
+        "id": "brother-embroidery-209",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "209",
+        "name": "Tangerine",
+        "hex": "#fe9e32"
+      },
+      {
+        "index": 7,
+        "id": "brother-embroidery-124",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "124",
+        "name": "Flesh Pink",
+        "hex": "#fdd9de"
+      },
+      {
+        "index": 8,
+        "id": "brother-embroidery-005",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "005",
+        "name": "Silver",
+        "hex": "#a8a8a8"
+      }
+    ],
+    "preview": "MI-AN-15_preview.png",
+    "files": {
+      "pes": "MI-AN-15/design.pes",
+      "dst": "MI-AN-15/design.dst",
+      "jef": "MI-AN-15/design.jef",
+      "exp": "MI-AN-15/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 29891,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 29891,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 29891,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 29891,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-16",
+    "name": "Hanafuda Fire Phoenix",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "phoenix",
+      "hanafuda",
+      "crimson",
+      "indigo",
+      "mythic",
+      "card"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 39042,
+    "width_mm": 95.8,
+    "height_mm": 156.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-058",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "058",
+        "name": "Dark Brown",
+        "hex": "#2a1301"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-307",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "307",
+        "name": "Linen",
+        "hex": "#fee3c5"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-509",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "509",
+        "name": "Leaf Green",
+        "hex": "#66ba49"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-607",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "607",
+        "name": "Wistaria Violet",
+        "hex": "#686ab0"
+      }
+    ],
+    "preview": "MI-AN-16_preview.png",
+    "files": {
+      "pes": "MI-AN-16/design.pes",
+      "dst": "MI-AN-16/design.dst",
+      "jef": "MI-AN-16/design.jef",
+      "exp": "MI-AN-16/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 39042,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 39042,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 39042,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 39042,
+          "width_mm": 95.8,
+          "height_mm": 156.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-AN-17",
+    "name": "Kendo Samurai Duel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "kendo",
+      "samurai",
+      "sword",
+      "duel",
+      "warrior",
+      "tokyo"
+    ],
+    "license": "Openverse / Rawpixel (CC0 Public Domain)",
+    "stitch_count": 14363,
+    "width_mm": 105.6,
+    "height_mm": 191.0,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-415",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "415",
+        "name": "Peacock Blue",
+        "hex": "#134a76"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-399",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "399",
+        "name": "Warm Gray",
+        "hex": "#d8ccc6"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-420",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "420",
+        "name": "Electric Blue",
+        "hex": "#095ba6"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-707",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "707",
+        "name": "Dark Gray",
+        "hex": "#293133"
+      }
+    ],
+    "preview": "MI-AN-17_preview.png",
+    "files": {
+      "pes": "MI-AN-17/design.pes",
+      "dst": "MI-AN-17/design.dst",
+      "jef": "MI-AN-17/design.jef",
+      "exp": "MI-AN-17/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 14363,
+          "width_mm": 105.6,
+          "height_mm": 191.0
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 14363,
+          "width_mm": 105.6,
+          "height_mm": 191.0
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 14363,
+          "width_mm": 105.6,
+          "height_mm": 191.0
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 14363,
+          "width_mm": 105.6,
+          "height_mm": 191.0
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-ST-01",
+    "name": "Apex Wildcat × Anime Flame",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "wildcat",
+      "panther",
+      "anime",
+      "crest",
+      "cobalt",
+      "crimson"
+    ],
+    "license": "MakeIt Original x Wikimedia CC BY-SA 3.0",
+    "stitch_count": 12626,
+    "width_mm": 109.4,
+    "height_mm": 131.6,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      }
+    ],
+    "preview": "MI-ST-01_preview.png",
+    "files": {
+      "pes": "MI-ST-01/design.pes",
+      "dst": "MI-ST-01/design.dst",
+      "jef": "MI-ST-01/design.jef",
+      "exp": "MI-ST-01/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 12626,
+          "width_mm": 109.4,
+          "height_mm": 131.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 12626,
+          "width_mm": 109.4,
+          "height_mm": 131.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 12626,
+          "width_mm": 109.4,
+          "height_mm": 131.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 12626,
+          "width_mm": 109.4,
+          "height_mm": 131.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-ST-02",
+    "name": "Thunder Wing × Anime Bolt",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "wing",
+      "lightning",
+      "flame",
+      "anime",
+      "gold",
+      "crest"
+    ],
+    "license": "Wikimedia Commons (CC BY-SA 4.0)",
+    "stitch_count": 12846,
+    "width_mm": 115.0,
+    "height_mm": 142.2,
+    "thread_count": 5,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-519",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "519",
+        "name": "Olive Green",
+        "hex": "#132b1a"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-517",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "517",
+        "name": "Dark Olive",
+        "hex": "#435607"
+      }
+    ],
+    "preview": "MI-ST-02_preview.png",
+    "files": {
+      "pes": "MI-ST-02/design.pes",
+      "dst": "MI-ST-02/design.dst",
+      "jef": "MI-ST-02/design.jef",
+      "exp": "MI-ST-02/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 12846,
+          "width_mm": 115.0,
+          "height_mm": 142.2
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 12846,
+          "width_mm": 115.0,
+          "height_mm": 142.2
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 12846,
+          "width_mm": 115.0,
+          "height_mm": 142.2
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 12846,
+          "width_mm": 115.0,
+          "height_mm": 142.2
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-ST-03",
+    "name": "Azure Flame Phoenix Crest",
+    "category": "Street",
+    "tags": [
+      "street",
+      "athletic",
+      "phoenix",
+      "wings",
+      "flame",
+      "cobalt",
+      "crimson",
+      "anime"
+    ],
+    "license": "Wikimedia Commons (CC0 Public Domain)",
+    "stitch_count": 10012,
+    "width_mm": 120.4,
+    "height_mm": 123.2,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-420",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "420",
+        "name": "Electric Blue",
+        "hex": "#095ba6"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-206",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "206",
+        "name": "Harvest Gold",
+        "hex": "#ffd911"
+      }
+    ],
+    "preview": "MI-ST-03_preview.png",
+    "files": {
+      "pes": "MI-ST-03/design.pes",
+      "dst": "MI-ST-03/design.dst",
+      "jef": "MI-ST-03/design.jef",
+      "exp": "MI-ST-03/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 10012,
+          "width_mm": 120.4,
+          "height_mm": 123.2
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 10012,
+          "width_mm": 120.4,
+          "height_mm": 123.2
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 10012,
+          "width_mm": 120.4,
+          "height_mm": 123.2
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 10012,
+          "width_mm": 120.4,
+          "height_mm": 123.2
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-ST-04",
+    "name": "Tokyo Roaring Tiger Crest",
+    "category": "Street",
+    "tags": [
+      "street",
+      "tiger",
+      "roaring",
+      "tokyo",
+      "vintage",
+      "gold",
+      "crimson",
+      "athletic"
+    ],
+    "license": "Openverse / Rawpixel (CC0 Public Domain)",
+    "stitch_count": 19242,
+    "width_mm": 115.6,
+    "height_mm": 108.6,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-307",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "307",
+        "name": "Linen",
+        "hex": "#fee3c5"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-807",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "807",
+        "name": "Carmine",
+        "hex": "#f73866"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-ST-04_preview.png",
+    "files": {
+      "pes": "MI-ST-04/design.pes",
+      "dst": "MI-ST-04/design.dst",
+      "jef": "MI-ST-04/design.jef",
+      "exp": "MI-ST-04/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 19242,
+          "width_mm": 115.6,
+          "height_mm": 108.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 19242,
+          "width_mm": 115.6,
+          "height_mm": 108.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 19242,
+          "width_mm": 115.6,
+          "height_mm": 108.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 19242,
+          "width_mm": 115.6,
+          "height_mm": 108.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-ST-05",
+    "name": "Shinobi Wolf × Blood Moon",
+    "category": "Street",
+    "tags": [
+      "street",
+      "wolf",
+      "anime",
+      "katana",
+      "blood-moon",
+      "shinobi",
+      "crimson"
+    ],
+    "license": "MakeIt Original x Wikimedia CC0 / CC BY-SA 4.0",
+    "stitch_count": 13222,
+    "width_mm": 115.6,
+    "height_mm": 115.6,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-ST-05_preview.png",
+    "files": {
+      "pes": "MI-ST-05/design.pes",
+      "dst": "MI-ST-05/design.dst",
+      "jef": "MI-ST-05/design.jef",
+      "exp": "MI-ST-05/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 13222,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 13222,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 13222,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 13222,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-01",
+    "name": "武士道 Bushido Shodo",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "kanji",
+      "calligraphy",
+      "bushido",
+      "shodo",
+      "samurai",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)",
+    "stitch_count": 13936,
+    "width_mm": 89.6,
+    "height_mm": 190.8,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-TY-01_preview.png",
+    "files": {
+      "pes": "MI-TY-01/design.pes",
+      "dst": "MI-TY-01/design.dst",
+      "jef": "MI-TY-01/design.jef",
+      "exp": "MI-TY-01/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 13936,
+          "width_mm": 89.6,
+          "height_mm": 190.8
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 13936,
+          "width_mm": 89.6,
+          "height_mm": 190.8
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 13936,
+          "width_mm": 89.6,
+          "height_mm": 190.8
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 13936,
+          "width_mm": 89.6,
+          "height_mm": 190.8
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-02",
+    "name": "風林火山 Furinkazan Banner",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "kanji",
+      "furinkazan",
+      "calligraphy",
+      "banner",
+      "gold",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)",
+    "stitch_count": 21007,
+    "width_mm": 88.6,
+    "height_mm": 181.0,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-TY-02_preview.png",
+    "files": {
+      "pes": "MI-TY-02/design.pes",
+      "dst": "MI-TY-02/design.dst",
+      "jef": "MI-TY-02/design.jef",
+      "exp": "MI-TY-02/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 21007,
+          "width_mm": 88.6,
+          "height_mm": 181.0
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 21007,
+          "width_mm": 88.6,
+          "height_mm": 181.0
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 21007,
+          "width_mm": 88.6,
+          "height_mm": 181.0
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 21007,
+          "width_mm": 88.6,
+          "height_mm": 181.0
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-03",
+    "name": "東京 Tokyo Street Box",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "tokyo",
+      "katakana",
+      "kanji",
+      "streetwear",
+      "box-logo",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)",
+    "stitch_count": 14812,
+    "width_mm": 130.6,
+    "height_mm": 91.6,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-TY-03_preview.png",
+    "files": {
+      "pes": "MI-TY-03/design.pes",
+      "dst": "MI-TY-03/design.dst",
+      "jef": "MI-TY-03/design.jef",
+      "exp": "MI-TY-03/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 14812,
+          "width_mm": 130.6,
+          "height_mm": 91.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 14812,
+          "width_mm": 130.6,
+          "height_mm": 91.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 14812,
+          "width_mm": 130.6,
+          "height_mm": 91.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 14812,
+          "width_mm": 130.6,
+          "height_mm": 91.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-04",
+    "name": "侍 Samurai Rising Sun",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "samurai",
+      "kanji",
+      "katakana",
+      "rising-sun",
+      "shodo",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)",
+    "stitch_count": 16583,
+    "width_mm": 115.6,
+    "height_mm": 124.0,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      }
+    ],
+    "preview": "MI-TY-04_preview.png",
+    "files": {
+      "pes": "MI-TY-04/design.pes",
+      "dst": "MI-TY-04/design.dst",
+      "jef": "MI-TY-04/design.jef",
+      "exp": "MI-TY-04/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 16583,
+          "width_mm": 115.6,
+          "height_mm": 124.0
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 16583,
+          "width_mm": 115.6,
+          "height_mm": 124.0
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 16583,
+          "width_mm": 115.6,
+          "height_mm": 124.0
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 16583,
+          "width_mm": 115.6,
+          "height_mm": 124.0
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-05",
+    "name": "鬼 Oni Demon Kanji",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "oni",
+      "demon",
+      "kanji",
+      "anime",
+      "crimson",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)",
+    "stitch_count": 12266,
+    "width_mm": 111.6,
+    "height_mm": 119.4,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-TY-05_preview.png",
+    "files": {
+      "pes": "MI-TY-05/design.pes",
+      "dst": "MI-TY-05/design.dst",
+      "jef": "MI-TY-05/design.jef",
+      "exp": "MI-TY-05/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 12266,
+          "width_mm": 111.6,
+          "height_mm": 119.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 12266,
+          "width_mm": 111.6,
+          "height_mm": 119.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 12266,
+          "width_mm": 111.6,
+          "height_mm": 119.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 12266,
+          "width_mm": 111.6,
+          "height_mm": 119.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-06",
+    "name": "無常 Mujo Zen Brush",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "zen",
+      "mujo",
+      "kanji",
+      "minimal",
+      "enso",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Dela Gothic)",
+    "stitch_count": 11009,
+    "width_mm": 100.6,
+    "height_mm": 121.2,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-TY-06_preview.png",
+    "files": {
+      "pes": "MI-TY-06/design.pes",
+      "dst": "MI-TY-06/design.dst",
+      "jef": "MI-TY-06/design.jef",
+      "exp": "MI-TY-06/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 11009,
+          "width_mm": 100.6,
+          "height_mm": 121.2
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 11009,
+          "width_mm": 100.6,
+          "height_mm": 121.2
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 11009,
+          "width_mm": 100.6,
+          "height_mm": 121.2
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 11009,
+          "width_mm": 100.6,
+          "height_mm": 121.2
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-07",
+    "name": "雷神 Raijin Thunder Kanji",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "raijin",
+      "thunder",
+      "kanji",
+      "anime",
+      "lightning",
+      "cobalt",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)",
+    "stitch_count": 13943,
+    "width_mm": 120.4,
+    "height_mm": 101.4,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      }
+    ],
+    "preview": "MI-TY-07_preview.png",
+    "files": {
+      "pes": "MI-TY-07/design.pes",
+      "dst": "MI-TY-07/design.dst",
+      "jef": "MI-TY-07/design.jef",
+      "exp": "MI-TY-07/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 13943,
+          "width_mm": 120.4,
+          "height_mm": 101.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 13943,
+          "width_mm": 120.4,
+          "height_mm": 101.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 13943,
+          "width_mm": 120.4,
+          "height_mm": 101.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 13943,
+          "width_mm": 120.4,
+          "height_mm": 101.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-08",
+    "name": "龍 Imperial Dragon Shodo",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "japanese",
+      "dragon",
+      "hanzi",
+      "kanji",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Yuji Boku / Ma Shan Zheng)",
+    "stitch_count": 17635,
+    "width_mm": 115.6,
+    "height_mm": 115.6,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      }
+    ],
+    "preview": "MI-TY-08_preview.png",
+    "files": {
+      "pes": "MI-TY-08/design.pes",
+      "dst": "MI-TY-08/design.dst",
+      "jef": "MI-TY-08/design.jef",
+      "exp": "MI-TY-08/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 17635,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 17635,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 17635,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 17635,
+          "width_mm": 115.6,
+          "height_mm": 115.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-09",
+    "name": "猛虎 Fierce Tiger Hanzi",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "tiger",
+      "hanzi",
+      "calligraphy",
+      "crimson",
+      "gold",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)",
+    "stitch_count": 23500,
+    "width_mm": 94.6,
+    "height_mm": 174.4,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      }
+    ],
+    "preview": "MI-TY-09_preview.png",
+    "files": {
+      "pes": "MI-TY-09/design.pes",
+      "dst": "MI-TY-09/design.dst",
+      "jef": "MI-TY-09/design.jef",
+      "exp": "MI-TY-09/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 23500,
+          "width_mm": 94.6,
+          "height_mm": 174.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 23500,
+          "width_mm": 94.6,
+          "height_mm": 174.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 23500,
+          "width_mm": 94.6,
+          "height_mm": 174.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 23500,
+          "width_mm": 94.6,
+          "height_mm": 174.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-10",
+    "name": "天命 Mandate of Heaven",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "tianming",
+      "destiny",
+      "hanzi",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)",
+    "stitch_count": 17511,
+    "width_mm": 92.6,
+    "height_mm": 163.0,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-TY-10_preview.png",
+    "files": {
+      "pes": "MI-TY-10/design.pes",
+      "dst": "MI-TY-10/design.dst",
+      "jef": "MI-TY-10/design.jef",
+      "exp": "MI-TY-10/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 17511,
+          "width_mm": 92.6,
+          "height_mm": 163.0
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 17511,
+          "width_mm": 92.6,
+          "height_mm": 163.0
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 17511,
+          "width_mm": 92.6,
+          "height_mm": 163.0
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 17511,
+          "width_mm": 92.6,
+          "height_mm": 163.0
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-11",
+    "name": "无畏 Fearless Red Chop",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "fearless",
+      "seal",
+      "chop",
+      "hanzi",
+      "crimson",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)",
+    "stitch_count": 14257,
+    "width_mm": 105.6,
+    "height_mm": 105.6,
+    "thread_count": 3,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      }
+    ],
+    "preview": "MI-TY-11_preview.png",
+    "files": {
+      "pes": "MI-TY-11/design.pes",
+      "dst": "MI-TY-11/design.dst",
+      "jef": "MI-TY-11/design.jef",
+      "exp": "MI-TY-11/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 14257,
+          "width_mm": 105.6,
+          "height_mm": 105.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 14257,
+          "width_mm": 105.6,
+          "height_mm": 105.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 14257,
+          "width_mm": 105.6,
+          "height_mm": 105.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 14257,
+          "width_mm": 105.6,
+          "height_mm": 105.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-12",
+    "name": "江湖 Jianghu Wuxia Brush",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "wuxia",
+      "jianghu",
+      "hanzi",
+      "jade",
+      "gold",
+      "calligraphy",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Ma Shan Zheng)",
+    "stitch_count": 17144,
+    "width_mm": 130.6,
+    "height_mm": 87.4,
+    "thread_count": 6,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-534",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "534",
+        "name": "Teal Green",
+        "hex": "#008777"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 4,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 5,
+        "id": "brother-embroidery-328",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "328",
+        "name": "Brass",
+        "hex": "#ba9800"
+      }
+    ],
+    "preview": "MI-TY-12_preview.png",
+    "files": {
+      "pes": "MI-TY-12/design.pes",
+      "dst": "MI-TY-12/design.dst",
+      "jef": "MI-TY-12/design.jef",
+      "exp": "MI-TY-12/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 17144,
+          "width_mm": 130.6,
+          "height_mm": 87.4
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 17144,
+          "width_mm": 130.6,
+          "height_mm": 87.4
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 17144,
+          "width_mm": 130.6,
+          "height_mm": 87.4
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 17144,
+          "width_mm": 130.6,
+          "height_mm": 87.4
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-13",
+    "name": "서울 Seoul Street Crest",
+    "category": "Typography",
+    "tags": [
+      "korean",
+      "seoul",
+      "hangul",
+      "streetwear",
+      "cobalt",
+      "crimson",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Black Han Sans)",
+    "stitch_count": 16434,
+    "width_mm": 130.6,
+    "height_mm": 90.6,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-405",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "405",
+        "name": "Blue",
+        "hex": "#0a55a3"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      }
+    ],
+    "preview": "MI-TY-13_preview.png",
+    "files": {
+      "pes": "MI-TY-13/design.pes",
+      "dst": "MI-TY-13/design.dst",
+      "jef": "MI-TY-13/design.jef",
+      "exp": "MI-TY-13/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 16434,
+          "width_mm": 130.6,
+          "height_mm": 90.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 16434,
+          "width_mm": 130.6,
+          "height_mm": 90.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 16434,
+          "width_mm": 130.6,
+          "height_mm": 90.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 16434,
+          "width_mm": 130.6,
+          "height_mm": 90.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  },
+  {
+    "id": "MI-TY-14",
+    "name": "호랑이 Seoul Tiger Hangul",
+    "category": "Typography",
+    "tags": [
+      "korean",
+      "tiger",
+      "hangul",
+      "seoul",
+      "gold",
+      "crimson",
+      "streetwear",
+      "text"
+    ],
+    "license": "MakeIt Original (SIL OFL Black Han Sans)",
+    "stitch_count": 17285,
+    "width_mm": 130.6,
+    "height_mm": 87.6,
+    "thread_count": 4,
+    "threads": [
+      {
+        "index": 0,
+        "id": "brother-embroidery-900",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "900",
+        "name": "Black",
+        "hex": "#000000"
+      },
+      {
+        "index": 1,
+        "id": "brother-embroidery-214",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "214",
+        "name": "Deep Gold",
+        "hex": "#e8a900"
+      },
+      {
+        "index": 2,
+        "id": "brother-embroidery-800",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "800",
+        "name": "Red",
+        "hex": "#ed171f"
+      },
+      {
+        "index": 3,
+        "id": "brother-embroidery-001",
+        "brand": "Brother",
+        "line": "Embroidery",
+        "code": "001",
+        "name": "White",
+        "hex": "#f0f0f0"
+      }
+    ],
+    "preview": "MI-TY-14_preview.png",
+    "files": {
+      "pes": "MI-TY-14/design.pes",
+      "dst": "MI-TY-14/design.dst",
+      "jef": "MI-TY-14/design.jef",
+      "exp": "MI-TY-14/design.exp"
+    },
+    "validation_report": {
+      "valid": true,
+      "placement": "back-print",
+      "formats": {
+        "pes": {
+          "valid": true,
+          "format": "pes",
+          "stitch_count": 17285,
+          "width_mm": 130.6,
+          "height_mm": 87.6
+        },
+        "dst": {
+          "valid": true,
+          "format": "dst",
+          "stitch_count": 17285,
+          "width_mm": 130.6,
+          "height_mm": 87.6
+        },
+        "jef": {
+          "valid": true,
+          "format": "jef",
+          "stitch_count": 17285,
+          "width_mm": 130.6,
+          "height_mm": 87.6
+        },
+        "exp": {
+          "valid": true,
+          "format": "exp",
+          "stitch_count": 17285,
+          "width_mm": 130.6,
+          "height_mm": 87.6
+        }
+      },
+      "warnings": [
+        "DST files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools.",
+        "EXP files store color-change stops without RGB values; use the thread sheet from the Admin Dashboard when loading spools."
+      ],
+      "errors": []
+    }
+  }
+]

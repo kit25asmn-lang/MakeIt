@@ -313,6 +313,52 @@ export async function restoreAdminCatalogDesigns(adminKey = '', designId = null)
   return parseApiResponse(res);
 }
 
+export async function uploadAdminCatalogPhotoAndDigitize(adminKey = '', payload) {
+  const form = new FormData();
+  form.append('name', String(payload.name || '').trim());
+  form.append('category', String(payload.category || 'Street'));
+  form.append('tags', String(payload.tags || ''));
+  form.append('target_width_mm', String(Number(payload.targetWidthMm) || 90));
+  form.append('max_colors', String(Number(payload.maxColors) || 6));
+  form.append('remove_bg', payload.removeBg !== false ? 'true' : 'false');
+  if (payload.designIdOverride) {
+    form.append('design_id_override', String(payload.designIdOverride).trim());
+  }
+  if (payload.file) {
+    form.append('file', payload.file);
+  }
+  const res = await fetch('/api/admin/catalog/designs/from-photo', {
+    method: 'POST',
+    credentials: 'include',
+    headers: adminHeaders(adminKey),
+    body: form,
+  });
+  return parseApiResponse(res);
+}
+
+export async function downloadAdminCatalogMachineFile(adminKey = '', designId, fmt, fallbackFilename) {
+  const res = await fetch(
+    `/api/admin/catalog/designs/${encodeURIComponent(designId)}/download/${encodeURIComponent(fmt)}`,
+    {
+      credentials: 'include',
+      headers: adminHeaders(adminKey),
+    },
+  );
+  if (!res.ok) {
+    await parseApiResponse(res);
+    return;
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fallbackFilename || `${designId}.${fmt}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 /* ================= Admin Email OTP & Magic Link Verification ================= */
 
 export async function requestAdminEmailVerification(email, source = 'storefront') {

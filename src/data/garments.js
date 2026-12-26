@@ -84,7 +84,7 @@ export const PLACEMENTS = [
     view: 'front',
     extraPrice: 0,
     addonPrice: 200,
-    defaultDesignId: 'MI-001',
+    defaultDesignId: 'MI-KR-01',
   },
   {
     id: 'center-chest',
@@ -95,7 +95,7 @@ export const PLACEMENTS = [
     view: 'front',
     extraPrice: 0,
     addonPrice: 250,
-    defaultDesignId: 'MI-020',
+    defaultDesignId: 'MI-AN-03',
   },
   {
     id: 'back-print',
@@ -106,7 +106,7 @@ export const PLACEMENTS = [
     view: 'back',
     extraPrice: 200,
     addonPrice: 350,
-    defaultDesignId: 'MI-013',
+    defaultDesignId: 'MI-CN-01',
   },
 ];
 

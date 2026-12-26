@@ -45,10 +45,12 @@ from config import (
     DIST_DIR,
     INKSTITCH_BIN,
     LILO_BRIDGE_SCRIPT,
+    MAX_UPLOAD_BYTES,
     ORDER_STATUSES,
     PLACEMENT_HOOPS,
     PREMADE_DIR,
     PUBLIC_APP_URL,
+    STARTER_PACK_DIR,
     SUPPORTED_EXPORT_FORMATS,
 )
 from database import (
@@ -76,6 +78,7 @@ from database import (
     restore_catalog_builtins,
     restore_premade_builtins,
     save_pricing_rules,
+    seed_starter_pack,
     update_design_fields,
     update_job,
     update_order_status,
@@ -84,13 +87,18 @@ from database import (
     utc_now_iso,
 )
 from services.bg_removal import apply_artwork_edits, remove_background_file
-from services.inkstitch_adapter import export_with_inkstitch, raster_png_to_svg_vtracer
+from services.inkstitch_adapter import (
+    export_with_inkstitch,
+    raster_png_to_svg_vtracer,
+    render_stitch_preview_from_pattern,
+)
 from services.mailer import send_admin_verification_email
 from services.pricing import calculate_dynamic_price
 from services.quality import ArtworkValidationError, validate_and_analyze_upload
 from services.validator import validate_machine_file
 
 init_db()
+seed_starter_pack()
 
 app = FastAPI(
     title="MakeIt Embroidery Engine API",
@@ -341,8 +349,12 @@ def _run_lilo_worker(
     else:
         with Image.open(source_path) as img:
             rgba = img.convert("RGBA")
-            if max(rgba.size) > 1200:
-                rgba.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+            # 640px max edge gives crisp needle resolution (~150+ DPI at 100mm) while keeping Lilo vtracer/jsts fast (<10s)
+            if max(rgba.size) > 640:
+                rgba.thumbnail((640, 640), Image.Resampling.LANCZOS)
+            # Keep removeBackground=True so Lilo prep() respects transparent pixels (alpha < 128 -> fg=0)
+            # while preserving opaque interior white shapes when transparency is present.
+            payload["removeBackground"] = True
             temp_rgba_path = output_dir / "input.rgba"
             output_dir.mkdir(parents=True, exist_ok=True)
             temp_rgba_path.write_bytes(rgba.tobytes())
@@ -1173,14 +1185,41 @@ def admin_list_orders(_: bool = Depends(require_admin)):
     enriched = []
     for ord_rec in orders:
         design_details = {}
+        catalog_design_details = {}
         for item in ord_rec.get("items") or []:
-            for slot in item.get("embroiderySlots") or []:
+            slots = item.get("embroiderySlots") or []
+            candidate_cat_ids = []
+            for slot in slots:
                 ai_id = slot.get("aiDesignId")
                 if ai_id and ai_id not in design_details:
                     d = get_design(ai_id)
                     if d:
                         design_details[ai_id] = _format_design_response(d)
-        enriched.append({**ord_rec, "ai_designs": design_details})
+                cat_id = slot.get("designId")
+                if cat_id and not ai_id:
+                    candidate_cat_ids.append(cat_id)
+            if not slots and item.get("designId"):
+                candidate_cat_ids.append(item.get("designId"))
+            for cat_id in candidate_cat_ids:
+                if cat_id not in catalog_design_details:
+                    cd = get_catalog_design(cat_id)
+                    if cd:
+                        catalog_design_details[cat_id] = {
+                            "id": cd["id"],
+                            "name": cd["name"],
+                            "stitchCount": cd["stitchCount"],
+                            "widthMm": cd.get("widthMm"),
+                            "heightMm": cd.get("heightMm"),
+                            "assetUrl": cd.get("assetUrl"),
+                            "availableFormats": cd.get("availableFormats") or [],
+                        }
+        enriched.append(
+            {
+                **ord_rec,
+                "ai_designs": design_details,
+                "catalog_designs": catalog_design_details,
+            }
+        )
     return {"orders": enriched}
 
 
@@ -1259,7 +1298,7 @@ def admin_update_pricing(req: PricingRulesUpdateRequest, _: bool = Depends(requi
 
 # ================= Storefront Catalog Upload & Delete Routes =================
 
-CATALOG_CATEGORIES = {"Minimal", "Anime", "Street", "Typography", "Retro", "Abstract"}
+CATALOG_CATEGORIES = {"Chinese", "Korean", "Anime", "Street", "Typography", "Minimal"}
 
 
 def _parse_tags(raw_tags: str) -> List[str]:
@@ -1328,6 +1367,335 @@ def serve_catalog_asset(filename: str):
     return FileResponse(str(candidate), media_type=mime_map.get(suffix, "application/octet-stream"))
 
 
+@app.get("/api/starter-pack/assets/{filename}")
+def serve_starter_pack_asset(filename: str):
+    clean_name = Path(filename).name
+    if clean_name != filename or ".." in clean_name:
+        raise HTTPException(status_code=400, detail="Invalid asset filename.")
+    candidate = (STARTER_PACK_DIR / clean_name).resolve()
+    if STARTER_PACK_DIR.resolve() not in candidate.parents or not candidate.exists():
+        raise HTTPException(status_code=404, detail="Starter pack asset not found.")
+    suffix = candidate.suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+    }
+    return FileResponse(str(candidate), media_type=mime_map.get(suffix, "application/octet-stream"))
+
+
+def _save_catalog_embroidery_file(raw: bytes, filename: str, design_id: str) -> Dict[str, Any]:
+    """
+    Directly accept a ready-made embroidery machine file (.pes, .dst, .jef, .exp):
+    - No background removal, no re-digitization.
+    - Mandatory pyembroidery validation (rejects fake/corrupt/empty files).
+    - Renders transparent stitch simulation PNG directly from needle coordinates for storefront previews.
+    """
+    if not raw:
+        raise HTTPException(status_code=400, detail="Uploaded embroidery file is empty.")
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="Embroidery file exceeds the 10 MB upload limit.")
+
+    ext = Path(filename or "").suffix.lower().lstrip(".")
+    if ext not in SUPPORTED_EXPORT_FORMATS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported embroidery format '.{ext}'. Upload PES, DST, JEF, or EXP.",
+        )
+
+    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+    safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
+    bundle_dir = CATALOG_DIR / safe_base
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    machine_path = bundle_dir / f"design.{ext}"
+    machine_path.write_bytes(raw)
+
+    # Validate against max catalog hoop (280 x 280 mm back-print) so chest & back designs both pass cleanly
+    rep = validate_machine_file(machine_path, placement="back-print", expected_ext=ext)
+    if not rep.get("valid"):
+        shutil.rmtree(bundle_dir, ignore_errors=True)
+        errs = "; ".join(rep.get("errors") or ["Invalid embroidery file."])
+        raise HTTPException(status_code=400, detail=f"Embroidery file rejected: {errs}")
+
+    metrics = rep.get("metrics") or {}
+    stitch_count = int(metrics.get("stitch_count") or 0)
+    width_mm = float(metrics.get("width_mm") or 85.0)
+    height_mm = float(metrics.get("height_mm") or 85.0)
+    raw_threads = metrics.get("threads_in_file") or []
+    threads_meta = [
+        {
+            "index": idx,
+            "code": t.get("catalog_number") or f"T{idx + 1}",
+            "name": t.get("description") or f"Thread {idx + 1}",
+            "brand": t.get("brand") or "Embroidery Thread",
+            "hex": t.get("hex") or "#1F4BFF",
+        }
+        for idx, t in enumerate(raw_threads)
+    ]
+    thread_count = max(1, len(threads_meta) or int(metrics.get("thread_stops") or 1))
+
+    preview_png_path = CATALOG_DIR / f"{safe_base}_preview.png"
+    try:
+        render_stitch_preview_from_pattern(machine_path, preview_png_path)
+    except Exception as exc:
+        shutil.rmtree(bundle_dir, ignore_errors=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not render stitch preview from .{ext} file: {exc}",
+        ) from exc
+
+    validation_report = {
+        "valid": True,
+        "placement": "back-print",
+        "formats": {ext: rep},
+        "warnings": rep.get("warnings") or [],
+        "errors": [],
+        "validated_at": utc_now_iso(),
+    }
+    (bundle_dir / "validation_report.json").write_text(
+        json.dumps(validation_report, indent=2), encoding="utf-8"
+    )
+
+    return {
+        "asset_path": str(preview_png_path),
+        "asset_url": f"/api/catalog/assets/{preview_png_path.name}",
+        "source_type": "embroidery_file",
+        "stitch_count": stitch_count,
+        "width_mm": width_mm,
+        "height_mm": height_mm,
+        "thread_count": thread_count,
+        "threads": threads_meta,
+        "machine_files": {ext: str(machine_path)},
+        "validation_report": validation_report,
+    }
+
+
+def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str, Any]) -> None:
+    """
+    Background worker for Admin Photo -> Remove Background (rembg u2netp) ->
+    Digitize (@lilo/engine PES/DST/JEF/EXP) -> Validate (pyembroidery) -> Publish to Vault.
+    Runs asynchronously so Railway never hits an HTTP timeout.
+    """
+    safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
+    bundle_dir = CATALOG_DIR / safe_base
+    try:
+        orig_path = Path(params["original_path"])
+        is_svg = bool(params["is_svg"])
+        do_remove_bg = bool(params.get("remove_bg", True)) and not is_svg
+        target_width_mm = float(params.get("target_width_mm", 90.0))
+        max_colors = int(params.get("max_colors", 6))
+
+        source_for_lilo = orig_path
+        if do_remove_bg:
+            update_job(job_id, "processing", "Removing photo background with AI (u2netp)...")
+            clean_png = bundle_dir / "transparent.png"
+            remove_background_file(
+                orig_path,
+                clean_png,
+                alpha_matting=False,
+                edge_cleanup=True,
+                trim_margins=True,
+                skip_removal=False,
+            )
+            source_for_lilo = clean_png
+        else:
+            update_job(job_id, "processing", "Preparing clean artwork for stitch digitization...")
+
+        update_job(
+            job_id,
+            "processing",
+            "Digitizing into embroidery files (PES, DST, JEF, EXP)...",
+        )
+        out_dir = bundle_dir / "stitches"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        placement_for_hoop = "back-print" if target_width_mm > 100.0 else "left-chest"
+
+        lilo_res = _run_lilo_worker(
+            source_path=source_for_lilo,
+            is_svg=is_svg,
+            output_dir=out_dir,
+            placement=placement_for_hoop,
+            width_mm=target_width_mm,
+            height_mm=None,
+            max_colors=max_colors,
+            thread_overrides={},
+            formats=list(SUPPORTED_EXPORT_FORMATS),
+        )
+        machine_files = lilo_res["files"]
+        preview_src = Path(lilo_res["previewPngPath"])
+        threads_meta = lilo_res.get("threads", [])
+        engine_warnings = lilo_res.get("warnings", [])
+
+        update_job(job_id, "validating", "Validating generated machine files with pyembroidery...")
+        per_format_reports: Dict[str, Any] = {}
+        all_errors: List[str] = []
+        all_warnings: List[str] = [w["message"] for w in engine_warnings if w.get("message")]
+
+        for ext, fpath in machine_files.items():
+            rep = validate_machine_file(fpath, placement="back-print", expected_ext=ext)
+            per_format_reports[ext] = rep
+            if not rep["valid"]:
+                for err in rep["errors"]:
+                    all_errors.append(f"{ext.upper()}: {err}")
+            for warn in rep["warnings"]:
+                if warn not in all_warnings:
+                    all_warnings.append(warn)
+
+        overall_valid = all(r["valid"] for r in per_format_reports.values()) and len(per_format_reports) > 0
+        if not overall_valid:
+            shutil.rmtree(bundle_dir, ignore_errors=True)
+            update_job(
+                job_id,
+                "failed",
+                "Generated embroidery file failed pyembroidery validation.",
+                error={
+                    "code": "VALIDATION_FAILED",
+                    "message": "; ".join(all_errors) or "Invalid generated stitch file.",
+                    "retryable": True,
+                },
+            )
+            return
+
+        primary_rep = per_format_reports.get("pes") or next(iter(per_format_reports.values()))
+        primary_metrics = primary_rep.get("metrics") or {}
+        stitch_count = int(primary_metrics.get("stitch_count", 0))
+        width_mm = float(primary_metrics.get("width_mm", target_width_mm))
+        height_mm = float(primary_metrics.get("height_mm", target_width_mm))
+        thread_count = max(1, len(threads_meta) or int(primary_metrics.get("thread_stops", 1)))
+
+        validation_report = {
+            "valid": True,
+            "placement": "back-print",
+            "formats": per_format_reports,
+            "warnings": all_warnings,
+            "errors": [],
+            "validated_at": utc_now_iso(),
+        }
+        (out_dir / "validation_report.json").write_text(
+            json.dumps(validation_report, indent=2), encoding="utf-8"
+        )
+
+        # Publish crisp stitch simulation PNG as the storefront design preview
+        public_preview = CATALOG_DIR / f"{safe_base}_preview.png"
+        shutil.copyfile(preview_src, public_preview)
+
+        saved_design = upsert_catalog_design(
+            {
+                "id": design_id,
+                "name": params["name"],
+                "category": params["category"],
+                "stitch_count": stitch_count,
+                "tags": params["tags"],
+                "asset_path": str(public_preview),
+                "asset_url": f"/api/catalog/assets/{public_preview.name}",
+                "is_custom": params.get("is_custom", True),
+                "source_type": "photo_digitized",
+                "machine_files": machine_files,
+                "validation_report": validation_report,
+                "width_mm": width_mm,
+                "height_mm": height_mm,
+                "thread_count": thread_count,
+                "threads": threads_meta,
+            }
+        )
+
+        update_job(
+            job_id,
+            "completed",
+            f"Digitized & published ({stitch_count:,} stitches, PES/DST/JEF/EXP ready).",
+            result={"design": saved_design, "catalog": list_catalog_state()},
+        )
+    except Exception as exc:
+        shutil.rmtree(bundle_dir, ignore_errors=True)
+        update_job(
+            job_id,
+            "failed",
+            "Photo-to-embroidery conversion failed.",
+            error={"code": "CATALOG_DIGITIZE_FAILED", "message": str(exc), "retryable": True},
+        )
+
+
+@app.post("/api/admin/catalog/designs/from-photo")
+async def admin_upload_catalog_photo_and_digitize(
+    name: str = Form(...),
+    category: str = Form(default="Street"),
+    tags: str = Form(default=""),
+    target_width_mm: float = Form(default=90.0),
+    max_colors: int = Form(default=6),
+    remove_bg: bool = Form(default=True),
+    design_id_override: str = Form(default=""),
+    file: UploadFile = File(...),
+    _: bool = Depends(require_admin),
+):
+    """
+    Upload a photo/artwork (PNG, JPG, WebP, SVG) and asynchronously:
+    1) remove its background (u2netp), 2) digitize into PES/DST/JEF/EXP,
+    3) validate with pyembroidery, and 4) publish straight into the live vault.
+    """
+    clean_name = name.strip()
+    if len(clean_name) < 2:
+        raise HTTPException(status_code=400, detail="Design name must be at least 2 characters.")
+    clean_cat = category.strip() if category.strip() in CATALOG_CATEGORIES else "Street"
+
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Uploaded photo file is empty.")
+
+    try:
+        checked = await asyncio.to_thread(
+            validate_and_analyze_upload,
+            raw,
+            file.filename or "artwork.png",
+            target_width_mm,
+        )
+    except ArtworkValidationError as exc:
+        raise HTTPException(status_code=400, detail=exc.message) from exc
+
+    clean_override = design_id_override.strip()
+    existing = get_catalog_design(clean_override) if clean_override else None
+    design_id = clean_override if clean_override else f"MI-ADM-{uuid.uuid4().hex[:6].upper()}"
+    is_custom = existing["isCustomUpload"] if existing else (not clean_override or clean_override.startswith("MI-ADM-"))
+
+    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+    safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
+    bundle_dir = CATALOG_DIR / safe_base
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+
+    ext = checked["kind"]
+    orig_path = bundle_dir / f"original.{ext}"
+    orig_path.write_bytes(checked["sanitized_bytes"])
+
+    clamped_w = max(35.0, min(260.0, float(target_width_mm or 90.0)))
+    clamped_colors = max(2, min(10, int(max_colors or 6)))
+
+    job_id = f"job-{uuid.uuid4().hex[:12]}"
+    job = create_job(
+        job_id,
+        design_id,
+        "catalog_photo_digitize",
+        "Queued for background removal & embroidery digitization...",
+    )
+    EXECUTOR.submit(
+        _catalog_photo_digitize_runner,
+        job_id,
+        design_id,
+        {
+            "name": clean_name,
+            "category": clean_cat,
+            "tags": _parse_tags(tags),
+            "original_path": str(orig_path),
+            "is_svg": ext == "svg",
+            "remove_bg": bool(remove_bg),
+            "target_width_mm": clamped_w,
+            "max_colors": clamped_colors,
+            "is_custom": is_custom,
+        },
+    )
+    return {"job": job, "design_id": design_id}
+
+
 @app.post("/api/admin/catalog/designs")
 async def admin_upload_catalog_design(
     name: str = Form(...),
@@ -1347,19 +1715,39 @@ async def admin_upload_catalog_design(
 
     saved_path: Optional[str] = None
     final_url: Optional[str] = asset_url.strip() or None
+    extra_meta: Dict[str, Any] = {"source_type": "photo"}
+    final_stitch_count = max(500, min(60000, int(stitch_count or 12500)))
 
     if file is not None and file.filename:
         raw = await file.read()
         if not raw:
-            raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
-        saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
-        saved_path = saved["asset_path"]
-        final_url = saved["asset_url"]
+            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+        ext = Path(file.filename).suffix.lower().lstrip(".")
+        if ext in SUPPORTED_EXPORT_FORMATS:
+            saved = await asyncio.to_thread(
+                _save_catalog_embroidery_file, raw, file.filename, design_id
+            )
+            saved_path = saved["asset_path"]
+            final_url = saved["asset_url"]
+            final_stitch_count = saved["stitch_count"]
+            extra_meta = {
+                "source_type": "embroidery_file",
+                "machine_files": saved["machine_files"],
+                "validation_report": saved["validation_report"],
+                "width_mm": saved["width_mm"],
+                "height_mm": saved["height_mm"],
+                "thread_count": saved["thread_count"],
+                "threads": saved["threads"],
+            }
+        else:
+            saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
+            saved_path = saved["asset_path"]
+            final_url = saved["asset_url"]
 
     if not final_url:
         raise HTTPException(
             status_code=400,
-            detail="Upload a PNG/JPG/WebP/SVG design file or provide an image URL.",
+            detail="Upload an embroidery file (.pes/.dst/.jef/.exp), an image file, or provide an image URL.",
         )
 
     saved_design = upsert_catalog_design(
@@ -1367,11 +1755,12 @@ async def admin_upload_catalog_design(
             "id": design_id,
             "name": clean_name,
             "category": clean_cat,
-            "stitch_count": max(500, min(60000, int(stitch_count or 12500))),
+            "stitch_count": final_stitch_count,
             "tags": _parse_tags(tags),
             "asset_path": saved_path,
             "asset_url": final_url,
             "is_custom": True,
+            **extra_meta,
         }
     )
     return {"design": saved_design, "catalog": list_catalog_state()}
@@ -1398,27 +1787,89 @@ async def admin_update_catalog_design(
 
     saved_path: Optional[str] = existing.get("assetPath") if existing else None
     final_url: Optional[str] = asset_url.strip() or (existing.get("assetUrl") if existing else None)
+    final_stitch_count = max(500, min(150000, int(stitch_count or (existing.get("stitchCount") if existing else 12500))))
+    extra_meta: Dict[str, Any] = {}
 
     if file is not None and file.filename:
         raw = await file.read()
         if raw:
-            saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
-            saved_path = saved["asset_path"]
-            final_url = saved["asset_url"]
+            ext = Path(file.filename).suffix.lower().lstrip(".")
+            if ext in SUPPORTED_EXPORT_FORMATS:
+                saved = await asyncio.to_thread(
+                    _save_catalog_embroidery_file, raw, file.filename, design_id
+                )
+                saved_path = saved["asset_path"]
+                final_url = saved["asset_url"]
+                final_stitch_count = saved["stitch_count"]
+                extra_meta = {
+                    "source_type": "embroidery_file",
+                    "machine_files": saved["machine_files"],
+                    "validation_report": saved["validation_report"],
+                    "width_mm": saved["width_mm"],
+                    "height_mm": saved["height_mm"],
+                    "thread_count": saved["thread_count"],
+                    "threads": saved["threads"],
+                }
+            else:
+                saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
+                saved_path = saved["asset_path"]
+                final_url = saved["asset_url"]
 
     saved_design = upsert_catalog_design(
         {
             "id": design_id,
             "name": clean_name,
             "category": clean_cat,
-            "stitch_count": max(500, min(60000, int(stitch_count or 12500))),
+            "stitch_count": final_stitch_count,
             "tags": _parse_tags(tags),
             "asset_path": saved_path,
             "asset_url": final_url,
             "is_custom": is_custom,
+            **extra_meta,
         }
     )
     return {"design": saved_design, "catalog": list_catalog_state()}
+
+
+@app.get("/api/admin/catalog/designs/{design_id}/download/{fmt}")
+def admin_download_catalog_machine_file(
+    design_id: str,
+    fmt: str,
+    _: bool = Depends(require_admin),
+):
+    ext = fmt.lower().lstrip(".")
+    if ext not in SUPPORTED_EXPORT_FORMATS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported machine format '.{ext}'. Allowed: {', '.join(SUPPORTED_EXPORT_FORMATS)}.",
+        )
+    design = get_catalog_design(design_id)
+    if not design:
+        raise HTTPException(status_code=404, detail="Catalog design not found.")
+
+    val_report = design.get("validationReport") or {}
+    fmt_report = (val_report.get("formats") or {}).get(ext) or {}
+    if not val_report.get("valid") or not fmt_report.get("valid"):
+        errs = fmt_report.get("errors") or val_report.get("errors") or ["Validation required."]
+        raise HTTPException(
+            status_code=422,
+            detail=f"Download blocked: .{ext} failed pyembroidery validation ({'; '.join(errs)}).",
+        )
+
+    file_path = (design.get("machineFiles") or {}).get(ext)
+    if not file_path or not Path(file_path).exists():
+        starter_fallback = (STARTER_PACK_DIR / design_id / f"design.{ext}").resolve()
+        if STARTER_PACK_DIR.resolve() in starter_fallback.parents and starter_fallback.is_file():
+            file_path = str(starter_fallback)
+        else:
+            raise HTTPException(status_code=404, detail=f"Machine file .{ext} not available for this design.")
+
+    safe_slug = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in design["name"]).strip("_") or design_id
+    return FileResponse(
+        str(file_path),
+        media_type="application/octet-stream",
+        filename=f"{safe_slug}_{design_id}.{ext}",
+    )
 
 
 @app.delete("/api/admin/catalog/designs/{design_id}")
@@ -1431,6 +1882,11 @@ def admin_delete_catalog_design(design_id: str, _: bool = Depends(require_admin)
                 p.unlink(missing_ok=True)
         except Exception:
             pass
+    if res.get("was_custom"):
+        safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
+        bundle_dir = (CATALOG_DIR / safe_base).resolve()
+        if CATALOG_DIR.resolve() in bundle_dir.parents and bundle_dir.is_dir():
+            shutil.rmtree(bundle_dir, ignore_errors=True)
     return {
         "deleted": {"id": design_id, "was_custom": res["was_custom"]},
         "catalog": list_catalog_state(),
@@ -1606,6 +2062,25 @@ def serve_premade_asset(filename: str):
     if PREMADE_DIR.resolve() not in candidate.parents or not candidate.exists():
         raise HTTPException(status_code=404, detail="Pre-made asset not found.")
 
+    suffix = candidate.suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+    }
+    return FileResponse(str(candidate), media_type=mime_map.get(suffix, "application/octet-stream"))
+
+
+@app.get("/api/starter-pack/assets/{filename}")
+def serve_starter_pack_asset(filename: str):
+    clean_name = Path(filename).name
+    if clean_name != filename or ".." in clean_name:
+        raise HTTPException(status_code=400, detail="Invalid asset filename.")
+    candidate = (STARTER_PACK_DIR / clean_name).resolve()
+    if STARTER_PACK_DIR.resolve() not in candidate.parents or not candidate.exists():
+        raise HTTPException(status_code=404, detail="Starter pack asset not found.")
     suffix = candidate.suffix.lower()
     mime_map = {
         ".png": "image/png",

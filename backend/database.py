@@ -2,9 +2,10 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from config import DB_PATH, DEFAULT_PRICING_RULES
+from config import DB_PATH, DEFAULT_PRICING_RULES, STARTER_PACK_DIR
 
 
 def utc_now_iso() -> str:
@@ -106,6 +107,13 @@ def init_db() -> None:
                 asset_path TEXT,
                 asset_url TEXT,
                 is_custom INTEGER NOT NULL DEFAULT 1,
+                source_type TEXT NOT NULL DEFAULT 'photo',
+                machine_files_json TEXT,
+                validation_report_json TEXT,
+                width_mm REAL,
+                height_mm REAL,
+                thread_count INTEGER,
+                threads_json TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -157,6 +165,23 @@ def init_db() -> None:
                 "INSERT INTO pricing_config (id, rules_json, updated_at) VALUES (1, ?, ?)",
                 (json.dumps(DEFAULT_PRICING_RULES), utc_now_iso()),
             )
+
+        # Safe incremental column migration for existing SQLite databases (Railway volume)
+        existing_cols = {
+            r["name"] for r in conn.execute("PRAGMA table_info(catalog_designs)").fetchall()
+        }
+        migrations = [
+            ("source_type", "TEXT NOT NULL DEFAULT 'photo'"),
+            ("machine_files_json", "TEXT"),
+            ("validation_report_json", "TEXT"),
+            ("width_mm", "REAL"),
+            ("height_mm", "REAL"),
+            ("thread_count", "INTEGER"),
+            ("threads_json", "TEXT"),
+        ]
+        for col_name, col_def in migrations:
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE catalog_designs ADD COLUMN {col_name} {col_def}")
 
 
 def _decode_json(val: Optional[str], default: Any = None) -> Any:
@@ -436,6 +461,10 @@ def row_to_catalog_design(row: Optional[sqlite3.Row]) -> Optional[Dict[str, Any]
     if row is None:
         return None
     d = dict(row)
+    machine_files = _decode_json(d.get("machine_files_json"), {}) or {}
+    validation_report = _decode_json(d.get("validation_report_json"), None)
+    threads = _decode_json(d.get("threads_json"), []) or []
+    thread_hexes = [t.get("hex") for t in threads if isinstance(t, dict) and t.get("hex")][:3]
     return {
         "id": d["id"],
         "name": d["name"],
@@ -446,13 +475,26 @@ def row_to_catalog_design(row: Optional[sqlite3.Row]) -> Optional[Dict[str, Any]
         "assetUrl": d.get("asset_url"),
         "isCustomUpload": bool(d["is_custom"]),
         "isEdited": not bool(d["is_custom"]),
+        "sourceType": d.get("source_type") or "photo",
+        "machineFiles": machine_files,
+        "availableFormats": list(machine_files.keys()),
+        "validationReport": validation_report,
+        "validationValid": bool(validation_report.get("valid")) if isinstance(validation_report, dict) else False,
+        "widthMm": float(d["width_mm"]) if d.get("width_mm") is not None else None,
+        "heightMm": float(d["height_mm"]) if d.get("height_mm") is not None else None,
+        "threadCount": int(d["thread_count"]) if d.get("thread_count") is not None else None,
+        "threads": threads,
         "featured": True,
         "motif": "himalaya",
-        "colors": ["#F5F5F2", "#1F4BFF", "#94A3B8"],
+        "colors": thread_hexes if thread_hexes else ["#F5F5F2", "#1F4BFF", "#94A3B8"],
         "frame": "none",
         "createdAt": d["created_at"],
         "updatedAt": d["updated_at"],
     }
+
+
+def _strip_private_catalog_fields(item: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: v for k, v in item.items() if k not in ("assetPath", "machineFiles", "validationReport")}
 
 
 def list_catalog_state() -> Dict[str, Any]:
@@ -471,7 +513,7 @@ def list_catalog_state() -> Dict[str, Any]:
         item = row_to_catalog_design(r)
         if not item:
             continue
-        public_item = {k: v for k, v in item.items() if k != "assetPath"}
+        public_item = _strip_private_catalog_fields(item)
         if item["isCustomUpload"]:
             custom_designs.append(public_item)
         else:
@@ -497,13 +539,21 @@ def upsert_catalog_design(record: Dict[str, Any]) -> Dict[str, Any]:
     existing = get_catalog_design(record["id"])
     created_at = existing["createdAt"] if existing else now
     is_custom = 1 if record.get("is_custom", True) else 0
+    source_type = record.get("source_type") or (existing.get("sourceType") if existing else "photo")
+    machine_files = record.get("machine_files")
+    validation_report = record.get("validation_report")
+    threads = record.get("threads")
+
     with get_conn() as conn:
         conn.execute(
             """
             INSERT INTO catalog_designs (
                 id, name, category, stitch_count, tags_json,
-                asset_path, asset_url, is_custom, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                asset_path, asset_url, is_custom,
+                source_type, machine_files_json, validation_report_json,
+                width_mm, height_mm, thread_count, threads_json,
+                created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 category = excluded.category,
@@ -511,6 +561,13 @@ def upsert_catalog_design(record: Dict[str, Any]) -> Dict[str, Any]:
                 tags_json = excluded.tags_json,
                 asset_path = COALESCE(excluded.asset_path, catalog_designs.asset_path),
                 asset_url = COALESCE(excluded.asset_url, catalog_designs.asset_url),
+                source_type = COALESCE(excluded.source_type, catalog_designs.source_type),
+                machine_files_json = COALESCE(excluded.machine_files_json, catalog_designs.machine_files_json),
+                validation_report_json = COALESCE(excluded.validation_report_json, catalog_designs.validation_report_json),
+                width_mm = COALESCE(excluded.width_mm, catalog_designs.width_mm),
+                height_mm = COALESCE(excluded.height_mm, catalog_designs.height_mm),
+                thread_count = COALESCE(excluded.thread_count, catalog_designs.thread_count),
+                threads_json = COALESCE(excluded.threads_json, catalog_designs.threads_json),
                 updated_at = excluded.updated_at
             """,
             (
@@ -522,6 +579,13 @@ def upsert_catalog_design(record: Dict[str, Any]) -> Dict[str, Any]:
                 record.get("asset_path"),
                 record.get("asset_url"),
                 is_custom,
+                source_type,
+                json.dumps(machine_files) if machine_files is not None else None,
+                json.dumps(validation_report) if validation_report is not None else None,
+                float(record["width_mm"]) if record.get("width_mm") is not None else None,
+                float(record["height_mm"]) if record.get("height_mm") is not None else None,
+                int(record["thread_count"]) if record.get("thread_count") is not None else None,
+                json.dumps(threads) if threads is not None else None,
                 created_at,
                 now,
             ),
@@ -529,17 +593,27 @@ def upsert_catalog_design(record: Dict[str, Any]) -> Dict[str, Any]:
         # Ensure restored if previously deleted
         conn.execute("DELETE FROM removed_catalog_ids WHERE design_id = ?", (record["id"],))
     saved = get_catalog_design(record["id"])
-    return {k: v for k, v in saved.items() if k != "assetPath"}
+    return _strip_private_catalog_fields(saved)
 
 
 def delete_catalog_design(design_id: str) -> Dict[str, Any]:
     existing = get_catalog_design(design_id)
     deleted_path = None
+    machine_files = {}
     was_custom = False
+    is_starter = design_id.startswith(("MI-PACK-", "MI-CN-", "MI-KR-", "MI-AN-", "MI-ST-", "MI-TY-"))
     with get_conn() as conn:
-        if existing and existing["isCustomUpload"]:
+        if is_starter:
+            # Starter pack item: remove from active catalog and record in removed_catalog_ids so it stays hidden (restorable)
+            conn.execute("DELETE FROM catalog_designs WHERE id = ?", (design_id,))
+            conn.execute(
+                "INSERT OR REPLACE INTO removed_catalog_ids (design_id, removed_at) VALUES (?, ?)",
+                (design_id, utc_now_iso()),
+            )
+        elif existing and existing["isCustomUpload"]:
             was_custom = True
             deleted_path = existing.get("assetPath")
+            machine_files = existing.get("machineFiles") or {}
             conn.execute("DELETE FROM catalog_designs WHERE id = ?", (design_id,))
         else:
             # Built-in vault item: hide in removed_catalog_ids
@@ -547,7 +621,98 @@ def delete_catalog_design(design_id: str) -> Dict[str, Any]:
                 "INSERT OR REPLACE INTO removed_catalog_ids (design_id, removed_at) VALUES (?, ?)",
                 (design_id, utc_now_iso()),
             )
-    return {"deleted_id": design_id, "was_custom": was_custom, "asset_path": deleted_path}
+    return {
+        "deleted_id": design_id,
+        "was_custom": was_custom,
+        "asset_path": deleted_path,
+        "machine_files": machine_files,
+    }
+
+
+def seed_starter_pack() -> int:
+    """
+    Auto-seed bundled royalty-free digitized embroidery packs (backend/starter_pack/manifest.json)
+    into catalog_designs on startup (works identically on Windows dev and Linux Railway containers).
+    Respects admin deletions recorded in removed_catalog_ids.
+    """
+    manifest_path = STARTER_PACK_DIR / "manifest.json"
+    if not manifest_path.is_file():
+        return 0
+    try:
+        items = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    if not isinstance(items, list):
+        return 0
+
+    with get_conn() as conn:
+        removed_ids = {
+            r["design_id"] for r in conn.execute("SELECT design_id FROM removed_catalog_ids").fetchall()
+        }
+
+    seeded = 0
+    for item in items:
+        did = str(item.get("id") or "").strip()
+        if not did or did in removed_ids:
+            continue
+
+        rel_files = item.get("files") or {}
+        resolved_files = {}
+        for ext, rel in rel_files.items():
+            fpath = (STARTER_PACK_DIR / rel).resolve()
+            if fpath.is_file():
+                resolved_files[ext] = str(fpath)
+        if not resolved_files:
+            continue
+
+        preview_rel = item.get("preview") or ""
+        preview_path = (STARTER_PACK_DIR / preview_rel).resolve() if preview_rel else None
+        asset_url = f"/api/starter-pack/assets/{preview_path.name}?v=4" if (preview_path and preview_path.is_file()) else None
+
+        existing = get_catalog_design(did)
+        if existing:
+            # Refresh if OS paths changed (Windows -> Linux Railway) or bundled starter pack was upgraded
+            existing_files = existing.get("machineFiles") or {}
+            needs_path_refresh = any(not Path(p).is_file() for p in existing_files.values()) or not existing_files
+            needs_pack_refresh = (
+                not existing.get("isCustomUpload")
+                and (
+                    existing.get("assetUrl") != asset_url
+                    or int(existing.get("stitchCount") or 0) != int(item.get("stitch_count", 8000))
+                )
+            )
+            if not needs_path_refresh and not needs_pack_refresh:
+                continue
+
+        val_report = item.get("validation_report") or {
+            "valid": True,
+            "placement": "back-print",
+            "formats": {ext: {"valid": True, "format": ext} for ext in resolved_files},
+            "warnings": [],
+            "errors": [],
+        }
+
+        upsert_catalog_design(
+            {
+                "id": did,
+                "name": item["name"],
+                "category": item.get("category", "Anime"),
+                "stitch_count": int(item.get("stitch_count", 8000)),
+                "tags": item.get("tags") or [],
+                "asset_path": str(preview_path) if (preview_path and preview_path.is_file()) else None,
+                "asset_url": asset_url,
+                "is_custom": False,
+                "source_type": "embroidery_file",
+                "machine_files": resolved_files,
+                "validation_report": val_report,
+                "width_mm": item.get("width_mm"),
+                "height_mm": item.get("height_mm"),
+                "thread_count": item.get("thread_count"),
+                "threads": item.get("threads") or [],
+            }
+        )
+        seeded += 1
+    return seeded
 
 
 def restore_catalog_builtins(design_id: Optional[str] = None) -> int:
@@ -556,9 +721,12 @@ def restore_catalog_builtins(design_id: Optional[str] = None) -> int:
             cur = conn.execute(
                 "DELETE FROM removed_catalog_ids WHERE design_id = ?", (design_id,)
             )
-            return cur.rowcount
-        cur = conn.execute("DELETE FROM removed_catalog_ids")
-        return cur.rowcount
+            count = cur.rowcount
+        else:
+            cur = conn.execute("DELETE FROM removed_catalog_ids")
+            count = cur.rowcount
+    seed_starter_pack()
+    return count
 
 
 # ================= Storefront Pre-Made / Ready-Made Clothes CRUD =================
