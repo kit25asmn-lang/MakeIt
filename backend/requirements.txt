@@ -1,0 +1,11 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+pydantic>=2.10.0
+pillow>=11.0.0
+numpy>=2.0.0
+scipy>=1.14.0
+rembg>=2.0.60
+onnxruntime>=1.20.0
+pyembroidery>=1.5.1
+vtracer>=1.0.0

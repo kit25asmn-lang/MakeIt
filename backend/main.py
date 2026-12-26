@@ -41,6 +41,7 @@ from config import (
     ALLOWED_ORIGINS,
     CATALOG_DIR,
     DESIGNS_DIR,
+    DIST_DIR,
     INKSTITCH_BIN,
     LILO_BRIDGE_SCRIPT,
     ORDER_STATUSES,
@@ -728,6 +729,7 @@ class PricingRulesUpdateRequest(BaseModel):
 def health_check():
     return {
         "ok": True,
+        "frontend_built": (DIST_DIR / "index.html").is_file(),
         "tools": {
             "lilo_bridge": LILO_BRIDGE_SCRIPT.exists(),
             "inkstitch_bin": INKSTITCH_BIN.exists(),
@@ -1434,3 +1436,52 @@ def admin_restore_catalog_designs(
 ):
     count = restore_catalog_builtins(req.design_id)
     return {"restored_count": count, "catalog": list_catalog_state()}
+
+
+# ================= Production Single-Server Frontend (dist/ + SPA Fallback) =================
+
+_STATIC_ASSET_EXTS = {
+    ".js", ".mjs", ".css", ".map",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".avif",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot",
+    ".glb", ".gltf", ".bin", ".json", ".txt", ".xml", ".wasm",
+}
+
+
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+def serve_spa_frontend(full_path: str):
+    """
+    Serves the compiled React/Vite frontend (dist/) from the same FastAPI server in production,
+    with SPA fallback to dist/index.html for routes like /, /studio-login, and /studio-admin.
+    Never intercepts /api/* paths or allows path traversal outside dist/.
+    """
+    cleaned = (full_path or "").lstrip("/")
+    if cleaned == "api" or cleaned.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found.")
+
+    dist_root = DIST_DIR.resolve()
+    index_file = dist_root / "index.html"
+    if not index_file.is_file():
+        return {
+            "ok": True,
+            "service": "MakeIt Embroidery Engine API",
+            "frontend_built": False,
+            "hint": "Run 'npm run build' to compile dist/ for single-server mode, or use Vite on :5173.",
+        }
+
+    if cleaned:
+        try:
+            candidate = (dist_root / cleaned).resolve()
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid request path.")
+        if not candidate.is_relative_to(dist_root):
+            raise HTTPException(status_code=404, detail="Not found.")
+        if candidate.is_file():
+            headers = {}
+            if cleaned.startswith("assets/"):
+                headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return FileResponse(str(candidate), headers=headers)
+        if cleaned.startswith("assets/") or Path(cleaned).suffix.lower() in _STATIC_ASSET_EXTS:
+            raise HTTPException(status_code=404, detail="Static asset not found.")
+
+    return FileResponse(str(index_file), headers={"Cache-Control": "no-cache"})

@@ -1,0 +1,48 @@
+# Git & local editor metadata
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Secrets & local runtime files (NEVER bake into image)
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Private storage (runtime data lives on persistent volume)
+backend/storage
+
+# Local virtualenvs & node_modules (reinstalled cleanly in Docker)
+node_modules
+backend/.venv
+.venv
+tools/lilo/node_modules
+tools/lilo/engine/node_modules
+tools/lilo/engine/test
+tools/lilo/app
+tools/lilo/editor
+tools/lilo/site
+tools/lilo/docs
+tools/lilo/scripts
+tools/lilo/.git
+tools/lilo/.github
+
+# Python & JS caches / build outputs
+dist
+__pycache__
+backend/**/__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+*.log
+
+# Large Windows-only binaries & local assistant/doc folders
+tools/inkstitch
+Microsoft
+.agents
+SKILL.md
+SKILLS.md
+3d.md

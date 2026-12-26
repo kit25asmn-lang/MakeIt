@@ -29,11 +29,18 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "makeit-owner").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip() or ADMIN_API_KEY
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "shresthasuman1510@gmail.com").strip().lower()
 ADMIN_SESSION_SECRET = os.environ.get("ADMIN_SESSION_SECRET", "").strip() or ADMIN_API_KEY
-ADMIN_COOKIE_SECURE = os.environ.get("ADMIN_COOKIE_SECURE", "false").strip().lower() == "true"
+PUBLIC_APP_URL = os.environ.get("PUBLIC_APP_URL", "http://127.0.0.1:5173").strip().rstrip("/")
+_cookie_secure_env = os.environ.get("ADMIN_COOKIE_SECURE", "").strip().lower()
+if _cookie_secure_env in ("true", "1", "yes"):
+    ADMIN_COOKIE_SECURE = True
+elif _cookie_secure_env in ("false", "0", "no"):
+    ADMIN_COOKIE_SECURE = False
+else:
+    ADMIN_COOKIE_SECURE = PUBLIC_APP_URL.lower().startswith("https://")
+
 ADMIN_SESSION_TTL_SECONDS = 12 * 3600  # 12-hour signed HttpOnly session cookie
 ADMIN_OTP_TTL_SECONDS = 600  # 10-minute single-use email verification window
 
-PUBLIC_APP_URL = os.environ.get("PUBLIC_APP_URL", "http://127.0.0.1:5173").strip().rstrip("/")
 SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com").strip()
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587").strip() or "587")
 SMTP_USER = os.environ.get("SMTP_USER", "").strip()
@@ -41,14 +48,18 @@ SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").strip()
 SMTP_FROM = os.environ.get("SMTP_FROM", "").strip() or SMTP_USER
 
 ALLOWED_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.environ.get(
         "ALLOWED_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173"
     ).split(",")
     if origin.strip()
 ]
+if PUBLIC_APP_URL and PUBLIC_APP_URL not in ALLOWED_ORIGINS:
+    ALLOWED_ORIGINS.append(PUBLIC_APP_URL)
 
-STORAGE_DIR = BACKEND_DIR / "storage"
+DIST_DIR = PROJECT_ROOT / "dist"
+_storage_dir_env = os.environ.get("STORAGE_DIR", "").strip()
+STORAGE_DIR = Path(_storage_dir_env).resolve() if _storage_dir_env else (BACKEND_DIR / "storage")
 DESIGNS_DIR = STORAGE_DIR / "designs"
 CATALOG_DIR = STORAGE_DIR / "catalog"
 MODELS_DIR = STORAGE_DIR / "rembg_models"
