@@ -667,7 +667,7 @@ def seed_starter_pack() -> int:
 
         preview_rel = item.get("preview") or ""
         preview_path = (STARTER_PACK_DIR / preview_rel).resolve() if preview_rel else None
-        asset_url = f"/api/starter-pack/assets/{preview_path.name}?v=4" if (preview_path and preview_path.is_file()) else None
+        asset_url = f"/api/starter-pack/assets/{preview_path.name}?v=6" if (preview_path and preview_path.is_file()) else None
 
         existing = get_catalog_design(did)
         if existing:

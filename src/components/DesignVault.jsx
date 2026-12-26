@@ -4,7 +4,7 @@ import { DESIGN_CATEGORIES } from '../data/designs';
 import { useStore } from '../context/StoreContext';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 84;
 
 export function DesignVault() {
   const { designId, setDesignId, currentPlacement, allDesigns, showToast } = useStore();

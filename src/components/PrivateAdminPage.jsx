@@ -156,6 +156,7 @@ export function PrivateAdminPage() {
   const [tagsText, setTagsText] = useState('');
   const [assetUrlInput, setAssetUrlInput] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedBulkFiles, setSelectedBulkFiles] = useState([]);
   const [localPreviewUrl, setLocalPreviewUrl] = useState('');
   const [removeBg, setRemoveBg] = useState(true);
   const [dragging, setDragging] = useState(false);
@@ -360,6 +361,7 @@ export function PrivateAdminPage() {
     setEditingId(null);
     setSourceMode('photo_digitize');
     setSelectedFile(null);
+    setSelectedBulkFiles([]);
     setLocalPreviewUrl('');
     setAssetUrlInput('');
     setName('');
@@ -374,13 +376,38 @@ export function PrivateAdminPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handlePickFile = (file) => {
-    if (!file) return;
+  const cleanTitleFromFilename = (fname) => {
+    const clean = String(fname || '')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[-_]+/g, ' ')
+      .trim();
+    return clean ? clean.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Custom Embroidery';
+  };
+
+  const handlePickFiles = (fileList) => {
+    const arr = Array.from(fileList || []).filter(Boolean);
+    if (arr.length === 0) return;
     setFormError('');
     if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+
+    const embFiles = arr.filter((f) =>
+      EXPORT_FORMATS.includes((f.name.split('.').pop() || '').toLowerCase()),
+    );
+
+    if (embFiles.length > 1 && !editingId) {
+      setSourceMode('embroidery_file');
+      setSelectedBulkFiles(embFiles);
+      setSelectedFile(embFiles[0]);
+      setLocalPreviewUrl('');
+      setName(`${embFiles.length} embroidery files (auto-named)`);
+      return;
+    }
+
+    const file = arr[0];
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const isEmbroideryFile = EXPORT_FORMATS.includes(ext);
 
+    setSelectedBulkFiles([]);
     setSelectedFile(file);
     if (isEmbroideryFile) {
       setSourceMode('embroidery_file');
@@ -392,9 +419,8 @@ export function PrivateAdminPage() {
       setLocalPreviewUrl(URL.createObjectURL(file));
     }
 
-    if (!name.trim()) {
-      const clean = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
-      setName(clean ? clean.replace(/\b\w/g, (c) => c.toUpperCase()) : '');
+    if (!name.trim() || name.endsWith('(auto-named)')) {
+      setName(cleanTitleFromFilename(file.name));
     }
   };
 
@@ -408,6 +434,7 @@ export function PrivateAdminPage() {
     setMaxColors(String(design.threadCount || 6));
     setTagsText((design.tags || []).join(', '));
     setSelectedFile(null);
+    setSelectedBulkFiles([]);
     setLocalPreviewUrl('');
     setAssetUrlInput(design.assetUrl || '');
     setSourceMode(design.assetUrl ? 'url' : 'photo_digitize');
@@ -422,14 +449,17 @@ export function PrivateAdminPage() {
     setFormError('');
     setDigitizeStageText('');
 
-    if (!name.trim() || name.trim().length < 2) {
+    const isBulkUpload =
+      !editingId && sourceMode === 'embroidery_file' && selectedBulkFiles.length > 1;
+
+    if (!isBulkUpload && (!name.trim() || name.trim().length < 2)) {
       setFormError('Enter a design name (at least 2 characters).');
       return;
     }
 
     if (!editingId) {
-      if (sourceMode === 'embroidery_file' && !selectedFile) {
-        setFormError('Select or drop a .PES, .DST, .JEF, or .EXP embroidery file.');
+      if (sourceMode === 'embroidery_file' && !selectedFile && selectedBulkFiles.length === 0) {
+        setFormError('Select or drop one or more .PES, .DST, .JEF, or .EXP embroidery files.');
         return;
       }
       if (sourceMode === 'photo_digitize' && !selectedFile) {
@@ -444,7 +474,40 @@ export function PrivateAdminPage() {
 
     setSubmittingDesign(true);
     try {
-      if (sourceMode === 'photo_digitize' && selectedFile) {
+      if (isBulkUpload) {
+        let imported = 0;
+        const failedNames = [];
+        for (let i = 0; i < selectedBulkFiles.length; i += 1) {
+          const f = selectedBulkFiles[i];
+          const title = cleanTitleFromFilename(f.name);
+          setDigitizeStageText(`Importing ${i + 1} / ${selectedBulkFiles.length}: ${title}...`);
+          try {
+            await uploadCatalogDesignToBackend({
+              name: title,
+              category,
+              stitchCount: Number(stitchCount) || 12500,
+              tags: tagsText,
+              file: f,
+              assetUrl: '',
+              removeBg: false,
+              selectNow: false,
+            });
+            imported += 1;
+          } catch (err) {
+            if (err.status === 401) throw err;
+            failedNames.push(f.name);
+          }
+        }
+        setFilterScope('custom');
+        if (failedNames.length > 0) {
+          setFormError(
+            `Imported ${imported} file(s). Failed (${failedNames.length}): ${failedNames.slice(0, 3).join(', ')}`,
+          );
+        } else {
+          showToast(`Imported ${imported} embroidery designs into vault`);
+          resetDesignForm();
+        }
+      } else if (sourceMode === 'photo_digitize' && selectedFile) {
         // Async job: remove background (u2netp) -> digitize to PES/DST/JEF/EXP -> pyembroidery validate -> publish
         await uploadCatalogPhotoAndDigitizeOnBackend(
           {
@@ -1176,6 +1239,7 @@ export function PrivateAdminPage() {
                     onClick={() => {
                       setSourceMode('photo_digitize');
                       setSelectedFile(null);
+                      setSelectedBulkFiles([]);
                       if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
                       setLocalPreviewUrl('');
                       setFormError('');
@@ -1197,6 +1261,7 @@ export function PrivateAdminPage() {
                     onClick={() => {
                       setSourceMode('embroidery_file');
                       setSelectedFile(null);
+                      setSelectedBulkFiles([]);
                       if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
                       setLocalPreviewUrl('');
                       setFormError('');
@@ -1237,9 +1302,10 @@ export function PrivateAdminPage() {
                         ref={fileInputRef}
                         type="file"
                         accept=".pes,.dst,.jef,.exp"
-                        onChange={(e) => handlePickFile(e.target.files?.[0])}
+                        multiple={!editingId}
+                        onChange={(e) => handlePickFiles(e.target.files)}
                         className="sr-only"
-                        aria-label="Upload ready-made embroidery machine file"
+                        aria-label="Upload one or more ready-made embroidery machine files"
                       />
                       <div
                         role="button"
@@ -1259,7 +1325,7 @@ export function PrivateAdminPage() {
                         onDrop={(e) => {
                           e.preventDefault();
                           setDragging(false);
-                          handlePickFile(e.dataTransfer.files?.[0]);
+                          handlePickFiles(e.dataTransfer.files);
                         }}
                         className={`p-5 rounded-md border-2 border-dashed text-center transition-colors cursor-pointer ${
                           dragging
@@ -1269,10 +1335,14 @@ export function PrivateAdminPage() {
                       >
                         <FileCode2 className="w-5 h-5 mx-auto text-[#0D7A4F]" aria-hidden="true" />
                         <p className="mt-2 text-sm font-semibold text-black">
-                          {selectedFile ? selectedFile.name : 'Click or drop .PES, .DST, .JEF, or .EXP'}
+                          {selectedBulkFiles.length > 1
+                            ? `${selectedBulkFiles.length} embroidery files selected for bulk upload`
+                            : selectedFile
+                            ? selectedFile.name
+                            : 'Click or drop 1 or multiple .PES, .DST, .JEF, or .EXP files'}
                         </p>
                         <p className="mt-0.5 text-xs text-[#4B4F56]">
-                          Direct upload — no background removal or re-digitizing. Stitch count & preview extracted automatically.
+                          Direct single or bulk pack upload — stitch count & preview extracted automatically with zero re-digitizing.
                         </p>
                       </div>
                     </div>
@@ -1282,7 +1352,7 @@ export function PrivateAdminPage() {
                         ref={fileInputRef}
                         type="file"
                         accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
-                        onChange={(e) => handlePickFile(e.target.files?.[0])}
+                        onChange={(e) => handlePickFiles(e.target.files)}
                         className="sr-only"
                         aria-label="Upload photo to remove background and convert to embroidery"
                       />
@@ -1304,7 +1374,7 @@ export function PrivateAdminPage() {
                         onDrop={(e) => {
                           e.preventDefault();
                           setDragging(false);
-                          handlePickFile(e.dataTransfer.files?.[0]);
+                          handlePickFiles(e.dataTransfer.files);
                         }}
                         className={`p-5 rounded-md border-2 border-dashed text-center transition-colors cursor-pointer ${
                           dragging
@@ -1529,7 +1599,9 @@ export function PrivateAdminPage() {
                         : editingId
                         ? 'Save changes'
                         : sourceMode === 'embroidery_file'
-                        ? 'Upload embroidery file'
+                        ? selectedBulkFiles.length > 1
+                          ? `Upload ${selectedBulkFiles.length} embroidery files`
+                          : 'Upload embroidery file'
                         : sourceMode === 'photo_digitize'
                         ? 'Remove background & make embroidery'
                         : 'Add design to vault'}

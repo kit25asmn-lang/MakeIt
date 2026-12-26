@@ -1,4 +1,4 @@
-// 53 machine-ready Chinese, Korean, Anime, Street, and CJK Typography embroidery packs.
+// 73 machine-ready Chinese, Korean, Anime, Manga-Panel, Street, and CJK Brush Calligraphy packs.
 // Every design has real pyembroidery-validated .PES, .DST, .JEF, and .EXP files
 // in backend/starter_pack/ ready for one-click download in /studio-admin.
 
@@ -35,7 +35,7 @@ export const DESIGNS = [
     "widthMm": 94.8,
     "heightMm": 111.2,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-01_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-01_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -65,7 +65,7 @@ export const DESIGNS = [
     "widthMm": 94.6,
     "heightMm": 124.0,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-02_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-02_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -98,7 +98,7 @@ export const DESIGNS = [
     "widthMm": 96.6,
     "heightMm": 93.0,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-03_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-03_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -130,7 +130,7 @@ export const DESIGNS = [
     "widthMm": 96.8,
     "heightMm": 97.2,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-04_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-04_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -163,7 +163,7 @@ export const DESIGNS = [
     "widthMm": 120.8,
     "heightMm": 144.4,
     "threadCount": 9,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-05_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-05_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -196,7 +196,7 @@ export const DESIGNS = [
     "widthMm": 125.8,
     "heightMm": 121.6,
     "threadCount": 12,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-06_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-06_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -229,7 +229,7 @@ export const DESIGNS = [
     "widthMm": 68.8,
     "heightMm": 219.6,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-07_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-07_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -262,7 +262,7 @@ export const DESIGNS = [
     "widthMm": 120.8,
     "heightMm": 120.8,
     "threadCount": 12,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-08_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-08_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -294,7 +294,7 @@ export const DESIGNS = [
     "widthMm": 134.2,
     "heightMm": 82.4,
     "threadCount": 8,
-    "assetUrl": "/api/starter-pack/assets/MI-CN-09_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-CN-09_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -327,7 +327,7 @@ export const DESIGNS = [
     "widthMm": 115.6,
     "heightMm": 116.0,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-01_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-01_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -360,7 +360,7 @@ export const DESIGNS = [
     "widthMm": 93.4,
     "heightMm": 89.0,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-02_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-02_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -390,7 +390,7 @@ export const DESIGNS = [
     "widthMm": 135.6,
     "heightMm": 82.4,
     "threadCount": 1,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-03_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-03_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -423,7 +423,7 @@ export const DESIGNS = [
     "widthMm": 135.4,
     "heightMm": 67.2,
     "threadCount": 12,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-04_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-04_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -453,7 +453,7 @@ export const DESIGNS = [
     "widthMm": 100.8,
     "heightMm": 100.8,
     "threadCount": 1,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-05_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-05_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -483,7 +483,7 @@ export const DESIGNS = [
     "widthMm": 100.8,
     "heightMm": 100.4,
     "threadCount": 1,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-06_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-06_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -515,7 +515,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-07_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-07_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -547,7 +547,7 @@ export const DESIGNS = [
     "widthMm": 95.6,
     "heightMm": 52.8,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-KR-08_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-KR-08_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -579,7 +579,7 @@ export const DESIGNS = [
     "widthMm": 93.8,
     "heightMm": 108.8,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-01_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-01_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -611,7 +611,7 @@ export const DESIGNS = [
     "widthMm": 92.6,
     "heightMm": 124.6,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-02_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-02_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -642,7 +642,7 @@ export const DESIGNS = [
     "widthMm": 92.6,
     "heightMm": 84.2,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-03_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-03_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -673,7 +673,7 @@ export const DESIGNS = [
     "widthMm": 94.8,
     "heightMm": 99.0,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-04_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-04_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -705,7 +705,7 @@ export const DESIGNS = [
     "widthMm": 93.8,
     "heightMm": 91.4,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-05_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-05_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -738,7 +738,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-06_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-06_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -771,7 +771,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-07_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-07_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -802,7 +802,7 @@ export const DESIGNS = [
     "widthMm": 92.6,
     "heightMm": 73.2,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-08_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-08_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -835,7 +835,7 @@ export const DESIGNS = [
     "widthMm": 110.6,
     "heightMm": 110.4,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-09_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-09_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -868,7 +868,7 @@ export const DESIGNS = [
     "widthMm": 110.2,
     "heightMm": 110.2,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-10_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-10_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -901,7 +901,7 @@ export const DESIGNS = [
     "widthMm": 150.8,
     "heightMm": 106.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-11_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-11_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -934,7 +934,7 @@ export const DESIGNS = [
     "widthMm": 145.8,
     "heightMm": 94.4,
     "threadCount": 6,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-12_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-12_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -967,7 +967,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-13_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-13_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1000,7 +1000,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-14_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-14_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1033,7 +1033,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 9,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-15_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-15_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1066,7 +1066,7 @@ export const DESIGNS = [
     "widthMm": 95.8,
     "heightMm": 156.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-16_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-16_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1099,7 +1099,7 @@ export const DESIGNS = [
     "widthMm": 105.6,
     "heightMm": 191.0,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-AN-17_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-AN-17_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1133,7 +1133,7 @@ export const DESIGNS = [
     "widthMm": 109.4,
     "heightMm": 131.6,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-ST-01_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-ST-01_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1167,7 +1167,7 @@ export const DESIGNS = [
     "widthMm": 115.0,
     "heightMm": 142.2,
     "threadCount": 5,
-    "assetUrl": "/api/starter-pack/assets/MI-ST-02_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-ST-02_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1200,7 +1200,7 @@ export const DESIGNS = [
     "widthMm": 120.4,
     "heightMm": 123.2,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-ST-03_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-ST-03_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1234,7 +1234,7 @@ export const DESIGNS = [
     "widthMm": 115.6,
     "heightMm": 108.6,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-ST-04_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-ST-04_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1266,7 +1266,7 @@ export const DESIGNS = [
     "widthMm": 115.6,
     "heightMm": 115.6,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-ST-05_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-ST-05_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1298,7 +1298,7 @@ export const DESIGNS = [
     "widthMm": 89.6,
     "heightMm": 190.8,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-01_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-01_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1331,7 +1331,7 @@ export const DESIGNS = [
     "widthMm": 88.6,
     "heightMm": 181.0,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-02_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-02_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1363,7 +1363,7 @@ export const DESIGNS = [
     "widthMm": 130.6,
     "heightMm": 91.6,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-03_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-03_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1396,7 +1396,7 @@ export const DESIGNS = [
     "widthMm": 115.6,
     "heightMm": 124.0,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-04_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-04_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1430,7 +1430,7 @@ export const DESIGNS = [
     "widthMm": 111.6,
     "heightMm": 119.4,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-05_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-05_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1463,7 +1463,7 @@ export const DESIGNS = [
     "widthMm": 100.6,
     "heightMm": 121.2,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-06_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-06_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1497,7 +1497,7 @@ export const DESIGNS = [
     "widthMm": 120.4,
     "heightMm": 101.4,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-07_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-07_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1530,7 +1530,7 @@ export const DESIGNS = [
     "widthMm": 115.6,
     "heightMm": 115.6,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-08_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-08_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1563,7 +1563,7 @@ export const DESIGNS = [
     "widthMm": 94.6,
     "heightMm": 174.4,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-09_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-09_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1595,7 +1595,7 @@ export const DESIGNS = [
     "widthMm": 92.6,
     "heightMm": 163.0,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-10_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-10_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1628,7 +1628,7 @@ export const DESIGNS = [
     "widthMm": 105.6,
     "heightMm": 105.6,
     "threadCount": 3,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-11_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-11_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1662,7 +1662,7 @@ export const DESIGNS = [
     "widthMm": 130.6,
     "heightMm": 87.4,
     "threadCount": 6,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-12_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-12_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1695,7 +1695,7 @@ export const DESIGNS = [
     "widthMm": 130.6,
     "heightMm": 90.6,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-13_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-13_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1729,7 +1729,7 @@ export const DESIGNS = [
     "widthMm": 130.6,
     "heightMm": 87.6,
     "threadCount": 4,
-    "assetUrl": "/api/starter-pack/assets/MI-TY-14_preview.png?v=4",
+    "assetUrl": "/api/starter-pack/assets/MI-TY-14_preview.png?v=6",
     "availableFormats": [
       "pes",
       "dst",
@@ -1738,6 +1738,663 @@ export const DESIGNS = [
     ],
     "sourceType": "embroidery_file",
     "license": "MakeIt Original (SIL OFL Black Han Sans)"
+  },
+  {
+    "id": "MI-AN-18",
+    "name": "オニ Oni Violet Aura",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "oni",
+      "katakana",
+      "violet",
+      "aura",
+      "demon",
+      "ring"
+    ],
+    "palette": [
+      "#000000",
+      "#915fac",
+      "#d8ccc6",
+      "#ed171f"
+    ],
+    "stitchCount": 22870,
+    "widthMm": 125.6,
+    "heightMm": 109.6,
+    "threadCount": 7,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-18_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)"
+  },
+  {
+    "id": "MI-AN-19",
+    "name": "シノビ Shinobi Cobalt Aura",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "shinobi",
+      "katakana",
+      "shuriken",
+      "katana",
+      "cobalt",
+      "aura"
+    ],
+    "palette": [
+      "#0b3d91",
+      "#b2afd4",
+      "#a8deeb",
+      "#0a55a3"
+    ],
+    "stitchCount": 15141,
+    "widthMm": 125.6,
+    "heightMm": 107.8,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-19_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original x Wikimedia CC BY-SA"
+  },
+  {
+    "id": "MI-AN-20",
+    "name": "ドラゴン Ryuu Crimson Aura",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "dragon",
+      "ryuu",
+      "katakana",
+      "crimson",
+      "gold",
+      "aura"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#e8a900",
+      "#efe3b9"
+    ],
+    "stitchCount": 28733,
+    "widthMm": 125.6,
+    "heightMm": 108.8,
+    "threadCount": 6,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-20_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)"
+  },
+  {
+    "id": "MI-AN-21",
+    "name": "タイガー Baekho Manga Panel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "manga",
+      "panel",
+      "eyes",
+      "tiger",
+      "baekho",
+      "box"
+    ],
+    "palette": [
+      "#000000",
+      "#f0f0f0",
+      "#b2afd4"
+    ],
+    "stitchCount": 19309,
+    "widthMm": 145.6,
+    "heightMm": 68.8,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-21_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original Streetwear Pack"
+  },
+  {
+    "id": "MI-AN-22",
+    "name": "鬼神 Oni Eyes Manga Panel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "manga",
+      "panel",
+      "eyes",
+      "oni",
+      "demon",
+      "crimson",
+      "box"
+    ],
+    "palette": [
+      "#ed171f",
+      "#000000",
+      "#d15c00",
+      "#2a1301"
+    ],
+    "stitchCount": 17455,
+    "widthMm": 145.6,
+    "heightMm": 66.6,
+    "threadCount": 5,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-22_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original Streetwear Pack"
+  },
+  {
+    "id": "MI-AN-23",
+    "name": "龍眼 Cyber Dragon Panel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "manga",
+      "panel",
+      "cyber",
+      "dragon",
+      "emerald",
+      "box"
+    ],
+    "palette": [
+      "#000000",
+      "#a8ddc4",
+      "#008777",
+      "#132b1a"
+    ],
+    "stitchCount": 21246,
+    "widthMm": 145.6,
+    "heightMm": 73.0,
+    "threadCount": 4,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-23_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original Streetwear Pack"
+  },
+  {
+    "id": "MI-AN-24",
+    "name": "侍 Samurai Duel Manga Panel",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "manga",
+      "panel",
+      "samurai",
+      "kendo",
+      "rising-sun",
+      "box"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#2a1301",
+      "#ed171f",
+      "#000000"
+    ],
+    "stitchCount": 22756,
+    "widthMm": 100.8,
+    "heightMm": 141.8,
+    "threadCount": 6,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-24_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original x Openverse CC0"
+  },
+  {
+    "id": "MI-AN-25",
+    "name": "ホウオウ Phoenix Aura Ring",
+    "category": "Anime",
+    "tags": [
+      "anime",
+      "phoenix",
+      "katakana",
+      "violet",
+      "gold",
+      "aura",
+      "flame"
+    ],
+    "palette": [
+      "#132b1a",
+      "#4e2990",
+      "#c70156",
+      "#efe3b9"
+    ],
+    "stitchCount": 26324,
+    "widthMm": 125.8,
+    "heightMm": 108.4,
+    "threadCount": 6,
+    "assetUrl": "/api/starter-pack/assets/MI-AN-25_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Dela Gothic One)"
+  },
+  {
+    "id": "MI-TY-15",
+    "name": "夢を追え Chase Dreams Brush",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "hiragana",
+      "kanji",
+      "brush",
+      "shodo",
+      "dream",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 6217,
+    "widthMm": 120.6,
+    "heightMm": 154.2,
+    "threadCount": 2,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-15_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-16",
+    "name": "一期一会 One Chance Shodo",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "kanji",
+      "ichigo-ichie",
+      "zen",
+      "gold",
+      "brush",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#e8a900",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 4652,
+    "widthMm": 115.4,
+    "heightMm": 142.4,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-16_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-17",
+    "name": "ありがとう Flowing Hiragana",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "hiragana",
+      "arigatou",
+      "brush",
+      "crimson",
+      "shodo",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 4336,
+    "widthMm": 125.6,
+    "heightMm": 118.4,
+    "threadCount": 2,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-17_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-18",
+    "name": "七転び八起き Rise Eight Brush",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "proverb",
+      "hiragana",
+      "kanji",
+      "brush",
+      "shodo",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 6509,
+    "widthMm": 120.6,
+    "heightMm": 167.8,
+    "threadCount": 2,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-18_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-19",
+    "name": "魂の炎 Soul Flame Brush",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "anime",
+      "kanji",
+      "hiragana",
+      "flame",
+      "soul",
+      "crimson",
+      "gold",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#e8a900",
+      "#f0f0f0"
+    ],
+    "stitchCount": 6539,
+    "widthMm": 120.6,
+    "heightMm": 155.8,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-19_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-20",
+    "name": "静寂と嵐 Calm & Storm Sumi",
+    "category": "Typography",
+    "tags": [
+      "japanese",
+      "sumi-ink",
+      "black",
+      "kanji",
+      "hiragana",
+      "storm",
+      "minimal",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 7423,
+    "widthMm": 120.6,
+    "heightMm": 162.6,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-20_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Yuji Mai / Yuji Boku)"
+  },
+  {
+    "id": "MI-TY-21",
+    "name": "逍遥自在 Free Spirit Cursive",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "cursive",
+      "grass-script",
+      "hanzi",
+      "brush",
+      "frameless",
+      "ivory",
+      "text"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#ed171f"
+    ],
+    "stitchCount": 5227,
+    "widthMm": 125.8,
+    "heightMm": 159.6,
+    "threadCount": 2,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-21_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Liu Jian Mao Cao)"
+  },
+  {
+    "id": "MI-TY-22",
+    "name": "破茧成蝶 Break Free Cursive",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "cursive",
+      "hanzi",
+      "butterfly",
+      "gold",
+      "brush",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#e8a900",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 6479,
+    "widthMm": 120.6,
+    "heightMm": 158.0,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-22_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Zhi Mang Xing)"
+  },
+  {
+    "id": "MI-TY-23",
+    "name": "逆风飞翔 Against Wind Brush",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "cursive",
+      "hanzi",
+      "wind",
+      "crimson",
+      "brush",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#d8ccc6"
+    ],
+    "stitchCount": 6508,
+    "widthMm": 125.6,
+    "heightMm": 134.6,
+    "threadCount": 2,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-23_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Liu Jian Mao Cao)"
+  },
+  {
+    "id": "MI-TY-24",
+    "name": "山水无界 Boundless Ink Script",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "hanzi",
+      "landscape",
+      "jade",
+      "ivory",
+      "brush",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#f0f0f0",
+      "#66ba49",
+      "#ed171f"
+    ],
+    "stitchCount": 4573,
+    "widthMm": 125.8,
+    "heightMm": 125.0,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-24_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Long Cang)"
+  },
+  {
+    "id": "MI-TY-25",
+    "name": "我命由我 Own Your Fate Brush",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "anime",
+      "hanzi",
+      "fate",
+      "crimson",
+      "gold",
+      "brush",
+      "frameless",
+      "text"
+    ],
+    "palette": [
+      "#ed171f",
+      "#e8a900",
+      "#f0f0f0"
+    ],
+    "stitchCount": 5646,
+    "widthMm": 120.6,
+    "heightMm": 153.8,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-25_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Zhi Mang Xing)"
+  },
+  {
+    "id": "MI-TY-26",
+    "name": "心如止水 Still Mind Sumi Ink",
+    "category": "Typography",
+    "tags": [
+      "chinese",
+      "sumi-ink",
+      "black",
+      "cursive",
+      "zen",
+      "hanzi",
+      "minimal",
+      "text"
+    ],
+    "palette": [
+      "#000000",
+      "#ed171f",
+      "#f0f0f0"
+    ],
+    "stitchCount": 4251,
+    "widthMm": 120.6,
+    "heightMm": 162.2,
+    "threadCount": 3,
+    "assetUrl": "/api/starter-pack/assets/MI-TY-26_preview.png?v=6",
+    "availableFormats": [
+      "pes",
+      "dst",
+      "jef",
+      "exp"
+    ],
+    "sourceType": "embroidery_file",
+    "license": "MakeIt Original (SIL OFL Liu Jian Mao Cao)"
   }
 ];
 
