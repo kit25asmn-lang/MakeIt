@@ -182,11 +182,14 @@ def validate_and_analyze_upload(
         if width_px * height_px > MAX_IMAGE_PIXELS:
             raise ArtworkValidationError("DECOMPRESSION_BOMB", "Image exceeds 25 megapixel safety limit.")
 
-        rgba = img.convert("RGBA")
-        arr = np.asarray(rgba)
+        # Downsample BEFORE converting to RGBA/NumPy so large uploads use ~250 KB instead of 200 MB RAM
+        sample_img = img.copy()
+        sample_img.thumbnail((256, 256), Image.Resampling.BILINEAR)
+        sample_rgba = sample_img.convert("RGBA")
+        s_arr = np.asarray(sample_rgba)
 
     # Check existing transparency (percentage of pixels with alpha < 240)
-    alpha = arr[:, :, 3]
+    alpha = s_arr[:, :, 3]
     transparent_ratio = float(np.mean(alpha < 240))
     has_transparency = transparent_ratio > 0.03
 
@@ -194,10 +197,6 @@ def validate_and_analyze_upload(
     target_inches = max(0.5, float(target_width_mm) / 25.4)
     effective_dpi = int(round(width_px / target_inches))
 
-    # Downsample to 160px max edge for fast color/complexity heuristic
-    sample_img = rgba.copy()
-    sample_img.thumbnail((160, 160), Image.Resampling.BILINEAR)
-    s_arr = np.asarray(sample_img)
     fg_mask = s_arr[:, :, 3] > 32
     fg_rgb = s_arr[fg_mask][:, :3] if np.any(fg_mask) else s_arr[:, :, :3].reshape(-1, 3)
 

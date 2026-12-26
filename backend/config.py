@@ -90,11 +90,11 @@ INKSTITCH_BIN = (
     else PROJECT_ROOT / _inkstitch_env
 )
 
-REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2net")
+REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2netp").strip() or "u2netp"
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 25_000_000        # Decompression-bomb guard (~5000x5000)
-MAX_REMBG_EDGE = 2048                # Downscale cap before ONNX inference
+MAX_REMBG_EDGE = int(os.environ.get("MAX_REMBG_EDGE", "1024").strip() or "1024")  # Low-RAM cap before ONNX inference
 MIN_STITCH_COUNT = 50
 MAX_STITCH_COUNT = 150_000
 MAX_LONG_STITCH_MM = 12.0

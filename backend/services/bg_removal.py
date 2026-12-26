@@ -6,6 +6,7 @@ Follows .agents/skills/background-removal/SKILL.md:
 - Supports optional alpha matting, edge cleanup, cropping, contrast adjustment, and transparent trim
 """
 
+import gc
 import io
 import threading
 from pathlib import Path
@@ -14,7 +15,7 @@ from typing import Any, Dict, Optional
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
-from config import MAX_IMAGE_PIXELS, MAX_REMBG_EDGE, REMBG_MODEL
+from config import MAX_IMAGE_PIXELS, MAX_REMBG_EDGE, MODELS_DIR, REMBG_MODEL
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
@@ -25,9 +26,18 @@ _REMBG_SESSIONS: Dict[str, Any] = {}
 def _get_rembg_session(model_name: str = REMBG_MODEL):
     with _SESSION_LOCK:
         if model_name not in _REMBG_SESSIONS:
+            import onnxruntime as ort
             import rembg
 
-            _REMBG_SESSIONS[model_name] = rembg.new_session(model_name)
+            MODELS_DIR.mkdir(parents=True, exist_ok=True)
+            # Keep only 1 ONNX session resident and disable arena hoarding for 512MB-1GB cloud containers
+            _REMBG_SESSIONS.clear()
+            sess_opts = ort.SessionOptions()
+            sess_opts.intra_op_num_threads = 2
+            sess_opts.inter_op_num_threads = 1
+            sess_opts.enable_cpu_mem_arena = False
+            sess_opts.enable_mem_pattern = False
+            _REMBG_SESSIONS[model_name] = rembg.new_session(model_name, sess_opts=sess_opts)
         return _REMBG_SESSIONS[model_name]
 
 
@@ -114,6 +124,8 @@ def remove_background_file(
 
         with Image.open(io.BytesIO(out_bytes)) as parsed:
             result = parsed.convert("RGBA")
+        del out_bytes
+        gc.collect()
 
     if edge_cleanup and not skip_removal:
         result = _cleanup_alpha_edges(result, strength=1)

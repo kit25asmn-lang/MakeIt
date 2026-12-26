@@ -9,6 +9,7 @@ Integrates:
 - Dynamic configurable NPR pricing (services/pricing.py)
 """
 
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -777,8 +778,11 @@ async def upload_artwork(
 ):
     raw = await file.read()
     try:
-        checked = validate_and_analyze_upload(
-            raw, file.filename or "artwork.png", target_width_mm=target_width_mm
+        checked = await asyncio.to_thread(
+            validate_and_analyze_upload,
+            raw,
+            file.filename or "artwork.png",
+            target_width_mm,
         )
     except ArtworkValidationError as exc:
         raise HTTPException(
@@ -1269,6 +1273,7 @@ def _save_catalog_upload(raw: bytes, filename: str, design_id: str, remove_bg: b
     except ArtworkValidationError as exc:
         raise HTTPException(status_code=400, detail=exc.message) from exc
 
+    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
     ext = checked["kind"]
     safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
     target_path = CATALOG_DIR / f"{safe_base}.{ext}"
@@ -1347,7 +1352,7 @@ async def admin_upload_catalog_design(
         raw = await file.read()
         if not raw:
             raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
-        saved = _save_catalog_upload(raw, file.filename, design_id, remove_bg=remove_bg)
+        saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
         saved_path = saved["asset_path"]
         final_url = saved["asset_url"]
 
@@ -1397,7 +1402,7 @@ async def admin_update_catalog_design(
     if file is not None and file.filename:
         raw = await file.read()
         if raw:
-            saved = _save_catalog_upload(raw, file.filename, design_id, remove_bg=remove_bg)
+            saved = await asyncio.to_thread(_save_catalog_upload, raw, file.filename, design_id, remove_bg)
             saved_path = saved["asset_path"]
             final_url = saved["asset_url"]
 
@@ -1563,6 +1568,7 @@ def _save_premade_photo(raw: bytes, filename: str, product_id: str) -> Dict[str,
     except ArtworkValidationError as exc:
         raise HTTPException(status_code=400, detail=exc.message) from exc
 
+    PREMADE_DIR.mkdir(parents=True, exist_ok=True)
     ext = checked["kind"]
     safe_base = "".join(ch for ch in product_id if ch.isalnum() or ch in ("-", "_"))
     target_path = PREMADE_DIR / f"{safe_base}.{ext}"
@@ -1647,7 +1653,7 @@ async def admin_create_premade_product(
     if file is not None and file.filename:
         raw = await file.read()
         if raw:
-            saved = _save_premade_photo(raw, file.filename, product_id)
+            saved = await asyncio.to_thread(_save_premade_photo, raw, file.filename, product_id)
             saved_photo_path = saved["photo_path"]
             final_photo_url = saved["photo_url"]
 
@@ -1729,7 +1735,7 @@ async def admin_update_premade_product(
     if file is not None and file.filename:
         raw = await file.read()
         if raw:
-            saved = _save_premade_photo(raw, file.filename, product_id)
+            saved = await asyncio.to_thread(_save_premade_photo, raw, file.filename, product_id)
             saved_photo_path = saved["photo_path"]
             final_photo_url = saved["photo_url"]
 
