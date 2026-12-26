@@ -64,12 +64,14 @@ _storage_dir_env = os.environ.get("STORAGE_DIR", "").strip()
 STORAGE_DIR = Path(_storage_dir_env).resolve() if _storage_dir_env else (BACKEND_DIR / "storage")
 DESIGNS_DIR = STORAGE_DIR / "designs"
 CATALOG_DIR = STORAGE_DIR / "catalog"
+PREMADE_DIR = STORAGE_DIR / "premade"
 MODELS_DIR = STORAGE_DIR / "rembg_models"
 DEV_OUTBOX_DIR = STORAGE_DIR / "dev_outbox"
 DB_PATH = STORAGE_DIR / "makeit.db"
 
 DESIGNS_DIR.mkdir(parents=True, exist_ok=True)
 CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+PREMADE_DIR.mkdir(parents=True, exist_ok=True)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 DEV_OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
 

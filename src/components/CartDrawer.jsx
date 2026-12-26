@@ -32,6 +32,8 @@ export function CartDrawer() {
     userEmail,
     signInWithEmail,
     recordOrder,
+    setOrderTrackerOpen,
+    refreshTrackedOrders,
   } = useStore();
 
   const [step, setStep] = useState('bag'); // 'bag' | 'checkout' | 'confirmed'
@@ -177,6 +179,7 @@ export function CartDrawer() {
     setConfirmedOrder(orderData);
     clearCart();
     setStep('confirmed');
+    refreshTrackedOrders({ email: cleanEmail, silent: true });
   };
 
   const handleClose = () => {
@@ -700,11 +703,21 @@ export function CartDrawer() {
         )}
 
         {step === 'confirmed' && (
-          <div className="p-5 border-t border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#161920]">
+          <div className="p-5 border-t border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#161920] space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                handleClose();
+                setOrderTrackerOpen(true);
+              }}
+              className="w-full py-3 px-6 rounded-full bg-[#1F4BFF] text-white font-semibold text-sm hover:bg-[#1438CC] transition-colors cursor-pointer"
+            >
+              Track live stitch status
+            </button>
             <button
               type="button"
               onClick={handleClose}
-              className="w-full py-3.5 px-6 rounded-full bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] font-semibold text-sm sm:text-base hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-white transition-colors cursor-pointer"
+              className="w-full py-2.5 px-6 rounded-full border border-[#D4D7D1] dark:border-[#2D323E] text-black dark:text-[#F5F6F3] font-semibold text-sm hover:border-black dark:hover:border-[#F5F6F3] transition-colors cursor-pointer"
             >
               Done
             </button>

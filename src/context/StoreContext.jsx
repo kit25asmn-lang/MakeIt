@@ -8,9 +8,12 @@ import {
   computeMultiSlotPrice,
 } from '../data/garments';
 import { DESIGNS, getDesignById } from '../data/designs';
+import { PREMADE_DROPS } from '../data/premade';
 import {
   fetchBackendPricing,
   fetchBackendCatalog,
+  fetchBackendPremade,
+  trackCustomerOrders,
   loginAdmin,
   checkAdminSession,
   logoutAdmin,
@@ -18,6 +21,10 @@ import {
   updateAdminCatalogDesign,
   deleteAdminCatalogDesign,
   restoreAdminCatalogDesigns,
+  createAdminPremadeProduct,
+  updateAdminPremadeProduct,
+  deleteAdminPremadeProduct,
+  restoreAdminPremadeProducts,
 } from '../services/embroideryApi';
 
 const StoreContext = createContext(null);
@@ -26,9 +33,13 @@ const CART_STORAGE_KEY = 'makeit_bag_v1';
 const CUSTOM_DESIGNS_KEY = 'makeit_custom_designs_v1';
 const DESIGN_EDITS_KEY = 'makeit_design_edits_v1';
 const REMOVED_DESIGNS_KEY = 'makeit_removed_design_ids_v1';
+const CUSTOM_PREMADE_KEY = 'makeit_custom_premade_v1';
+const PREMADE_EDITS_KEY = 'makeit_premade_edits_v1';
+const REMOVED_PREMADE_KEY = 'makeit_removed_premade_ids_v1';
 const STORE_SETTINGS_KEY = 'makeit_store_settings_v1';
 const USER_EMAIL_KEY = 'makeit_user_email_v1';
 const ORDERS_STORAGE_KEY = 'makeit_orders_v1';
+const TRACKED_NUMBERS_KEY = 'makeit_tracked_order_numbers_v1';
 const THEME_STORAGE_KEY = 'makeit_theme_v1';
 
 function getInitialTheme() {
@@ -108,6 +119,18 @@ export function StoreProvider({ children }) {
     const data = loadJson(REMOVED_DESIGNS_KEY, []);
     return Array.isArray(data) ? data : [];
   });
+  const [customPremadeProducts, setCustomPremadeProducts] = useState(() => {
+    const data = loadJson(CUSTOM_PREMADE_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
+  const [premadeEdits, setPremadeEdits] = useState(() => {
+    const data = loadJson(PREMADE_EDITS_KEY, {});
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  });
+  const [removedPremadeIds, setRemovedPremadeIds] = useState(() => {
+    const data = loadJson(REMOVED_PREMADE_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
   const [storeSettings, setStoreSettings] = useState(() => {
     const saved = loadJson(STORE_SETTINGS_KEY, {});
     return { ...DEFAULT_STORE_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
@@ -134,6 +157,19 @@ export function StoreProvider({ children }) {
       setRemovedDesignIds(catalog.removed_ids);
     }
     setBackendCatalogSynced(true);
+  }, []);
+
+  const applyBackendPremade = useCallback((premade) => {
+    if (!premade) return;
+    if (Array.isArray(premade.custom_products)) {
+      setCustomPremadeProducts(premade.custom_products);
+    }
+    if (premade.edited_builtins && typeof premade.edited_builtins === 'object') {
+      setPremadeEdits(premade.edited_builtins);
+    }
+    if (Array.isArray(premade.removed_ids)) {
+      setRemovedPremadeIds(premade.removed_ids);
+    }
   }, []);
 
   useEffect(() => {
@@ -165,12 +201,20 @@ export function StoreProvider({ children }) {
       })
       .catch(() => {});
 
+    fetchBackendPremade()
+      .then((premade) => {
+        if (active && premade) {
+          applyBackendPremade(premade);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       active = false;
     };
-  }, [applyBackendCatalog]);
+  }, [applyBackendCatalog, applyBackendPremade]);
 
-  // Passwordless customer email sign-in & placed batch orders
+  // Passwordless customer email sign-in, placed batch orders & live backend status tracking
   const [userEmail, setUserEmail] = useState(() => {
     try {
       return window.localStorage.getItem(USER_EMAIL_KEY) || '';
@@ -182,7 +226,15 @@ export function StoreProvider({ children }) {
     const data = loadJson(ORDERS_STORAGE_KEY, []);
     return Array.isArray(data) ? data : [];
   });
+  const [savedTrackedNumbers, setSavedTrackedNumbers] = useState(() => {
+    const data = loadJson(TRACKED_NUMBERS_KEY, []);
+    return Array.isArray(data) ? data : [];
+  });
   const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [orderTrackerOpen, setOrderTrackerOpen] = useState(false);
+  const [trackedOrders, setTrackedOrders] = useState([]);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [trackingLastChecked, setTrackingLastChecked] = useState(null);
 
   // Cart & UI overlays
   const [cart, setCart] = useState(() => {
@@ -227,6 +279,30 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     try {
+      window.localStorage.setItem(CUSTOM_PREMADE_KEY, JSON.stringify(customPremadeProducts));
+    } catch {
+      // ignore
+    }
+  }, [customPremadeProducts]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PREMADE_EDITS_KEY, JSON.stringify(premadeEdits));
+    } catch {
+      // ignore
+    }
+  }, [premadeEdits]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(REMOVED_PREMADE_KEY, JSON.stringify(removedPremadeIds));
+    } catch {
+      // ignore
+    }
+  }, [removedPremadeIds]);
+
+  useEffect(() => {
+    try {
       window.localStorage.setItem(STORE_SETTINGS_KEY, JSON.stringify(storeSettings));
     } catch {
       // ignore
@@ -254,6 +330,14 @@ export function StoreProvider({ children }) {
   }, [orders]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(TRACKED_NUMBERS_KEY, JSON.stringify(savedTrackedNumbers));
+    } catch {
+      // ignore
+    }
+  }, [savedTrackedNumbers]);
+
+  useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(null), 4000);
     return () => window.clearTimeout(timer);
@@ -274,6 +358,16 @@ export function StoreProvider({ children }) {
     [liveGarments],
   );
   const livePlacements = useMemo(() => buildLivePlacements(storeSettings), [storeSettings]);
+
+  // Combined live pre-made / ready-made garments (admin-added + edited built-ins, minus deleted built-ins)
+  const allPremadeProducts = useMemo(() => {
+    const removedSet = new Set(removedPremadeIds);
+    const activeBuiltIns = PREMADE_DROPS.filter((p) => !removedSet.has(p.id)).map((p) => {
+      const patch = premadeEdits[p.id];
+      return patch ? { ...p, ...patch, isEdited: true } : p;
+    });
+    return [...customPremadeProducts, ...activeBuiltIns];
+  }, [customPremadeProducts, premadeEdits, removedPremadeIds]);
 
   // Combined live catalog (AI-digitized designs + admin-added + edited built-ins, minus removed built-ins)
   const allDesigns = useMemo(() => {
@@ -594,12 +688,16 @@ export function StoreProvider({ children }) {
       setAdminUser(res?.username || cleanUser);
       setAdminAuthReady(true);
       setAdminAuthChecked(true);
-      const catalog = await fetchBackendCatalog().catch(() => null);
+      const [catalog, premade] = await Promise.all([
+        fetchBackendCatalog().catch(() => null),
+        fetchBackendPremade().catch(() => null),
+      ]);
       if (catalog) applyBackendCatalog(catalog);
+      if (premade) applyBackendPremade(premade);
       showToast(`Signed in to private studio as ${res?.username || cleanUser}`);
       return res;
     },
-    [applyBackendCatalog, showToast],
+    [applyBackendCatalog, applyBackendPremade, showToast],
   );
 
   const signOutAdmin = useCallback(async () => {
@@ -700,6 +798,137 @@ export function StoreProvider({ children }) {
     },
     [adminAuthReady, applyBackendCatalog, showToast],
   );
+
+  // Backend-persisted Pre-Made / Ready-Made Clothes CRUD
+  const createPremadeOnBackend = useCallback(
+    async (payload) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to add ready-made clothes.');
+      }
+      const res = await createAdminPremadeProduct('', payload);
+      if (res?.premade) applyBackendPremade(res.premade);
+      showToast(`Added "${res?.product?.name || payload.name}" to Ready-made drops`);
+      return res?.product;
+    },
+    [adminAuthReady, applyBackendPremade, showToast],
+  );
+
+  const updatePremadeOnBackend = useCallback(
+    async (productId, payload) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to update ready-made clothes.');
+      }
+      const res = await updateAdminPremadeProduct('', productId, payload);
+      if (res?.premade) applyBackendPremade(res.premade);
+      showToast(`Updated "${res?.product?.name || payload.name}"`);
+      return res?.product;
+    },
+    [adminAuthReady, applyBackendPremade, showToast],
+  );
+
+  const deletePremadeOnBackend = useCallback(
+    async (productId, label = '') => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to remove ready-made clothes.');
+      }
+      const res = await deleteAdminPremadeProduct('', productId);
+      if (res?.premade) applyBackendPremade(res.premade);
+      const displayLabel = label || productId;
+      if (res?.deleted?.was_custom) {
+        showToast(`Permanently removed "${displayLabel}"`);
+      } else {
+        showToast(`Removed "${displayLabel}" from Ready-made`, {
+          label: 'Undo',
+          onClick: async () => {
+            try {
+              const restored = await restoreAdminPremadeProducts('', productId);
+              if (restored?.premade) applyBackendPremade(restored.premade);
+              showToast(`Restored "${displayLabel}"`);
+            } catch {
+              // ignore
+            }
+          },
+        });
+      }
+      return res;
+    },
+    [adminAuthReady, applyBackendPremade, showToast],
+  );
+
+  const restorePremadeOnBackend = useCallback(
+    async (productId = null) => {
+      if (!adminAuthReady) {
+        throw new Error('Admin sign-in required to restore ready-made clothes.');
+      }
+      const res = await restoreAdminPremadeProducts('', productId);
+      if (res?.premade) applyBackendPremade(res.premade);
+      showToast('Restored removed default ready-made items');
+    },
+    [adminAuthReady, applyBackendPremade, showToast],
+  );
+
+  // Live Customer Order Status Sync (automatically reflects Admin Processing / Completed / Delivered ticks)
+  const localOrderNumbers = useMemo(() => {
+    const combined = [
+      ...orders.map((o) => o.orderNumber).filter(Boolean),
+      ...savedTrackedNumbers.filter(Boolean),
+    ];
+    return [...new Set(combined.map((n) => String(n).trim().toUpperCase()))].slice(0, 15);
+  }, [orders, savedTrackedNumbers]);
+
+  const refreshTrackedOrders = useCallback(
+    async ({ email = userEmail, orderNumber = '', silent = false } = {}) => {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanNum = String(orderNumber || '').trim().toUpperCase();
+      const isManualSingleLookup = Boolean(cleanNum) || (Boolean(cleanEmail) && cleanEmail !== userEmail);
+      if (!cleanEmail && !cleanNum && localOrderNumbers.length === 0) {
+        return [];
+      }
+      if (!silent) setTrackingLoading(true);
+      try {
+        const res = await trackCustomerOrders({
+          email: cleanNum ? '' : cleanEmail,
+          orderNumber: cleanNum,
+          orderNumbers: isManualSingleLookup ? [] : localOrderNumbers,
+        });
+        const list = Array.isArray(res?.orders) ? res.orders : [];
+        setTrackedOrders(list);
+        setTrackingLastChecked(res?.checked_at || new Date().toISOString());
+
+        // Persist matched order numbers so closing the tracker keeps live status banner active
+        if (list.length > 0 && isManualSingleLookup) {
+          const matchedNums = list.map((o) => o.order_number).filter(Boolean);
+          setSavedTrackedNumbers((prev) =>
+            [...new Set([...matchedNums, ...prev])].slice(0, 15),
+          );
+        }
+        return list;
+      } catch {
+        return [];
+      } finally {
+        if (!silent) setTrackingLoading(false);
+      }
+    },
+    [userEmail, localOrderNumbers],
+  );
+
+  useEffect(() => {
+    if (!userEmail && localOrderNumbers.length === 0) {
+      return undefined;
+    }
+    refreshTrackedOrders({ silent: true });
+    const intervalMs = orderTrackerOpen ? 12000 : 25000;
+    const id = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      refreshTrackedOrders({ silent: true });
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [userEmail, localOrderNumbers, orderTrackerOpen, refreshTrackedOrders]);
+
+  const activeTrackedOrder = useMemo(() => {
+    if (trackedOrders.length === 0) return null;
+    return trackedOrders.find((o) => o.status !== 'delivered') || trackedOrders[0];
+  }, [trackedOrders]);
 
   // ADMIN: Update live pricing, fabrics, delivery & announcement settings
   const updateStoreSettings = useCallback(
@@ -921,11 +1150,10 @@ export function StoreProvider({ children }) {
         })
         .filter(Boolean);
 
-      const unitPrice = computeMultiSlotPrice(
-        product.garmentId,
-        product.slotDesigns,
-        storeSettings,
-      );
+      const unitPrice =
+        product.priceOverrideNpr != null && Number(product.priceOverrideNpr) > 0
+          ? Math.round(Number(product.priceOverrideNpr))
+          : computeMultiSlotPrice(product.garmentId, product.slotDesigns, storeSettings);
       const slotSignature =
         slotsPayload.length > 0
           ? slotsPayload.map((s) => `${s.placementId}:${s.designId}`).join('|')
@@ -1115,6 +1343,21 @@ export function StoreProvider({ children }) {
       toast,
       showToast,
       dismissToast: () => setToast(null),
+      allPremadeProducts,
+      customPremadeProducts,
+      premadeEdits,
+      removedPremadeIds,
+      createPremadeOnBackend,
+      updatePremadeOnBackend,
+      deletePremadeOnBackend,
+      restorePremadeOnBackend,
+      orderTrackerOpen,
+      setOrderTrackerOpen,
+      trackedOrders,
+      activeTrackedOrder,
+      trackingLoading,
+      trackingLastChecked,
+      refreshTrackedOrders,
     }),
     [
       theme,
@@ -1186,6 +1429,20 @@ export function StoreProvider({ children }) {
       clearCart,
       toast,
       showToast,
+      allPremadeProducts,
+      customPremadeProducts,
+      premadeEdits,
+      removedPremadeIds,
+      createPremadeOnBackend,
+      updatePremadeOnBackend,
+      deletePremadeOnBackend,
+      restorePremadeOnBackend,
+      orderTrackerOpen,
+      trackedOrders,
+      activeTrackedOrder,
+      trackingLoading,
+      trackingLastChecked,
+      refreshTrackedOrders,
     ],
   );
 

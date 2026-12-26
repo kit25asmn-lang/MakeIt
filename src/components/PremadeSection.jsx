@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { ShoppingBag, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { PREMADE_DROPS } from '../data/premade';
 import { SIZES, getColorById, computeMultiSlotPrice, formatNPR } from '../data/garments';
 import { PLACEMENT_LAYOUT } from './GarmentPreview';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
@@ -26,7 +25,10 @@ function PremadeCard({ product }) {
 
   const garment = liveGarments[product.garmentId] || liveGarments.hoodie;
   const color = getColorById(product.colorId);
-  const price = computeMultiSlotPrice(product.garmentId, product.slotDesigns, storeSettings);
+  const price =
+    product.priceOverrideNpr != null && Number(product.priceOverrideNpr) > 0
+      ? Math.round(Number(product.priceOverrideNpr))
+      : computeMultiSlotPrice(product.garmentId, product.slotDesigns, storeSettings);
   const layoutMap = PLACEMENT_LAYOUT[product.garmentId] || PLACEMENT_LAYOUT.hoodie;
 
   const activeSlots = useMemo(() => {
@@ -57,63 +59,75 @@ function PremadeCard({ product }) {
           </span>
         )}
 
-        {/* Front / Back Flip Control */}
-        <div
-          className="absolute top-3 right-3 z-10 inline-flex rounded bg-white/90 dark:bg-[#0F1116]/90 border border-[#D4D7D1] dark:border-[#323746] p-0.5 text-[11px] font-semibold"
-          role="group"
-          aria-label={`View side for ${product.name}`}
-        >
-          <button
-            type="button"
-            onClick={() => setViewSide('front')}
-            aria-pressed={viewSide === 'front'}
-            className={`px-2 py-0.5 rounded-xs transition-colors cursor-pointer ${
-              viewSide === 'front'
-                ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                : 'text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3]'
-            }`}
+        {/* Front / Back Flip Control (shown on studio blank mockups) */}
+        {!product.photoUrl && (
+          <div
+            className="absolute top-3 right-3 z-10 inline-flex rounded bg-white/90 dark:bg-[#0F1116]/90 border border-[#D4D7D1] dark:border-[#323746] p-0.5 text-[11px] font-semibold"
+            role="group"
+            aria-label={`View side for ${product.name}`}
           >
-            Front
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewSide('back')}
-            aria-pressed={viewSide === 'back'}
-            className={`px-2 py-0.5 rounded-xs transition-colors cursor-pointer ${
-              viewSide === 'back'
-                ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                : 'text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3]'
-            }`}
-          >
-            Back
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setViewSide('front')}
+              aria-pressed={viewSide === 'front'}
+              className={`px-2 py-0.5 rounded-xs transition-colors cursor-pointer ${
+                viewSide === 'front'
+                  ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
+                  : 'text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3]'
+              }`}
+            >
+              Front
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewSide('back')}
+              aria-pressed={viewSide === 'back'}
+              className={`px-2 py-0.5 rounded-xs transition-colors cursor-pointer ${
+                viewSide === 'back'
+                  ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
+                  : 'text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3]'
+              }`}
+            >
+              Back
+            </button>
+          </div>
+        )}
 
-        {/* Garment Blank + Calibrated Real Embroidery Overlay */}
-        <div className="relative w-full h-full max-w-[270px] max-h-[270px] aspect-square">
+        {/* Custom Uploaded Photo OR Garment Blank + Calibrated Real Embroidery Overlay */}
+        {product.photoUrl ? (
           <img
-            src={photoSrc}
-            alt={`${product.name} ${viewSide} view in ${color.name}`}
+            src={product.photoUrl}
+            alt={product.name}
             loading="lazy"
-            className="w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.22)]"
+            className="w-full h-full object-contain rounded drop-shadow-[0_12px_18px_rgba(0,0,0,0.2)]"
             draggable="false"
           />
+        ) : (
+          <div className="relative w-full h-full max-w-[270px] max-h-[270px] aspect-square">
+            <img
+              src={photoSrc}
+              alt={`${product.name} ${viewSide} view in ${color.name}`}
+              loading="lazy"
+              className="w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.22)]"
+              draggable="false"
+            />
 
-          {visibleOnSide.map(({ slotId, design, box }) => (
-            <div
-              key={slotId}
-              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-              style={{
-                top: box.top,
-                left: box.left,
-                width: box.width,
-                aspectRatio: '1 / 1',
-              }}
-            >
-              <EmbroideryArtwork design={design} onLightFabric={!color.isDark} />
-            </div>
-          ))}
-        </div>
+            {visibleOnSide.map(({ slotId, design, box }) => (
+              <div
+                key={slotId}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                style={{
+                  top: box.top,
+                  left: box.left,
+                  width: box.width,
+                  aspectRatio: '1 / 1',
+                }}
+              >
+                <EmbroideryArtwork design={design} onLightFabric={!color.isDark} />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Bottom Colorway Chip */}
         <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/88 dark:bg-[#0F1116]/90 border border-[#D4D7D1] dark:border-[#323746] text-[11px] font-medium text-black dark:text-[#F5F6F3]">
@@ -192,21 +206,22 @@ function PremadeCard({ product }) {
 }
 
 export function PremadeSection() {
+  const { allPremadeProducts } = useStore();
   const [filter, setFilter] = useState('all');
 
   const counts = useMemo(
     () => ({
-      all: PREMADE_DROPS.length,
-      hoodie: PREMADE_DROPS.filter((p) => p.garmentId === 'hoodie').length,
-      tshirt: PREMADE_DROPS.filter((p) => p.garmentId === 'tshirt').length,
+      all: allPremadeProducts.length,
+      hoodie: allPremadeProducts.filter((p) => p.garmentId === 'hoodie').length,
+      tshirt: allPremadeProducts.filter((p) => p.garmentId === 'tshirt').length,
     }),
-    [],
+    [allPremadeProducts],
   );
 
   const visibleDrops = useMemo(() => {
-    if (filter === 'all') return PREMADE_DROPS;
-    return PREMADE_DROPS.filter((p) => p.garmentId === filter);
-  }, [filter]);
+    if (filter === 'all') return allPremadeProducts;
+    return allPremadeProducts.filter((p) => p.garmentId === filter);
+  }, [allPremadeProducts, filter]);
 
   return (
     <section
@@ -258,11 +273,22 @@ export function PremadeSection() {
         </div>
 
         {/* Curated Drops Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {visibleDrops.map((product) => (
-            <PremadeCard key={product.id} product={product} />
-          ))}
-        </div>
+        {visibleDrops.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {visibleDrops.map((product) => (
+              <PremadeCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-md bg-white dark:bg-[#161920] border border-[#D4D7D1] dark:border-[#282C36] p-10 text-center">
+            <p className="font-display text-lg font-bold text-black dark:text-[#F5F6F3]">
+              No ready-made pieces in this category yet
+            </p>
+            <p className="mt-1 text-sm text-[#4B4F56] dark:text-[#A0A6B2]">
+              Build your own embroidered hoodie or tee right below in the customizer.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

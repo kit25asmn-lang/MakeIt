@@ -65,6 +65,7 @@ RUN node backend/workers/lilo_bridge.mjs --list-threads > /dev/null
 RUN mkdir -p \
     /app/backend/storage/designs \
     /app/backend/storage/catalog \
+    /app/backend/storage/premade \
     /app/backend/storage/rembg_models \
     /app/backend/storage/dev_outbox
 

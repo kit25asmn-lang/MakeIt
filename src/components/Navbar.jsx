@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Mail, Sun, Moon } from 'lucide-react';
+import { ShoppingBag, Menu, X, Mail, Sun, Moon, Package } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getBatchStatus } from '../utils/batchSchedule';
 
@@ -20,6 +20,8 @@ export function Navbar() {
     storeSettings,
     userEmail,
     setEmailModalOpen,
+    setOrderTrackerOpen,
+    activeTrackedOrder,
   } = useStore();
   const [batch, setBatch] = useState(() => getBatchStatus());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -128,6 +130,40 @@ export function Navbar() {
 
             <button
               type="button"
+              onClick={() => setOrderTrackerOpen(true)}
+              aria-label="Track your stitch order status"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                activeTrackedOrder?.status === 'processing'
+                  ? 'border-[#1F4BFF] bg-[#1F4BFF]/10 dark:bg-[#1F4BFF]/20 text-[#1438CC] dark:text-[#93B4FF]'
+                  : activeTrackedOrder?.status === 'completed'
+                  ? 'border-[#0D7A4F] dark:border-[#10B981]/60 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 text-[#0D7A4F] dark:text-[#34D399]'
+                  : 'border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#191C23] text-black dark:text-[#F5F6F3] hover:border-black dark:hover:border-[#F5F6F3]'
+              }`}
+            >
+              {activeTrackedOrder?.status === 'processing' ? (
+                <span
+                  className="w-2 h-2 rounded-full bg-[#1F4BFF] dark:bg-[#608CFF] animate-pulse shrink-0"
+                  aria-hidden="true"
+                />
+              ) : activeTrackedOrder?.status === 'completed' ? (
+                <span
+                  className="w-2 h-2 rounded-full bg-[#0D7A4F] dark:bg-[#10B981] shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Package className="w-3.5 h-3.5 text-[#4B4F56] dark:text-[#A0A6B2] shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                {activeTrackedOrder?.status === 'processing'
+                  ? 'Stitching now'
+                  : activeTrackedOrder?.status === 'completed'
+                  ? 'Order ready'
+                  : 'Track order'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setEmailModalOpen(true)}
               aria-label={userEmail ? `Signed in as ${userEmail}` : 'Sign in with email'}
               className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-semibold transition-colors cursor-pointer max-w-[190px] ${
@@ -199,6 +235,23 @@ export function Navbar() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
+                  setOrderTrackerOpen(true);
+                }}
+                className="mt-1 px-3 py-2.5 rounded text-left text-base font-semibold text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <Package className="w-4 h-4 text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
+                <span>
+                  {activeTrackedOrder?.status === 'processing'
+                    ? `Order ${activeTrackedOrder.order_number}: Stitching now`
+                    : activeTrackedOrder?.status === 'completed'
+                    ? `Order ${activeTrackedOrder.order_number}: Completed & ready`
+                    : 'Track my order'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
                   setEmailModalOpen(true);
                 }}
                 className="mt-1 px-3 py-2.5 rounded text-left text-base font-semibold text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer truncate"
@@ -226,6 +279,48 @@ export function Navbar() {
           </nav>
         )}
       </header>
+
+      {/* Live Customer Order Status Strip (shown automatically when an active order is queued, stitching, or completed) */}
+      {activeTrackedOrder && activeTrackedOrder.status !== 'delivered' && (
+        <div
+          className={`border-b text-xs sm:text-sm transition-colors ${
+            activeTrackedOrder.status === 'processing'
+              ? 'bg-[#1F4BFF] text-white border-[#1438CC]'
+              : activeTrackedOrder.status === 'completed'
+              ? 'bg-[#0D7A4F] text-white border-[#095C3B]'
+              : 'bg-[#EAECE8] dark:bg-[#161920] text-black dark:text-[#F5F6F3] border-[#D4D7D1] dark:border-[#282C36]'
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  activeTrackedOrder.status === 'processing'
+                    ? 'bg-white animate-pulse'
+                    : activeTrackedOrder.status === 'completed'
+                    ? 'bg-[#86EFAC]'
+                    : 'bg-[#F59E0B]'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="font-semibold truncate tnum">
+                Order {activeTrackedOrder.order_number}: {activeTrackedOrder.status_message}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOrderTrackerOpen(true)}
+              className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                activeTrackedOrder.status === 'processing' || activeTrackedOrder.status === 'completed'
+                  ? 'bg-white text-black hover:bg-white/90'
+                  : 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] hover:bg-[#1F4BFF]'
+              }`}
+            >
+              View live progress
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

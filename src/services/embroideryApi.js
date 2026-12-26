@@ -347,3 +347,108 @@ export async function verifyAdminEmailToken(token) {
   });
   return parseApiResponse(res);
 }
+
+/* ================= Customer Live Order Status Tracking ================= */
+
+export async function trackCustomerOrders({ email = '', orderNumber = '', orderNumbers = [] } = {}) {
+  const params = new URLSearchParams();
+  if (email && String(email).trim()) params.set('email', String(email).trim());
+  if (orderNumber && String(orderNumber).trim()) {
+    params.set('order_number', String(orderNumber).trim());
+  }
+  const cleanList = Array.isArray(orderNumbers)
+    ? orderNumbers.map((n) => String(n || '').trim()).filter(Boolean)
+    : [];
+  if (cleanList.length > 0) {
+    params.set('order_numbers', cleanList.slice(0, 15).join(','));
+  }
+  const res = await fetch(`/api/orders/track?${params.toString()}`);
+  return parseApiResponse(res);
+}
+
+/* ================= Storefront Pre-Made / Ready-Made Clothes CRUD ================= */
+
+export async function fetchBackendPremade() {
+  const res = await fetch('/api/premade/products');
+  return parseApiResponse(res);
+}
+
+export async function createAdminPremadeProduct(adminKey = '', payload) {
+  const form = new FormData();
+  form.append('name', String(payload.name || '').trim());
+  form.append('garment_id', String(payload.garmentId || 'hoodie'));
+  form.append('color_id', String(payload.colorId || 'black'));
+  form.append('default_view', String(payload.defaultView || 'front'));
+  form.append('tag', String(payload.tag || '').trim());
+  form.append('subtitle', String(payload.subtitle || '').trim());
+  form.append('left_chest_design_id', String(payload.slotDesigns?.['left-chest'] || ''));
+  form.append('center_chest_design_id', String(payload.slotDesigns?.['center-chest'] || ''));
+  form.append('back_print_design_id', String(payload.slotDesigns?.['back-print'] || ''));
+  if (payload.priceOverrideNpr !== '' && payload.priceOverrideNpr != null) {
+    form.append('price_override_npr', String(payload.priceOverrideNpr));
+  }
+  if (payload.photoUrl) {
+    form.append('photo_url', String(payload.photoUrl).trim());
+  }
+  if (payload.file) {
+    form.append('file', payload.file);
+  }
+  const res = await fetch('/api/admin/premade/products', {
+    method: 'POST',
+    credentials: 'include',
+    headers: adminHeaders(adminKey),
+    body: form,
+  });
+  return parseApiResponse(res);
+}
+
+export async function updateAdminPremadeProduct(adminKey = '', productId, payload) {
+  const form = new FormData();
+  form.append('name', String(payload.name || '').trim());
+  form.append('garment_id', String(payload.garmentId || 'hoodie'));
+  form.append('color_id', String(payload.colorId || 'black'));
+  form.append('default_view', String(payload.defaultView || 'front'));
+  form.append('tag', String(payload.tag || '').trim());
+  form.append('subtitle', String(payload.subtitle || '').trim());
+  form.append('left_chest_design_id', String(payload.slotDesigns?.['left-chest'] || ''));
+  form.append('center_chest_design_id', String(payload.slotDesigns?.['center-chest'] || ''));
+  form.append('back_print_design_id', String(payload.slotDesigns?.['back-print'] || ''));
+  if (payload.priceOverrideNpr !== '' && payload.priceOverrideNpr != null) {
+    form.append('price_override_npr', String(payload.priceOverrideNpr));
+  }
+  if (payload.photoUrl) {
+    form.append('photo_url', String(payload.photoUrl).trim());
+  }
+  if (payload.clearPhoto) {
+    form.append('clear_photo', 'true');
+  }
+  if (payload.file) {
+    form.append('file', payload.file);
+  }
+  const res = await fetch(`/api/admin/premade/products/${encodeURIComponent(productId)}`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: adminHeaders(adminKey),
+    body: form,
+  });
+  return parseApiResponse(res);
+}
+
+export async function deleteAdminPremadeProduct(adminKey = '', productId) {
+  const res = await fetch(`/api/admin/premade/products/${encodeURIComponent(productId)}`, {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: adminHeaders(adminKey),
+  });
+  return parseApiResponse(res);
+}
+
+export async function restoreAdminPremadeProducts(adminKey = '', productId = null) {
+  const res = await fetch('/api/admin/premade/restore', {
+    method: 'POST',
+    credentials: 'include',
+    headers: adminHeaders(adminKey, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ product_id: productId }),
+  });
+  return parseApiResponse(res);
+}

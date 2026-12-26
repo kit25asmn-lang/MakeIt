@@ -25,6 +25,8 @@ import {
   ArrowLeft,
   Sun,
   Moon,
+  Shirt,
+  Check,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatNPR } from '../data/garments';
@@ -39,14 +41,39 @@ import {
   verifyAdminEmailToken,
 } from '../services/embroideryApi';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
+import { AdminPremadeTab } from './AdminPremadeTab';
 
 const BASE_CATEGORIES = ['Minimal', 'Anime', 'Street', 'Typography', 'Retro', 'Abstract'];
 const PAGE_LIMIT = 30;
 const ORDER_STATUS_OPTIONS = [
-  { id: 'pending', label: 'Pending', badge: 'bg-[#F59E0B]/15 text-[#B45309]' },
-  { id: 'processing', label: 'Processing', badge: 'bg-[#1F4BFF]/15 text-[#1F4BFF]' },
-  { id: 'completed', label: 'Completed', badge: 'bg-[#0D7A4F]/15 text-[#0D7A4F]' },
-  { id: 'delivered', label: 'Delivered', badge: 'bg-black text-white' },
+  {
+    id: 'pending',
+    label: 'Pending',
+    customerText: 'Queued in batch',
+    badge: 'bg-[#F59E0B]/15 text-[#B45309]',
+    activeBtn: 'border-[#D97706] bg-[#FEF3C7] text-[#92400E]',
+  },
+  {
+    id: 'processing',
+    label: 'Processing',
+    customerText: 'Being stitched right now',
+    badge: 'bg-[#1F4BFF]/15 text-[#1F4BFF]',
+    activeBtn: 'border-[#1F4BFF] bg-[#1F4BFF] text-white',
+  },
+  {
+    id: 'completed',
+    label: 'Completed',
+    customerText: 'Completed & ready for delivery',
+    badge: 'bg-[#0D7A4F]/15 text-[#0D7A4F]',
+    activeBtn: 'border-[#0D7A4F] bg-[#0D7A4F] text-white',
+  },
+  {
+    id: 'delivered',
+    label: 'Delivered',
+    customerText: 'Delivered to customer',
+    badge: 'bg-black text-white',
+    activeBtn: 'border-black bg-black text-white',
+  },
 ];
 const EXPORT_FORMATS = ['pes', 'dst', 'jef', 'exp'];
 
@@ -78,6 +105,7 @@ export function PrivateAdminPage() {
     customDesigns,
     designEdits,
     removedDesignIds,
+    allPremadeProducts,
     adminUser,
     adminAuthReady,
     adminAuthChecked,
@@ -899,6 +927,18 @@ export function PrivateAdminPage() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'premade'}
+              onClick={() => setActiveTab('premade')}
+              className={`px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer tnum ${
+                activeTab === 'premade' ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
+              }`}
+            >
+              <Shirt className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Ready-made ({allPremadeProducts.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'orders'}
               onClick={() => {
                 setActiveTab('orders');
@@ -1457,6 +1497,13 @@ export function PrivateAdminPage() {
           </div>
         )}
 
+        {activeTab === 'premade' && (
+          <AdminPremadeTab
+            manageableDesigns={manageableDesigns}
+            onAuthExpired={refreshAdminSession}
+          />
+        )}
+
         {activeTab === 'orders' && (
           <div className="max-w-5xl mx-auto space-y-5">
             <div className="p-3.5 rounded-md bg-[#EAECE8] border border-[#D4D7D1] text-xs text-[#4B4F56] flex flex-wrap items-center justify-between gap-3">
@@ -1545,23 +1592,75 @@ export function PrivateAdminPage() {
                             </p>
                           </div>
 
-                          <div className="flex flex-col items-end gap-2">
+                          <div className="flex flex-col items-end gap-1.5">
                             <p className="font-display text-xl font-extrabold text-black tnum">
                               {formatNPR(ord.total_npr)}
                             </p>
-                            <select
-                              aria-label={`Order status for ${ord.order_number}`}
-                              value={ord.status}
-                              disabled={updatingOrderId === ord.id}
-                              onChange={(e) => handleStatusChange(ord.id, e.target.value)}
-                              className="px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-[#F7F7F5] text-xs font-semibold text-black cursor-pointer"
-                            >
-                              {ORDER_STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.id} value={opt.id}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
+                            {updatingOrderId === ord.id && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1F4BFF]">
+                                <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                                <span>Updating...</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Interactive Status Checklist (Syncs Live to Customer Order Tracker) */}
+                        <div className="p-3.5 rounded-md bg-[#F7F7F5] border border-[#D4D7D1] space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-black">
+                              Production progress checklist
+                            </span>
+                            <span className="text-[11px] text-[#4B4F56]">
+                              Customer sees:{' '}
+                              <span className="font-semibold text-black">
+                                {statusMeta.customerText}
+                              </span>
+                            </span>
+                          </div>
+                          <div
+                            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                            role="group"
+                            aria-label={`Order progress ticks for ${ord.order_number}`}
+                          >
+                            {ORDER_STATUS_OPTIONS.map((opt, idx) => {
+                              const currentIdx = ORDER_STATUS_OPTIONS.findIndex(
+                                (s) => s.id === ord.status,
+                              );
+                              const isCurrent = ord.status === opt.id;
+                              const isPassed = currentIdx >= idx;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  role="checkbox"
+                                  aria-checked={isPassed}
+                                  disabled={updatingOrderId === ord.id}
+                                  onClick={() => handleStatusChange(ord.id, opt.id)}
+                                  className={`px-3 py-2 rounded border text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 ${
+                                    isCurrent
+                                      ? opt.activeBtn
+                                      : isPassed
+                                      ? 'border-[#0D7A4F]/50 bg-[#0D7A4F]/10 text-[#0D7A4F]'
+                                      : 'border-[#D4D7D1] bg-white text-[#4B4F56] hover:border-black hover:text-black'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-4 h-4 rounded-xs border inline-flex items-center justify-center shrink-0 ${
+                                      isCurrent
+                                        ? 'border-current bg-white/20'
+                                        : isPassed
+                                        ? 'border-[#0D7A4F] bg-[#0D7A4F] text-white'
+                                        : 'border-[#B5BAB1] bg-white'
+                                    }`}
+                                    aria-hidden="true"
+                                  >
+                                    {isPassed && <Check className="w-3 h-3 stroke-[3]" />}
+                                  </span>
+                                  <span>{opt.label}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
 

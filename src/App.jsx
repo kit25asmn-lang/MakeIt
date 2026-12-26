@@ -9,6 +9,7 @@ import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { EmailAuthModal } from './components/EmailAuthModal';
+import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { PrivateAdminPage } from './components/PrivateAdminPage';
 import { Toast } from './components/Toast';
 
@@ -56,6 +57,7 @@ export default function App() {
         <Footer />
         <CartDrawer />
         <EmailAuthModal />
+        <OrderTrackerModal />
         <Toast />
       </div>
     </StoreProvider>

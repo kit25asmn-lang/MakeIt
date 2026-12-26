@@ -46,6 +46,7 @@ from config import (
     LILO_BRIDGE_SCRIPT,
     ORDER_STATUSES,
     PLACEMENT_HOOPS,
+    PREMADE_DIR,
     PUBLIC_APP_URL,
     SUPPORTED_EXPORT_FORMATS,
 )
@@ -55,24 +56,30 @@ from database import (
     create_job,
     create_order,
     delete_catalog_design,
+    delete_premade_product,
+    find_orders_for_tracking,
     get_active_admin_challenge_by_token_hash,
     get_catalog_design,
     get_design,
     get_job,
     get_latest_active_admin_challenge,
     get_order,
+    get_premade_product,
     get_pricing_rules,
     increment_admin_challenge_attempts,
     init_db,
     list_catalog_state,
     list_orders,
+    list_premade_state,
     mark_admin_challenge_used,
     restore_catalog_builtins,
+    restore_premade_builtins,
     save_pricing_rules,
     update_design_fields,
     update_job,
     update_order_status,
     upsert_catalog_design,
+    upsert_premade_product,
     utc_now_iso,
 )
 from services.bg_removal import apply_artwork_edits, remove_background_file
@@ -1436,6 +1443,348 @@ def admin_restore_catalog_designs(
 ):
     count = restore_catalog_builtins(req.design_id)
     return {"restored_count": count, "catalog": list_catalog_state()}
+
+
+# ================= Public Customer Order Status Tracking =================
+
+_ORDER_TRACK_META = {
+    "pending": {
+        "step": 0,
+        "label": "Order received",
+        "message": "Queued for this week's embroidery batch. We'll start stitching soon.",
+    },
+    "processing": {
+        "step": 1,
+        "label": "Being stitched",
+        "message": "Your garment is being stitched right now in our Kathmandu studio.",
+    },
+    "completed": {
+        "step": 2,
+        "label": "Completed & ready",
+        "message": "Embroidery is completed and quality-checked — packed for weekend delivery.",
+    },
+    "delivered": {
+        "step": 3,
+        "label": "Delivered",
+        "message": "Your MakeIt order has been delivered.",
+    },
+}
+
+
+def _format_customer_tracking_order(ord_rec: Dict[str, Any]) -> Dict[str, Any]:
+    status = (ord_rec.get("status") or "pending").lower()
+    meta = _ORDER_TRACK_META.get(status, _ORDER_TRACK_META["pending"])
+    full_name = (ord_rec.get("customer_name") or "").strip()
+    first_name = full_name.split()[0] if full_name else "Customer"
+
+    safe_items = []
+    for item in ord_rec.get("items") or []:
+        slots = item.get("embroiderySlots") or []
+        safe_items.append(
+            {
+                "garmentName": item.get("garmentName") or "Custom garment",
+                "colorName": item.get("colorName") or "",
+                "size": item.get("size") or "",
+                "quantity": int(item.get("quantity") or 1),
+                "placementName": item.get("placementName") or "",
+                "designName": item.get("designName") or "",
+                "unitPrice": float(item.get("unitPrice") or 0),
+                "embroiderySlots": [
+                    {
+                        "placementName": s.get("placementName") or "",
+                        "designName": s.get("designName") or "",
+                    }
+                    for s in slots
+                ],
+            }
+        )
+
+    return {
+        "order_number": ord_rec["order_number"],
+        "status": status,
+        "status_step": meta["step"],
+        "status_label": meta["label"],
+        "status_message": meta["message"],
+        "customer_first_name": first_name,
+        "delivery_window": ord_rec.get("delivery_window") or "",
+        "payment_method": ord_rec.get("payment_method") or "",
+        "total_npr": float(ord_rec.get("total_npr") or 0),
+        "items": safe_items,
+        "created_at": ord_rec.get("created_at"),
+        "updated_at": ord_rec.get("updated_at"),
+    }
+
+
+@app.get("/api/orders/track")
+def track_customer_orders(
+    email: Optional[str] = None,
+    order_number: Optional[str] = None,
+    order_numbers: Optional[str] = None,
+):
+    clean_email = (email or "").strip().lower() or None
+    clean_order_num = (order_number or "").strip().upper() or None
+    parsed_nums = [
+        part.strip().upper()
+        for part in (order_numbers or "").split(",")
+        if part.strip()
+    ][:15]
+
+    if clean_email and ("@" not in clean_email or "." not in clean_email.split("@")[-1]):
+        raise HTTPException(status_code=400, detail="Enter a valid email address.")
+    if clean_order_num and len(clean_order_num) < 4:
+        raise HTTPException(status_code=400, detail="Enter a valid order number (e.g. MI-B52-1234).")
+    if not clean_email and not clean_order_num and not parsed_nums:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide your email address or order number to track order status.",
+        )
+
+    matched = find_orders_for_tracking(
+        email=clean_email,
+        order_number=clean_order_num,
+        order_numbers=parsed_nums,
+    )
+    return {
+        "orders": [_format_customer_tracking_order(o) for o in matched],
+        "checked_at": utc_now_iso(),
+    }
+
+
+# ================= Storefront Pre-Made / Ready-Made Clothes CRUD =================
+
+PREMADE_GARMENTS = {"hoodie", "tshirt"}
+PREMADE_COLORS = {"black", "off-white", "charcoal", "forest"}
+PREMADE_VIEWS = {"front", "back"}
+
+
+def _save_premade_photo(raw: bytes, filename: str, product_id: str) -> Dict[str, str]:
+    try:
+        checked = validate_and_analyze_upload(raw, filename or "garment.png", target_width_mm=200.0)
+    except ArtworkValidationError as exc:
+        raise HTTPException(status_code=400, detail=exc.message) from exc
+
+    ext = checked["kind"]
+    safe_base = "".join(ch for ch in product_id if ch.isalnum() or ch in ("-", "_"))
+    target_path = PREMADE_DIR / f"{safe_base}.{ext}"
+    target_path.write_bytes(checked["sanitized_bytes"])
+    return {
+        "photo_path": str(target_path),
+        "photo_url": f"/api/premade/assets/{target_path.name}",
+    }
+
+
+def _parse_optional_price(raw_val: str) -> Optional[float]:
+    cleaned = (raw_val or "").strip()
+    if not cleaned:
+        return None
+    try:
+        num = float(cleaned)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Custom price must be a valid number in NPR.") from exc
+    if num < 100 or num > 100000:
+        raise HTTPException(status_code=400, detail="Custom price must be between NPR 100 and NPR 100,000.")
+    return round(num, 2)
+
+
+@app.get("/api/premade/products")
+def get_public_premade_products():
+    return list_premade_state()
+
+
+@app.get("/api/premade/assets/{filename}")
+def serve_premade_asset(filename: str):
+    clean_name = Path(filename).name
+    if clean_name != filename or ".." in clean_name:
+        raise HTTPException(status_code=400, detail="Invalid asset filename.")
+    candidate = (PREMADE_DIR / clean_name).resolve()
+    if PREMADE_DIR.resolve() not in candidate.parents or not candidate.exists():
+        raise HTTPException(status_code=404, detail="Pre-made asset not found.")
+
+    suffix = candidate.suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+    }
+    return FileResponse(str(candidate), media_type=mime_map.get(suffix, "application/octet-stream"))
+
+
+@app.post("/api/admin/premade/products")
+async def admin_create_premade_product(
+    name: str = Form(...),
+    garment_id: str = Form(default="hoodie"),
+    color_id: str = Form(default="black"),
+    default_view: str = Form(default="front"),
+    tag: str = Form(default=""),
+    subtitle: str = Form(default=""),
+    left_chest_design_id: str = Form(default=""),
+    center_chest_design_id: str = Form(default=""),
+    back_print_design_id: str = Form(default=""),
+    price_override_npr: str = Form(default=""),
+    photo_url: str = Form(default=""),
+    file: Optional[UploadFile] = File(default=None),
+    _: bool = Depends(require_admin),
+):
+    clean_name = name.strip()
+    if len(clean_name) < 2:
+        raise HTTPException(status_code=400, detail="Product name must be at least 2 characters.")
+    clean_garment = garment_id.strip().lower()
+    if clean_garment not in PREMADE_GARMENTS:
+        clean_garment = "hoodie"
+    clean_color = color_id.strip().lower()
+    if clean_color not in PREMADE_COLORS:
+        clean_color = "black"
+    clean_view = default_view.strip().lower()
+    if clean_view not in PREMADE_VIEWS:
+        clean_view = "front"
+
+    product_id = f"PM-ADM-{uuid.uuid4().hex[:6].upper()}"
+    saved_photo_path: Optional[str] = None
+    final_photo_url: Optional[str] = photo_url.strip() or None
+
+    if file is not None and file.filename:
+        raw = await file.read()
+        if raw:
+            saved = _save_premade_photo(raw, file.filename, product_id)
+            saved_photo_path = saved["photo_path"]
+            final_photo_url = saved["photo_url"]
+
+    slot_designs = {
+        "left-chest": left_chest_design_id.strip() or None,
+        "center-chest": center_chest_design_id.strip() or None,
+        "back-print": back_print_design_id.strip() or None,
+    }
+
+    saved_product = upsert_premade_product(
+        {
+            "id": product_id,
+            "name": clean_name,
+            "garment_id": clean_garment,
+            "color_id": clean_color,
+            "default_view": clean_view,
+            "tag": tag.strip()[:40],
+            "subtitle": subtitle.strip()[:160],
+            "slot_designs": slot_designs,
+            "price_override_npr": _parse_optional_price(price_override_npr),
+            "photo_path": saved_photo_path,
+            "photo_url": final_photo_url,
+            "is_custom": True,
+        }
+    )
+    return {"product": saved_product, "premade": list_premade_state()}
+
+
+@app.put("/api/admin/premade/products/{product_id}")
+async def admin_update_premade_product(
+    product_id: str,
+    name: str = Form(...),
+    garment_id: str = Form(default="hoodie"),
+    color_id: str = Form(default="black"),
+    default_view: str = Form(default="front"),
+    tag: str = Form(default=""),
+    subtitle: str = Form(default=""),
+    left_chest_design_id: str = Form(default=""),
+    center_chest_design_id: str = Form(default=""),
+    back_print_design_id: str = Form(default=""),
+    price_override_npr: str = Form(default=""),
+    photo_url: str = Form(default=""),
+    clear_photo: bool = Form(default=False),
+    file: Optional[UploadFile] = File(default=None),
+    _: bool = Depends(require_admin),
+):
+    clean_name = name.strip()
+    if len(clean_name) < 2:
+        raise HTTPException(status_code=400, detail="Product name must be at least 2 characters.")
+    clean_garment = garment_id.strip().lower()
+    if clean_garment not in PREMADE_GARMENTS:
+        clean_garment = "hoodie"
+    clean_color = color_id.strip().lower()
+    if clean_color not in PREMADE_COLORS:
+        clean_color = "black"
+    clean_view = default_view.strip().lower()
+    if clean_view not in PREMADE_VIEWS:
+        clean_view = "front"
+
+    existing = get_premade_product(product_id)
+    is_custom = existing["isCustom"] if existing else product_id.startswith("PM-ADM-")
+
+    saved_photo_path: Optional[str] = existing.get("photoPath") if existing else None
+    final_photo_url: Optional[str] = existing.get("photoUrl") if existing else None
+
+    if clear_photo:
+        if saved_photo_path:
+            try:
+                p = Path(saved_photo_path).resolve()
+                if PREMADE_DIR.resolve() in p.parents and p.exists():
+                    p.unlink(missing_ok=True)
+            except Exception:
+                pass
+        saved_photo_path = None
+        final_photo_url = None
+    elif photo_url.strip():
+        final_photo_url = photo_url.strip()
+
+    if file is not None and file.filename:
+        raw = await file.read()
+        if raw:
+            saved = _save_premade_photo(raw, file.filename, product_id)
+            saved_photo_path = saved["photo_path"]
+            final_photo_url = saved["photo_url"]
+
+    slot_designs = {
+        "left-chest": left_chest_design_id.strip() or None,
+        "center-chest": center_chest_design_id.strip() or None,
+        "back-print": back_print_design_id.strip() or None,
+    }
+
+    saved_product = upsert_premade_product(
+        {
+            "id": product_id,
+            "name": clean_name,
+            "garment_id": clean_garment,
+            "color_id": clean_color,
+            "default_view": clean_view,
+            "tag": tag.strip()[:40],
+            "subtitle": subtitle.strip()[:160],
+            "slot_designs": slot_designs,
+            "price_override_npr": _parse_optional_price(price_override_npr),
+            "photo_path": saved_photo_path,
+            "photo_url": final_photo_url,
+            "is_custom": is_custom,
+        }
+    )
+    return {"product": saved_product, "premade": list_premade_state()}
+
+
+@app.delete("/api/admin/premade/products/{product_id}")
+def admin_delete_premade_product(product_id: str, _: bool = Depends(require_admin)):
+    res = delete_premade_product(product_id)
+    if res.get("photo_path"):
+        try:
+            p = Path(res["photo_path"]).resolve()
+            if PREMADE_DIR.resolve() in p.parents and p.exists():
+                p.unlink(missing_ok=True)
+        except Exception:
+            pass
+    return {
+        "deleted": {"id": product_id, "was_custom": res["was_custom"]},
+        "premade": list_premade_state(),
+    }
+
+
+class RestorePremadeRequest(BaseModel):
+    product_id: Optional[str] = None
+
+
+@app.post("/api/admin/premade/restore")
+def admin_restore_premade_products(
+    req: RestorePremadeRequest,
+    _: bool = Depends(require_admin),
+):
+    count = restore_premade_builtins(req.product_id)
+    return {"restored_count": count, "premade": list_premade_state()}
 
 
 # ================= Production Single-Server Frontend (dist/ + SPA Fallback) =================

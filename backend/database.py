@@ -115,6 +115,28 @@ def init_db() -> None:
                 removed_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS premade_products (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                garment_id TEXT NOT NULL,
+                color_id TEXT NOT NULL,
+                default_view TEXT NOT NULL DEFAULT 'front',
+                tag TEXT NOT NULL DEFAULT '',
+                subtitle TEXT NOT NULL DEFAULT '',
+                slot_designs_json TEXT NOT NULL DEFAULT '{}',
+                price_override_npr REAL,
+                photo_path TEXT,
+                photo_url TEXT,
+                is_custom INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS removed_premade_ids (
+                product_id TEXT PRIMARY KEY,
+                removed_at TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS admin_email_challenges (
                 id TEXT PRIMARY KEY,
                 email TEXT NOT NULL,
@@ -367,6 +389,38 @@ def list_orders() -> List[Dict[str, Any]]:
     return [row_to_order(r) for r in rows]
 
 
+def find_orders_for_tracking(
+    *,
+    email: Optional[str] = None,
+    order_number: Optional[str] = None,
+    order_numbers: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    clauses: List[str] = []
+    params: List[Any] = []
+
+    if email and email.strip():
+        clauses.append("LOWER(customer_email) = ?")
+        params.append(email.strip().lower())
+
+    if order_number and order_number.strip():
+        clauses.append("UPPER(order_number) = ?")
+        params.append(order_number.strip().upper())
+
+    clean_nums = [n.strip().upper() for n in (order_numbers or []) if n and n.strip()][:15]
+    if clean_nums:
+        placeholders = ",".join("?" for _ in clean_nums)
+        clauses.append(f"UPPER(order_number) IN ({placeholders})")
+        params.extend(clean_nums)
+
+    if not clauses:
+        return []
+
+    sql = f"SELECT * FROM orders WHERE {' OR '.join(clauses)} ORDER BY created_at DESC LIMIT 30"
+    with get_conn() as conn:
+        rows = conn.execute(sql, params).fetchall()
+    return [row_to_order(r) for r in rows]
+
+
 def update_order_status(order_id: str, status: str) -> Optional[Dict[str, Any]]:
     with get_conn() as conn:
         conn.execute(
@@ -504,6 +558,163 @@ def restore_catalog_builtins(design_id: Optional[str] = None) -> int:
             )
             return cur.rowcount
         cur = conn.execute("DELETE FROM removed_catalog_ids")
+        return cur.rowcount
+
+
+# ================= Storefront Pre-Made / Ready-Made Clothes CRUD =================
+
+def row_to_premade_product(row: Optional[sqlite3.Row]) -> Optional[Dict[str, Any]]:
+    if row is None:
+        return None
+    d = dict(row)
+    raw_slots = _decode_json(d.get("slot_designs_json"), {})
+    slot_designs = {
+        "left-chest": raw_slots.get("left-chest") or None,
+        "center-chest": raw_slots.get("center-chest") or None,
+        "back-print": raw_slots.get("back-print") or None,
+    }
+    price_override = d.get("price_override_npr")
+    return {
+        "id": d["id"],
+        "name": d["name"],
+        "garmentId": d["garment_id"],
+        "colorId": d["color_id"],
+        "defaultView": d.get("default_view") or "front",
+        "tag": d.get("tag") or "",
+        "subtitle": d.get("subtitle") or "",
+        "slotDesigns": slot_designs,
+        "priceOverrideNpr": float(price_override) if price_override is not None else None,
+        "photoPath": d.get("photo_path"),
+        "photoUrl": d.get("photo_url"),
+        "isCustom": bool(d["is_custom"]),
+        "isEdited": not bool(d["is_custom"]),
+        "createdAt": d["created_at"],
+        "updatedAt": d["updated_at"],
+    }
+
+
+def list_premade_state() -> Dict[str, Any]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM premade_products ORDER BY created_at DESC"
+        ).fetchall()
+        rem_rows = conn.execute(
+            "SELECT product_id FROM removed_premade_ids ORDER BY removed_at DESC"
+        ).fetchall()
+
+    custom_products: List[Dict[str, Any]] = []
+    edited_builtins: Dict[str, Dict[str, Any]] = {}
+
+    for r in rows:
+        item = row_to_premade_product(r)
+        if not item:
+            continue
+        public_item = {k: v for k, v in item.items() if k != "photoPath"}
+        if item["isCustom"]:
+            custom_products.append(public_item)
+        else:
+            edited_builtins[item["id"]] = public_item
+
+    return {
+        "custom_products": custom_products,
+        "edited_builtins": edited_builtins,
+        "removed_ids": [r["product_id"] for r in rem_rows],
+    }
+
+
+def get_premade_product(product_id: str) -> Optional[Dict[str, Any]]:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM premade_products WHERE id = ?", (product_id,)
+        ).fetchone()
+    return row_to_premade_product(row)
+
+
+def upsert_premade_product(record: Dict[str, Any]) -> Dict[str, Any]:
+    now = utc_now_iso()
+    existing = get_premade_product(record["id"])
+    created_at = existing["createdAt"] if existing else now
+    is_custom = 1 if record.get("is_custom", True) else 0
+    price_override = record.get("price_override_npr")
+    if price_override is not None:
+        price_override = float(price_override)
+
+    slot_designs = record.get("slot_designs") or {}
+    clean_slots = {
+        "left-chest": slot_designs.get("left-chest") or None,
+        "center-chest": slot_designs.get("center-chest") or None,
+        "back-print": slot_designs.get("back-print") or None,
+    }
+
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO premade_products (
+                id, name, garment_id, color_id, default_view, tag, subtitle,
+                slot_designs_json, price_override_npr, photo_path, photo_url,
+                is_custom, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                garment_id = excluded.garment_id,
+                color_id = excluded.color_id,
+                default_view = excluded.default_view,
+                tag = excluded.tag,
+                subtitle = excluded.subtitle,
+                slot_designs_json = excluded.slot_designs_json,
+                price_override_npr = excluded.price_override_npr,
+                photo_path = excluded.photo_path,
+                photo_url = excluded.photo_url,
+                updated_at = excluded.updated_at
+            """,
+            (
+                record["id"],
+                record["name"],
+                record["garment_id"],
+                record["color_id"],
+                record.get("default_view", "front"),
+                record.get("tag", ""),
+                record.get("subtitle", ""),
+                json.dumps(clean_slots),
+                price_override,
+                record.get("photo_path"),
+                record.get("photo_url"),
+                is_custom,
+                created_at,
+                now,
+            ),
+        )
+        conn.execute("DELETE FROM removed_premade_ids WHERE product_id = ?", (record["id"],))
+
+    saved = get_premade_product(record["id"])
+    return {k: v for k, v in saved.items() if k != "photoPath"}
+
+
+def delete_premade_product(product_id: str) -> Dict[str, Any]:
+    existing = get_premade_product(product_id)
+    deleted_path = None
+    was_custom = False
+    with get_conn() as conn:
+        if existing and existing["isCustom"]:
+            was_custom = True
+            deleted_path = existing.get("photoPath")
+            conn.execute("DELETE FROM premade_products WHERE id = ?", (product_id,))
+        else:
+            conn.execute(
+                "INSERT OR REPLACE INTO removed_premade_ids (product_id, removed_at) VALUES (?, ?)",
+                (product_id, utc_now_iso()),
+            )
+    return {"deleted_id": product_id, "was_custom": was_custom, "photo_path": deleted_path}
+
+
+def restore_premade_builtins(product_id: Optional[str] = None) -> int:
+    with get_conn() as conn:
+        if product_id:
+            cur = conn.execute(
+                "DELETE FROM removed_premade_ids WHERE product_id = ?", (product_id,)
+            )
+            return cur.rowcount
+        cur = conn.execute("DELETE FROM removed_premade_ids")
         return cur.rowcount
 
 
