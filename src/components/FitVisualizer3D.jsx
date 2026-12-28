@@ -24,11 +24,14 @@ import { calculateFit, cmToFeetInches } from '../utils/fitCalculator';
 import {
   buildOversizedTeeGroup,
   buildHeavyweightHoodieGroup,
+  buildFootballJerseyGroup,
   buildConformalPatchGeometry,
 } from '../utils/garment3dBuilder';
 import {
   createHeavyCottonPBRTextures,
   createRibKnitPBRTextures,
+  createJerseyPinstripePBRTextures,
+  createJerseyTrimStripeTexture,
   createFloatingGarmentShadowTexture,
   createWovenNeckLabelTexture,
   createStudioWaveFloorTextures,
@@ -225,6 +228,7 @@ function ThreeStudioStage({
   onUserInteract,
   onInspectSlot,
   onResetFullView,
+  touchRotateUnlocked = true,
 }) {
   const containerRef = useRef(null);
   const [webglReady, setWebglReady] = useState(true);
@@ -255,17 +259,21 @@ function ThreeStudioStage({
     contactShadowMesh: null,
     tshirtGroup: null,
     hoodieGroup: null,
+    jerseyGroup: null,
     glbContainer: null,
     activeGlb: null,
     glbDecalMeshes: {},
     glbDecalKeys: {},
     cottonPBR: null,
     ribPBR: null,
-    patchMeshes: { tshirt: {}, hoodie: {} },
-    patchGeomKeys: { tshirt: {}, hoodie: {} },
+    patchMeshes: { tshirt: {}, hoodie: {}, jersey: {} },
+    patchGeomKeys: { tshirt: {}, hoodie: {}, jersey: {} },
     patchMats: null,
     fabricMat: null,
     ribMat: null,
+    jerseyFabricMat: null,
+    jerseyTrimMat: null,
+    jerseyTrimTextures: null,
     stitchMat: null,
     innerLinerMat: null,
     cordMat: null,
@@ -502,9 +510,16 @@ function ThreeStudioStage({
 
     scene.add(new THREE.HemisphereLight(0xeef3fa, 0x101318, 0.28));
 
-    // ================= PBR TEXTILE MATERIALS (440 GSM FLEECE & 2x2 RIB-KNIT) =================
+    // ================= PBR TEXTILE MATERIALS (440 GSM FLEECE, 2x2 RIB & JACQUARD JERSEY) =================
     const cottonPBR = createHeavyCottonPBRTextures(maxAnisotropy);
     const ribPBR = createRibKnitPBRTextures(maxAnisotropy);
+    const jerseyPBR = createJerseyPinstripePBRTextures(maxAnisotropy);
+    const jerseyTrimTextures = {
+      black: createJerseyTrimStripeTexture('#17191d', '#f2f3f0', maxAnisotropy),
+      charcoal: createJerseyTrimStripeTexture('#323740', '#f2f3f0', maxAnisotropy),
+      forest: createJerseyTrimStripeTexture('#163f2a', '#f2f3f0', maxAnisotropy),
+      'off-white': createJerseyTrimStripeTexture('#eae8df', '#181a1f', maxAnisotropy),
+    };
     const neckLabelTex = createWovenNeckLabelTexture();
 
     const fabricMat = new THREE.MeshPhysicalMaterial({
@@ -517,6 +532,33 @@ function ThreeStudioStage({
       sheen: 0.42,
       sheenRoughness: 0.82,
       sheenColor: new THREE.Color(0x5c6372),
+      vertexColors: true,
+    });
+
+    const jerseyFabricMat = new THREE.MeshPhysicalMaterial({
+      color: 0x222429,
+      map: jerseyPBR.map,
+      roughness: 0.86,
+      roughnessMap: jerseyPBR.roughnessMap,
+      metalness: 0.0,
+      normalMap: jerseyPBR.normalMap,
+      normalScale: new THREE.Vector2(0.52, 0.52),
+      sheen: 0.34,
+      sheenRoughness: 0.72,
+      sheenColor: new THREE.Color(0x636c7e),
+      vertexColors: true,
+    });
+
+    const jerseyTrimMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: jerseyTrimTextures.black,
+      roughness: 0.90,
+      roughnessMap: ribPBR.roughnessMap,
+      metalness: 0.0,
+      normalMap: ribPBR.normalMap,
+      normalScale: new THREE.Vector2(0.76, 0.76),
+      sheen: 0.24,
+      sheenRoughness: 0.82,
       vertexColors: true,
     });
 
@@ -623,12 +665,22 @@ function ThreeStudioStage({
     );
     hoodieGroup.position.y = -GARMENT_BASE_HEM_Y;
 
+    const jerseyGroup = buildFootballJerseyGroup(
+      jerseyFabricMat,
+      jerseyTrimMat,
+      stitchMat,
+      innerLinerMat,
+      neckLabelMat,
+    );
+    jerseyGroup.position.y = -GARMENT_BASE_HEM_Y;
+
     const glbContainer = new THREE.Group();
     glbContainer.visible = false;
 
     const initPatchesForGarment = (gKey, targetGroup) => {
+      const surfaceKey = gKey === 'hoodie' ? 'hoodie' : 'tshirt';
       for (const slotKey of EMBROIDERY_SLOTS) {
-        const geo = buildConformalPatchGeometry(gKey, slotKey);
+        const geo = buildConformalPatchGeometry(surfaceKey, slotKey);
         if (!geo) continue;
         const mesh = new THREE.Mesh(geo, patchMats[slotKey]);
         mesh.visible = false;
@@ -642,8 +694,9 @@ function ThreeStudioStage({
     };
     initPatchesForGarment('tshirt', tshirtGroup);
     initPatchesForGarment('hoodie', hoodieGroup);
+    initPatchesForGarment('jersey', jerseyGroup);
 
-    garmentScaleGroup.add(tshirtGroup, hoodieGroup, glbContainer);
+    garmentScaleGroup.add(tshirtGroup, hoodieGroup, jerseyGroup, glbContainer);
 
     sceneRef.current.renderer = renderer;
     sceneRef.current.camera = camera;
@@ -654,12 +707,16 @@ function ThreeStudioStage({
     sceneRef.current.contactShadowMesh = contactShadowMesh;
     sceneRef.current.tshirtGroup = tshirtGroup;
     sceneRef.current.hoodieGroup = hoodieGroup;
+    sceneRef.current.jerseyGroup = jerseyGroup;
     sceneRef.current.glbContainer = glbContainer;
     sceneRef.current.cottonPBR = cottonPBR;
     sceneRef.current.ribPBR = ribPBR;
     sceneRef.current.patchMats = patchMats;
     sceneRef.current.fabricMat = fabricMat;
     sceneRef.current.ribMat = ribMat;
+    sceneRef.current.jerseyFabricMat = jerseyFabricMat;
+    sceneRef.current.jerseyTrimMat = jerseyTrimMat;
+    sceneRef.current.jerseyTrimTextures = jerseyTrimTextures;
     sceneRef.current.stitchMat = stitchMat;
     sceneRef.current.innerLinerMat = innerLinerMat;
     sceneRef.current.cordMat = cordMat;
@@ -676,7 +733,11 @@ function ThreeStudioStage({
       if (st.activeGlb && st.glbContainer?.visible) {
         return EMBROIDERY_SLOTS.map((k) => st.glbDecalMeshes[k]).filter((m) => m && m.visible);
       }
-      const gKey = st.hoodieGroup?.visible ? 'hoodie' : 'tshirt';
+      const gKey = st.hoodieGroup?.visible
+        ? 'hoodie'
+        : st.jerseyGroup?.visible
+        ? 'jersey'
+        : 'tshirt';
       return EMBROIDERY_SLOTS.map((k) => st.patchMeshes[gKey][k]).filter((m) => m && m.visible);
     };
 
@@ -932,11 +993,12 @@ function ThreeStudioStage({
   // Sync garment model visibility, height/weight scale, dye color, 5-zone embroidery patches & live transforms
   useEffect(() => {
     const st = sceneRef.current;
-    if (!sceneReady || !st.garmentScaleGroup || !st.tshirtGroup || !st.hoodieGroup) {
+    if (!sceneReady || !st.garmentScaleGroup || !st.tshirtGroup || !st.hoodieGroup || !st.jerseyGroup) {
       return undefined;
     }
 
     const isHoodie = garmentId === 'hoodie';
+    const isJersey = garmentId === 'jersey';
     const hasGlb = Boolean(st.activeGlb && customGlbUrl);
     const { scaleX, scaleY, scaleZ } = computeGarmentScaleTarget(
       heightCm,
@@ -949,8 +1011,9 @@ function ThreeStudioStage({
       st.controls.target.y = FLOAT_ELEVATION_Y + (isHoodie ? 0.43 : 0.36) * scaleY;
     }
 
-    st.tshirtGroup.visible = !hasGlb && !isHoodie;
+    st.tshirtGroup.visible = !hasGlb && !isHoodie && !isJersey;
     st.hoodieGroup.visible = !hasGlb && isHoodie;
+    st.jerseyGroup.visible = !hasGlb && isJersey;
     if (st.glbContainer) st.glbContainer.visible = hasGlb;
 
     // Update matte heavyweight cotton fleece/jersey color (rich charcoal-black lifts slightly under NeutralToneMapping so folds read dramatically like reference)
@@ -962,6 +1025,17 @@ function ThreeStudioStage({
     st.fabricMat.sheenColor.set(color.isDark ? '#5c6475' : '#eceee9');
     st.ribMat.color.set(displayRibHex);
     st.ribMat.sheenColor.set(color.isDark ? '#4c5262' : '#e0e1db');
+    if (st.jerseyFabricMat) {
+      st.jerseyFabricMat.color.set(displayFabricHex);
+      st.jerseyFabricMat.sheenColor.set(color.isDark ? '#667084' : '#f0f1ec');
+    }
+    if (st.jerseyTrimMat && st.jerseyTrimTextures) {
+      const trimTex = st.jerseyTrimTextures[color.id] || st.jerseyTrimTextures.black;
+      if (st.jerseyTrimMat.map !== trimTex) {
+        st.jerseyTrimMat.map = trimTex;
+        st.jerseyTrimMat.needsUpdate = true;
+      }
+    }
     if (st.innerLinerMat) {
       st.innerLinerMat.color.set(color.hex).multiplyScalar(color.isDark ? 0.38 : 0.55);
     }
@@ -981,7 +1055,8 @@ function ThreeStudioStage({
 
     const activeById = new Map(activeEmbroiderySlots.map((s) => [s.placement.id, s]));
     let cancelled = false;
-    const activeGarmentKey = isHoodie ? 'hoodie' : 'tshirt';
+    const activeGarmentKey = isHoodie ? 'hoodie' : isJersey ? 'jersey' : 'tshirt';
+    const activeSurfaceKey = isHoodie ? 'hoodie' : 'tshirt';
 
     for (const slotKey of EMBROIDERY_SLOTS) {
       const entry = activeById.get(slotKey);
@@ -989,12 +1064,14 @@ function ThreeStudioStage({
       const tr = entry?.transform || DEFAULT_SLOT_TRANSFORM;
       const teePatch = st.patchMeshes.tshirt[slotKey];
       const hoodiePatch = st.patchMeshes.hoodie[slotKey];
+      const jerseyPatch = st.patchMeshes.jersey[slotKey];
       const glbDecal = st.glbDecalMeshes[slotKey];
       const mat = st.patchMats[slotKey];
 
       if (!slotDesign) {
         if (teePatch) teePatch.visible = false;
         if (hoodiePatch) hoodiePatch.visible = false;
+        if (jerseyPatch) jerseyPatch.visible = false;
         if (glbDecal) glbDecal.visible = false;
         continue;
       }
@@ -1010,6 +1087,7 @@ function ThreeStudioStage({
       if (hasGlb && st.activeGlb) {
         if (teePatch) teePatch.visible = false;
         if (hoodiePatch) hoodiePatch.visible = false;
+        if (jerseyPatch) jerseyPatch.visible = false;
         if (st.glbDecalKeys[slotKey] !== geomKey || !st.glbDecalMeshes[slotKey]) {
           if (st.glbDecalMeshes[slotKey]) {
             st.glbDecalMeshes[slotKey].parent?.remove(st.glbDecalMeshes[slotKey]);
@@ -1027,7 +1105,7 @@ function ThreeStudioStage({
       } else {
         if (glbDecal) glbDecal.visible = false;
         if (st.patchGeomKeys[activeGarmentKey][slotKey] !== geomKey) {
-          const nextGeo = buildConformalPatchGeometry(activeGarmentKey, slotKey, {
+          const nextGeo = buildConformalPatchGeometry(activeSurfaceKey, slotKey, {
             customWidthMm: slotDesign.isAiDigitized ? slotDesign.widthMm : null,
             scale: tr.scale,
             offsetX: tr.offsetX,
@@ -1047,8 +1125,9 @@ function ThreeStudioStage({
         if (hasGlb) {
           if (st.glbDecalMeshes[slotKey]) st.glbDecalMeshes[slotKey].visible = true;
         } else {
-          if (teePatch) teePatch.visible = !isHoodie;
+          if (teePatch) teePatch.visible = !isHoodie && !isJersey;
           if (hoodiePatch) hoodiePatch.visible = isHoodie;
+          if (jerseyPatch) jerseyPatch.visible = isJersey;
         }
       };
 
@@ -1062,6 +1141,7 @@ function ThreeStudioStage({
       } else {
         if (teePatch) teePatch.visible = false;
         if (hoodiePatch) hoodiePatch.visible = false;
+        if (jerseyPatch) jerseyPatch.visible = false;
         if (st.glbDecalMeshes[slotKey]) st.glbDecalMeshes[slotKey].visible = false;
 
         loadCrispEmbroideryTexture(slotDesign, {
@@ -1094,7 +1174,7 @@ function ThreeStudioStage({
   if (!webglReady) {
     const { scaleX, scaleY } = computeGarmentScaleTarget(heightCm, weightKg, fit.activeSize);
     return (
-      <div className="w-full h-[460px] sm:h-[580px] flex flex-col items-center justify-center p-6 text-center bg-[#0b0c0f]">
+      <div className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] flex flex-col items-center justify-center p-6 text-center bg-[#0b0c0f]">
         <div
           className="border border-white/20 flex items-center justify-center transition-all duration-200"
           style={{
@@ -1115,10 +1195,12 @@ function ThreeStudioStage({
   }
 
   return (
-    <div className="w-full h-[460px] sm:h-[580px] lg:h-[630px] relative select-none">
+    <div className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] relative select-none">
       <div
         ref={containerRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
+        className={`w-full h-full cursor-grab active:cursor-grabbing ${
+          touchRotateUnlocked ? '' : 'max-lg:pointer-events-none'
+        }`}
         aria-label="Interactive 3D dark studio clothing customizer. Drag 360 degrees to orbit, scroll to zoom, or click an embroidery patch to inspect."
       />
 
@@ -1196,6 +1278,8 @@ export function FitVisualizer3D() {
   const [viewPresetId, setViewPresetId] = useState('front');
   const [presetTrigger, setPresetTrigger] = useState(0);
   const [autoSpin, setAutoSpin] = useState(false);
+  // Mobile scroll-trap guard: keep page vertically scrollable over 3D canvas until user taps "Rotate 3D"
+  const [touchRotateUnlocked, setTouchRotateUnlocked] = useState(false);
 
   // 3D Studio Design Vault quick picker
   const [vaultSearch, setVaultSearch] = useState('');
@@ -1366,13 +1450,13 @@ export function FitVisualizer3D() {
         {liveStatus}
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-[#DFDFDC] dark:border-[#242730]">
           <div>
             <h2
               id="fit-heading"
-              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
+              className="font-display text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
             >
               3D studio customizer & fit guide
             </h2>
@@ -1383,9 +1467,9 @@ export function FitVisualizer3D() {
             </p>
           </div>
 
-          {/* Garment Switcher */}
+          {/* Garment Switcher (full-width equal buttons on mobile) */}
           <div
-            className="inline-flex self-start md:self-auto border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
+            className="grid grid-cols-3 md:inline-flex w-full md:w-auto border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
             role="group"
             aria-label="3D studio garment model"
           >
@@ -1400,7 +1484,7 @@ export function FitVisualizer3D() {
                     setLiveStatus(`Garment: ${g.name}`);
                   }}
                   aria-pressed={active}
-                  className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap truncate ${
                     idx > 0 ? 'border-l border-[#DFDFDC] dark:border-[#242730]' : ''
                   } ${
                     active
@@ -1416,7 +1500,7 @@ export function FitVisualizer3D() {
         </div>
 
         {/* 12-Col Studio Layout */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
           {/* LEFT 7 COLS: Dark Photography Studio Stage (supports drag-and-drop .GLB import!) */}
           <div
             onDragOver={(e) => e.preventDefault()}
@@ -1427,11 +1511,11 @@ export function FitVisualizer3D() {
                 handleImportGlbFile(file);
               }
             }}
-            className="lg:col-span-7 lg:sticky lg:top-24 border border-[#DFDFDC] dark:border-[#242730] bg-[#0B0C0F] text-[#F5F5F2] relative flex flex-col justify-between overflow-hidden"
+            className="lg:col-span-7 min-w-0 max-w-full lg:sticky lg:top-20 border border-[#DFDFDC] dark:border-[#242730] bg-[#0B0C0F] text-[#F5F5F2] relative flex flex-col justify-between overflow-hidden"
           >
-            {/* Top Camera & GLB Import Bar */}
-            <div className="px-3.5 sm:px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs z-10 bg-[#0B0C0F]/95">
-              <div className="flex flex-wrap items-center gap-1">
+            {/* Top Camera & GLB Import Bar (single-row swipe strip on mobile, never wraps into 3 rows) */}
+            <div className="px-3 sm:px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 text-xs z-10 bg-[#0B0C0F]/95 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 shrink-0">
                 {VIEW_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -1442,7 +1526,7 @@ export function FitVisualizer3D() {
                       setPresetTrigger((n) => n + 1);
                     }}
                     aria-pressed={!autoSpin && viewPresetId === preset.id}
-                    className={`px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer ${
+                    className={`min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       !autoSpin && viewPresetId === preset.id
                         ? 'bg-[#1F4BFF] text-[#F5F5F2]'
                         : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
@@ -1456,7 +1540,7 @@ export function FitVisualizer3D() {
                   onClick={() => setAutoSpin((s) => !s)}
                   aria-pressed={autoSpin}
                   aria-label="Toggle automatic 360 degree rotation"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     autoSpin
                       ? 'bg-[#F5F5F2] text-[#0B0C0E]'
                       : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
@@ -1468,7 +1552,7 @@ export function FitVisualizer3D() {
               </div>
 
               {/* Custom UV-Mapped GLB Import Action */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <input
                   ref={glbInputRef}
                   type="file"
@@ -1484,7 +1568,7 @@ export function FitVisualizer3D() {
                   type="button"
                   onClick={() => glbInputRef.current?.click()}
                   title="Import your own UV-mapped .glb hoodie or T-shirt (or drag & drop onto canvas)"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-white/20 text-[11px] font-semibold text-[#F5F5F2] hover:border-white hover:bg-white/10 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 border border-white/20 text-[11px] font-semibold text-[#F5F5F2] hover:border-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                   <span>Import .GLB</span>
@@ -1495,9 +1579,9 @@ export function FitVisualizer3D() {
                     onClick={handleClearImportedGlb}
                     title="Return to MakeIt Studio 3D mesh"
                     aria-label="Remove imported GLB model"
-                    className="inline-flex items-center justify-center w-6 h-6 border border-white/20 text-white/75 hover:text-white hover:border-white cursor-pointer"
+                    className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 border border-white/20 text-white/75 hover:text-white hover:border-white cursor-pointer"
                   >
-                    <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                    <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -1526,7 +1610,23 @@ export function FitVisualizer3D() {
                   setPanelTab('customize');
                 }}
                 onResetFullView={() => setViewPresetId('front')}
+                touchRotateUnlocked={touchRotateUnlocked}
               />
+
+              {/* Mobile Scroll-Safe 3D Rotation Unlock Toggle (< lg only) */}
+              <button
+                type="button"
+                onClick={() => setTouchRotateUnlocked((u) => !u)}
+                aria-pressed={touchRotateUnlocked}
+                className={`lg:hidden absolute top-3 right-3 z-20 min-h-[38px] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  touchRotateUnlocked
+                    ? 'bg-[#1F4BFF] border-[#1F4BFF] text-white'
+                    : 'bg-[#0B0C0E]/88 border-white/25 text-[#F5F5F2]'
+                }`}
+              >
+                <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>{touchRotateUnlocked ? 'Lock page scroll' : 'Tap to rotate 3D'}</span>
+              </button>
 
               {/* Bottom Studio Telemetry Strip (flex layout prevents overlap on narrow mobile screens) */}
               <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
@@ -1576,7 +1676,7 @@ export function FitVisualizer3D() {
           </div>
 
           {/* RIGHT 5 COLS: Interactive 3D Customizer Controls & Fit Guide Tabs */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
+          <div className="lg:col-span-5 min-w-0 max-w-full flex flex-col gap-5">
             {/* Mode Switcher Tabs */}
             <div
               className="grid grid-cols-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
@@ -1614,9 +1714,9 @@ export function FitVisualizer3D() {
             </div>
 
             {panelTab === 'customize' ? (
-              <div className="space-y-5">
+              <div className="space-y-5 min-w-0 max-w-full">
                 {/* 1. Garment Color Swatches (3 JS.md accessible fieldset + swatch + name + accuracy note) */}
-                <fieldset className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-5">
+                <fieldset className="min-w-0 w-full max-w-full border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <legend className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
                       Garment color
@@ -1638,7 +1738,7 @@ export function FitVisualizer3D() {
                             setColorId(c.id);
                             setLiveStatus(`Garment color: ${c.name}`);
                           }}
-                          className={`px-3 py-2 border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          className={`min-h-[44px] px-3 py-2.5 border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
                             active
                               ? 'border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#1A1E28] text-[#0B0C0E] dark:text-[#F5F5F2]'
                               : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
@@ -1667,7 +1767,7 @@ export function FitVisualizer3D() {
                 </fieldset>
 
                 {/* 2. 5-Zone Placement Selector (Front Left, Front Center, Back, Left Sleeve, Right Sleeve) */}
-                <fieldset className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-5 space-y-4">
+                <fieldset className="min-w-0 w-full max-w-full border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <legend className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
                       Placement zone
@@ -1677,7 +1777,7 @@ export function FitVisualizer3D() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
                     {allLivePlacements.map((p) => {
                       const assignedId = slotDesigns[p.id];
                       const enabled = Boolean(assignedId);
@@ -1735,16 +1835,16 @@ export function FitVisualizer3D() {
                             }}
                             aria-label={enabled ? `Remove ${p.name} design` : `Enable ${p.name} design`}
                             title={enabled ? 'Remove' : 'Add'}
-                            className={`px-2 border-l border-[#DFDFDC] dark:border-[#242730] inline-flex items-center justify-center cursor-pointer ${
+                            className={`min-w-[44px] px-2.5 border-l border-[#DFDFDC] dark:border-[#242730] inline-flex items-center justify-center cursor-pointer ${
                               enabled
                                 ? 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#DC2626]'
                                 : 'text-[#1F4BFF] hover:bg-[#1F4BFF] hover:text-white'
                             }`}
                           >
                             {enabled ? (
-                              <X className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                              <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
                             ) : (
-                              <Plus className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
                             )}
                           </button>
                         </div>
@@ -1765,14 +1865,14 @@ export function FitVisualizer3D() {
                             resetSlotTransform(activeZoneMeta.id);
                             setLiveStatus(`Reset ${activeZoneMeta.name} artwork transform`);
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-[36px] px-2.5 text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] cursor-pointer"
                         >
-                          <RotateCcw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                          <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                           <span>Reset</span>
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                         <label className="block">
                           <span className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mb-1 tnum">
                             <span>Size</span>
@@ -1886,11 +1986,11 @@ export function FitVisualizer3D() {
                         onChange={(e) => setVaultSearch(e.target.value)}
                         placeholder={`Search ${allDesigns.length} vault designs...`}
                         aria-label="Search embroidery designs in 3D studio"
-                        className="w-full pl-8 pr-3 py-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-xs text-[#0B0C0E] dark:text-[#F5F5F2] focus:border-[#0B0C0E] dark:focus:border-[#F5F5F2] focus:outline-none"
+                        className="w-full min-h-[42px] pl-8 pr-3 py-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-xs text-[#0B0C0E] dark:text-[#F5F5F2] focus:border-[#0B0C0E] dark:focus:border-[#F5F5F2] focus:outline-none"
                       />
                     </div>
 
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
                       {DESIGN_CATEGORIES.filter(
                         (cat) => cat === 'All' || allDesigns.some((d) => d.category === cat),
                       ).map((cat) => (
@@ -1898,7 +1998,7 @@ export function FitVisualizer3D() {
                           key={cat}
                           type="button"
                           onClick={() => setVaultCategory(cat)}
-                          className={`px-2 py-0.5 text-[11px] font-semibold border cursor-pointer ${
+                          className={`min-h-[36px] px-2.5 py-1 text-[11px] font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                             vaultCategory === cat
                               ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] border-[#0B0C0E] dark:border-[#F5F5F2]'
                               : 'bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#52565E] dark:text-[#9DA1AA] border-[#DFDFDC] dark:border-[#242730]'
@@ -1909,7 +2009,7 @@ export function FitVisualizer3D() {
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-4 gap-1.5 max-h-[188px] overflow-y-auto pr-1 vault-scroll">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[240px] overflow-y-auto pr-1 vault-scroll">
                       {filteredVaultDesigns.slice(0, 36).map((d) => {
                         const isPicked = slotDesigns[activeZoneMeta.id] === d.id || (!activeZoneEnabled && designId === d.id);
                         return (
@@ -2006,7 +2106,7 @@ export function FitVisualizer3D() {
                         <button
                           type="button"
                           onClick={() => setUnit((u) => (u === 'cm' ? 'ft' : 'cm'))}
-                          className="px-2 py-0.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] cursor-pointer"
+                          className="min-h-[36px] px-2.5 py-1 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] cursor-pointer"
                         >
                           {unit === 'cm' ? 'ft / in' : 'cm'}
                         </button>

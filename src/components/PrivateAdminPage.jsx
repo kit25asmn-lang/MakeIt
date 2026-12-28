@@ -780,7 +780,7 @@ export function PrivateAdminPage() {
                   setLoginMethod('password');
                   setLoginError('');
                 }}
-                className={`py-2 rounded-xs text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 rounded-xs text-xs font-semibold transition-colors cursor-pointer ${
                   loginMethod === 'password'
                     ? 'bg-white text-black'
                     : 'text-[#9DA3AE] hover:text-white'
@@ -796,7 +796,7 @@ export function PrivateAdminPage() {
                   setLoginMethod('email');
                   setLoginError('');
                 }}
-                className={`py-2 rounded-xs text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 rounded-xs text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   loginMethod === 'email'
                     ? 'bg-[#1F4BFF] text-white'
                     : 'text-[#9DA3AE] hover:text-white'
@@ -855,7 +855,7 @@ export function PrivateAdminPage() {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9DA3AE] hover:text-white cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center text-[#9DA3AE] hover:text-white cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1014,7 +1014,7 @@ export function PrivateAdminPage() {
             <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-[#9DA3AE]">
               <a
                 href="/"
-                className="inline-flex items-center gap-1.5 text-[#D4D7D1] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[#D4D7D1] hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back to storefront</span>
@@ -1038,11 +1038,11 @@ export function PrivateAdminPage() {
 
   return (
     <div className="admin-shell min-h-screen bg-[#F7F7F5] dark:bg-[#0A0B0E] text-black dark:text-[#F5F6F3] flex flex-col transition-colors duration-200">
-      {/* Top Private Admin Header */}
+      {/* Top Private Admin Header (mobile-friendly 2-row layout with swipeable tabs) */}
       <header className="sticky top-0 z-40 bg-black text-white border-b border-white/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="font-display text-lg sm:text-xl font-extrabold tracking-tight whitespace-nowrap">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="font-display text-base sm:text-xl font-extrabold tracking-tight whitespace-nowrap">
               MakeIt Private Studio
             </span>
             <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#86EFAC] bg-[#0D7A4F]/25 border border-[#0D7A4F]/60 px-2.5 py-0.5 rounded whitespace-nowrap">
@@ -1052,7 +1052,7 @@ export function PrivateAdminPage() {
           </div>
 
           <div
-            className="inline-flex rounded bg-white/10 p-0.5 shrink-0"
+            className="w-full lg:w-auto order-3 lg:order-2 flex overflow-x-auto no-scrollbar rounded bg-white/10 p-1 gap-1"
             role="tablist"
             aria-label="Private admin sections"
           >
@@ -1061,7 +1061,7 @@ export function PrivateAdminPage() {
               role="tab"
               aria-selected={activeTab === 'designs'}
               onClick={() => setActiveTab('designs')}
-              className={`px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'designs' ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
               }`}
             >
@@ -1073,7 +1073,7 @@ export function PrivateAdminPage() {
               role="tab"
               aria-selected={activeTab === 'premade'}
               onClick={() => setActiveTab('premade')}
-              className={`px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer tnum ${
+              className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer tnum ${
                 activeTab === 'premade' ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
               }`}
             >
@@ -1088,7 +1088,7 @@ export function PrivateAdminPage() {
                 setActiveTab('orders');
                 loadOrders();
               }}
-              className={`px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer tnum ${
+              className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer tnum ${
                 activeTab === 'orders' ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
               }`}
             >
@@ -1100,7 +1100,7 @@ export function PrivateAdminPage() {
               role="tab"
               aria-selected={activeTab === 'pricing'}
               onClick={() => setActiveTab('pricing')}
-              className={`px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'pricing' ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
               }`}
             >
@@ -1109,14 +1109,14 @@ export function PrivateAdminPage() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 order-2 lg:order-3">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={theme === 'dark'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center justify-center w-8 h-8 rounded border border-white/25 text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded border border-white/25 text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#FACC15]" aria-hidden="true" />
@@ -1136,18 +1136,19 @@ export function PrivateAdminPage() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-white/25 text-xs font-semibold text-white hover:bg-white/10 whitespace-nowrap transition-colors"
+              aria-label="Open storefront"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded border border-white/25 text-xs font-semibold text-white hover:bg-white/10 whitespace-nowrap transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Storefront</span>
+              <span className="hidden xs:inline">Storefront</span>
             </a>
             <button
               type="button"
               onClick={signOutAdmin}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-[#DC2626] hover:text-white whitespace-nowrap transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-[#DC2626] hover:text-white whitespace-nowrap transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Sign out</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
@@ -1677,7 +1678,7 @@ export function PrivateAdminPage() {
                         return (
                           <li
                             key={d.id}
-                            className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                            className={`px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                               isBeingEdited ? 'bg-[#1F4BFF]/8' : 'hover:bg-[#F7F7F5]'
                             }`}
                           >
@@ -1726,9 +1727,9 @@ export function PrivateAdminPage() {
                                           type="button"
                                           disabled={downloadingCatalogKey === dlKey}
                                           onClick={() => handleDownloadCatalogMachineFile(d, fmt)}
-                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EAECE8] hover:bg-black hover:text-white text-[10px] font-bold text-black uppercase transition-colors cursor-pointer disabled:opacity-50"
+                                          className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded bg-[#EAECE8] hover:bg-black hover:text-white text-[11px] font-bold text-black uppercase transition-colors cursor-pointer disabled:opacity-50"
                                         >
-                                          <Download className="w-2.5 h-2.5" aria-hidden="true" />
+                                          <Download className="w-3 h-3" aria-hidden="true" />
                                           <span>.{fmt}</span>
                                         </button>
                                       );
@@ -1738,26 +1739,26 @@ export function PrivateAdminPage() {
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex items-center gap-2 shrink-0 sm:self-center">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(d)}
                                 aria-label={`Edit ${d.name}`}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs font-semibold cursor-pointer ${
+                                className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border text-xs font-semibold cursor-pointer ${
                                   isBeingEdited
                                     ? 'border-[#1F4BFF] bg-[#1F4BFF] text-white'
                                     : 'border-[#D4D7D1] bg-white text-black hover:border-black'
                                 }`}
                               >
                                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span className="hidden sm:inline">Edit</span>
+                                <span>Edit</span>
                               </button>
                               <button
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => handleDeleteDesign(d)}
                                 aria-label={`Delete ${d.name}`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] disabled:opacity-50 cursor-pointer"
+                                className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] disabled:opacity-50 cursor-pointer"
                               >
                                 {isDeleting ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

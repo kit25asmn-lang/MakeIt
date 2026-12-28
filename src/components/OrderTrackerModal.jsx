@@ -112,9 +112,9 @@ export function OrderTrackerModal() {
       className="makeit-dialog justify-end"
     >
       {orderTrackerOpen && (
-        <aside className="dialog-sheet-right w-full max-w-lg bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] h-[100svh] flex flex-col border-l border-[#DFDFDC] dark:border-[#242730]">
+        <aside className="dialog-sheet-right w-full max-w-lg bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] h-[100dvh] flex flex-col border-l border-[#DFDFDC] dark:border-[#242730]">
           {/* Header */}
-          <div className="px-6 py-4 border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3 shrink-0">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3 shrink-0">
             <div>
               <h1
                 id="order-tracker-heading"
@@ -126,7 +126,7 @@ export function OrderTrackerModal() {
                 Live updates from our Kathmandu embroidery floor
               </p>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={trackingLoading}
@@ -139,7 +139,7 @@ export function OrderTrackerModal() {
                   }
                 }}
                 aria-label="Refresh order status"
-                className="inline-flex items-center justify-center w-9 h-9 border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${trackingLoading ? 'animate-spin' : ''}`}
@@ -152,7 +152,7 @@ export function OrderTrackerModal() {
                 autoFocus
                 onClick={() => setOrderTrackerOpen(false)}
                 aria-label="Close order tracker"
-                className="w-9 h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -261,14 +261,14 @@ export function OrderTrackerModal() {
                     </div>
 
                     <ol
-                      className="grid grid-cols-4 gap-1.5"
+                      className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2"
                       aria-label={`Progress for order ${ord.order_number}`}
                     >
                       {TRACK_STEPS.map((st, idx) => {
                         const done = stepIndex >= idx;
                         const current = stepIndex === idx;
                         return (
-                          <li key={st.id} className="space-y-1.5">
+                          <li key={st.id} className="space-y-1.5 min-w-0">
                             <div
                               className={`h-1 transition-colors ${
                                 done
@@ -280,9 +280,9 @@ export function OrderTrackerModal() {
                                   : 'bg-[#DFDFDC] dark:bg-[#242730]'
                               }`}
                             />
-                            <div className="flex items-start gap-1">
+                            <div className="flex items-start gap-1.5 min-w-0">
                               <span
-                                className={`w-3.5 h-3.5 inline-flex items-center justify-center shrink-0 mt-0.5 ${
+                                className={`w-4 h-4 inline-flex items-center justify-center shrink-0 mt-0.5 ${
                                   done
                                     ? isProcessing && current
                                       ? 'bg-[#1F4BFF] text-[#F5F5F2]'
@@ -294,7 +294,7 @@ export function OrderTrackerModal() {
                                 {done && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                               </span>
                               <span
-                                className={`text-[11px] leading-tight ${
+                                className={`text-[11px] leading-snug break-words ${
                                   current
                                     ? 'font-bold text-[#0B0C0E] dark:text-[#F5F5F2]'
                                     : done

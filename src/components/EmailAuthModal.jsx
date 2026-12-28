@@ -147,7 +147,7 @@ export function EmailAuthModal() {
               type="button"
               onClick={() => setEmailModalOpen(false)}
               aria-label="Close email sign in"
-              className="w-8 h-8 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
+              className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>

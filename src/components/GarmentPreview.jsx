@@ -98,7 +98,9 @@ function SingleSideStage({
 
       <div
         className={`relative w-full aspect-square ${
-          compact ? 'max-w-[330px]' : 'max-w-[500px] max-h-[540px]'
+          compact
+            ? 'max-w-[min(320px,46dvh)]'
+            : 'max-w-[min(480px,58dvh)]'
         } flex items-center justify-center overflow-hidden`}
       >
         <div

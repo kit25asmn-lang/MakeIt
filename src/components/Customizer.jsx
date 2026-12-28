@@ -170,13 +170,13 @@ export function Customizer() {
       aria-labelledby="customizer-heading"
       className="border-b border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] transition-colors duration-200"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[#DFDFDC] dark:border-[#242730]">
           <div>
             <h2
               id="customizer-heading"
-              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
+              className="font-display text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
             >
               Custom embroidery studio
             </h2>
@@ -187,20 +187,46 @@ export function Customizer() {
           </div>
           <a
             href="#fit-visualizer"
-            className="btn-press inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 border border-[#0B0C0E] dark:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] whitespace-nowrap"
+            className="btn-press inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] px-4 py-2.5 border border-[#0B0C0E] dark:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] whitespace-nowrap"
           >
             <Ruler className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Check fit in 3D</span>
           </a>
         </div>
 
+        {/* Mobile Sticky Live Summary & Quick-Jump Preview Bar (< lg portrait only; hidden on ultra-short landscape phones) */}
+        <div className="makeit-mobile-sticky-bar lg:hidden sticky top-16 z-30 -mx-4 px-4 py-2.5 mt-4 bg-[#FAFAFA]/96 dark:bg-[#0B0C0E]/96 backdrop-blur-md border-y border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className="w-5 h-5 shrink-0 border border-black/25 dark:border-white/25"
+              style={{ backgroundColor: currentColor.hex }}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
+                {currentGarment.shortName} · {size} · {formatNPR(currentPrice)}
+              </p>
+              <p className="text-[11px] text-[#52565E] dark:text-[#9DA1AA] truncate tnum">
+                {activeEmbroiderySlots.length} {activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'} active
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => previewStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="btn-press min-h-[38px] px-3 py-1.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] text-[11px] font-semibold uppercase tracking-[0.06em] shrink-0 cursor-pointer"
+          >
+            View preview
+          </button>
+        </div>
+
         {/* 12-Col Workbench Layout */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* LEFT 7 COLS: Sticky Studio Stage */}
           <div
             id="customize-stage"
             ref={previewStageRef}
-            className="lg:col-span-7 lg:sticky lg:top-24 scroll-mt-24"
+            className="lg:col-span-7 min-w-0 max-w-full lg:sticky lg:top-20 scroll-mt-24"
           >
             <div
               className={`bg-[#F2F2EF] dark:bg-[#14161C] border overflow-hidden transition-shadow duration-300 ${
@@ -210,9 +236,9 @@ export function Customizer() {
               }`}
             >
               {/* Top Stage Controls */}
-              <div className="px-4 sm:px-5 py-3 border-b border-[#DFDFDC] dark:border-[#242730] flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] dark:bg-[#0B0C0E]">
+              <div className="px-3 sm:px-5 py-3 border-b border-[#DFDFDC] dark:border-[#242730] flex flex-wrap items-center justify-between gap-2.5 bg-[#FAFAFA] dark:bg-[#0B0C0E]">
                 <div
-                  className="inline-flex border border-[#DFDFDC] dark:border-[#242730]"
+                  className="inline-flex border border-[#DFDFDC] dark:border-[#242730] max-w-full overflow-x-auto no-scrollbar"
                   role="group"
                   aria-label="Garment view mode"
                 >
@@ -223,7 +249,7 @@ export function Customizer() {
                       setViewMode('both');
                     }}
                     aria-pressed={viewMode === 'both' && !zoomed}
-                    className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                       viewMode === 'both' && !zoomed
                         ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                         : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
@@ -235,7 +261,7 @@ export function Customizer() {
                     type="button"
                     onClick={() => setViewMode('front')}
                     aria-pressed={viewMode === 'front'}
-                    className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum border-l border-[#DFDFDC] dark:border-[#242730] ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                       viewMode === 'front'
                         ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                         : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
@@ -247,7 +273,7 @@ export function Customizer() {
                     type="button"
                     onClick={() => setViewMode('back')}
                     aria-pressed={viewMode === 'back'}
-                    className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum border-l border-[#DFDFDC] dark:border-[#242730] ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                       viewMode === 'back'
                         ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                         : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
@@ -261,7 +287,7 @@ export function Customizer() {
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
                   aria-pressed={zoomed}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-3 py-1.5 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {zoomed ? (
                     <>
@@ -320,7 +346,7 @@ export function Customizer() {
           </div>
 
           {/* RIGHT 5 COLS: Sequential 4-Step Controls */}
-          <div className="lg:col-span-5 space-y-7">
+          <div className="lg:col-span-5 min-w-0 max-w-full space-y-7">
             {/* Step 1: Garment Blank (T-Shirt / Hoodie / Football Jersey) */}
             <div className="pb-6 border-b border-[#DFDFDC] dark:border-[#242730]">
               <div className="flex items-baseline justify-between gap-2 mb-3">
@@ -380,7 +406,7 @@ export function Customizer() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Garment color">
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Garment color">
                   {COLORS.map((c) => {
                     const active = c.id === colorId;
                     return (
@@ -391,7 +417,7 @@ export function Customizer() {
                         aria-checked={active}
                         aria-label={c.name}
                         onClick={() => setColorId(c.id)}
-                        className={`flex items-center gap-2 px-2.5 py-2 border transition-colors cursor-pointer ${
+                        className={`flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 border transition-colors cursor-pointer ${
                           active
                             ? 'border-[#1F4BFF] bg-[#F2F2EF] dark:bg-[#181B22] text-[#0B0C0E] dark:text-[#F5F5F2]'
                             : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
@@ -408,7 +434,7 @@ export function Customizer() {
                             />
                           )}
                         </span>
-                        <span className="text-xs font-semibold truncate">{c.name.split(' ')[0]}</span>
+                        <span className="text-xs font-semibold whitespace-nowrap">{c.name}</span>
                       </button>
                     );
                   })}
@@ -543,7 +569,7 @@ export function Customizer() {
                           onClick={() => togglePlacementSlot(p.id)}
                           aria-label={`Remove ${p.name} embroidery`}
                           title={`Remove ${p.name} stitch`}
-                          className="px-2.5 py-1.5 text-xs font-semibold border border-[#DFDFDC] dark:border-[#242730] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                          className="min-h-[42px] px-3 py-2 text-xs font-semibold border border-[#DFDFDC] dark:border-[#242730] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                           <span>Remove</span>
@@ -553,7 +579,7 @@ export function Customizer() {
                           type="button"
                           onClick={() => jumpToDesignPicker(p.id, true)}
                           aria-label={`Add ${p.name} embroidery and choose design`}
-                          className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                          className="min-h-[42px] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                           <span>Add</span>
@@ -655,8 +681,8 @@ export function Customizer() {
                     />
                   </div>
 
-                  {/* Category Tabs */}
-                  <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Design categories">
+                  {/* Category Tabs (single-row horizontal swipe on mobile) */}
+                  <div className="flex overflow-x-auto no-scrollbar gap-1.5 mb-3 pb-0.5" role="tablist" aria-label="Design categories">
                     {DESIGN_CATEGORIES.filter(
                       (cat) => cat === 'All' || (categoryCounts[cat] || 0) > 0,
                     ).map((cat) => {
@@ -668,7 +694,7 @@ export function Customizer() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-2.5 py-1 text-xs font-semibold border transition-colors cursor-pointer tnum ${
+                          className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] border-[#0B0C0E] dark:border-[#F5F5F2]'
                               : 'bg-[#F2F2EF] dark:bg-[#121419] text-[#52565E] dark:text-[#9DA1AA] border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
@@ -680,9 +706,9 @@ export function Customizer() {
                     })}
                   </div>
 
-                  {/* Scrollable Stitch Grid */}
+                  {/* Scrollable Stitch Grid (2 crisp columns on phone, 4 on sm+) */}
                   {visibleInlineDesigns.length > 0 ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[360px] overflow-y-auto pr-1 vault-scroll">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto pr-1 vault-scroll">
                       {visibleInlineDesigns.map((d) => {
                         const active = d.id === designId;
                         return (
@@ -761,7 +787,7 @@ export function Customizer() {
                       <button
                         type="button"
                         onClick={handleConfirmAndViewPreview}
-                        className="btn-press px-4 py-2 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className="btn-press w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                         <span>Confirm & view</span>
@@ -785,11 +811,11 @@ export function Customizer() {
                     {formatNPR(currentPrice)}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <p className="text-xs font-semibold text-[#0D7A4F] dark:text-[#34D399]">
                     Batch {batch.batchNumber} delivery
                   </p>
-                  <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] tnum">{batch.deliveryWindow}</p>
+                  <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] tnum whitespace-nowrap">{batch.deliveryWindow}</p>
                 </div>
               </div>
 

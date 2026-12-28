@@ -504,7 +504,7 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setCompareView('before')}
-                    className={`px-2.5 py-1 rounded-xs cursor-pointer ${
+                    className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
                       compareView === 'before'
                         ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
                         : 'text-[#4B4F56] dark:text-[#A0A6B2]'
@@ -515,7 +515,7 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setCompareView('after')}
-                    className={`px-2.5 py-1 rounded-xs cursor-pointer ${
+                    className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
                       compareView === 'after'
                         ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
                         : 'text-[#4B4F56] dark:text-[#A0A6B2]'
@@ -527,7 +527,7 @@ export function AiEmbroideryStudio() {
                     <button
                       type="button"
                       onClick={() => setCompareView('stitch')}
-                      className={`px-2.5 py-1 rounded-xs cursor-pointer ${
+                      className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
                         compareView === 'stitch'
                           ? 'bg-[#1F4BFF] text-white'
                           : 'text-[#4B4F56] dark:text-[#A0A6B2]'
@@ -719,8 +719,8 @@ export function AiEmbroideryStudio() {
           </div>
 
           {/* Step C: Size (mm), Max Colors & Engine Controls */}
-          <div className="p-3.5 rounded-md bg-white dark:bg-[#191C23] border border-[#D4D7D1] dark:border-[#282C36] space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="p-3.5 rounded-md bg-white dark:bg-[#191C23] border border-[#D4D7D1] dark:border-[#282C36] space-y-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="ai-width-mm" className="font-semibold text-black dark:text-[#F5F6F3]">
@@ -738,7 +738,7 @@ export function AiEmbroideryStudio() {
                   step={5}
                   value={widthMm}
                   onChange={(e) => setWidthMm(Number(e.target.value))}
-                  className="w-full accent-[#1F4BFF]"
+                  className="fit-slider"
                 />
                 <div className="flex justify-between text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
                   <span>{activeHoop.min_width_mm} mm</span>
@@ -761,7 +761,7 @@ export function AiEmbroideryStudio() {
                   step={1}
                   value={maxColors}
                   onChange={(e) => setMaxColors(Number(e.target.value))}
-                  className="w-full accent-[#1F4BFF]"
+                  className="fit-slider"
                 />
                 <div className="flex justify-between text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
                   <span>2</span>
@@ -771,12 +771,12 @@ export function AiEmbroideryStudio() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5">
+              <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setEngineChoice('pro')}
-                  className={`px-2.5 py-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap ${
                     engineChoice === 'pro'
                       ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                       : 'text-[#52565E] dark:text-[#9DA1AA]'
@@ -787,7 +787,7 @@ export function AiEmbroideryStudio() {
                 <button
                   type="button"
                   onClick={() => setEngineChoice('lilo')}
-                  className={`px-2.5 py-1.5 cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
+                  className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                     engineChoice === 'lilo'
                       ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                       : 'text-[#52565E] dark:text-[#9DA1AA]'
@@ -799,7 +799,7 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setEngineChoice('inkstitch')}
-                    className={`px-2.5 py-1.5 cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
+                    className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                       engineChoice === 'inkstitch'
                         ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                         : 'text-[#52565E] dark:text-[#9DA1AA]'
@@ -814,7 +814,7 @@ export function AiEmbroideryStudio() {
                 type="button"
                 disabled={Boolean(busyStage)}
                 onClick={() => handleDigitize()}
-                className="btn-press px-4 py-2 bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1438CC] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                className="btn-press w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1438CC] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{stitchMeta ? 'Re-digitize stitches' : 'Generate stitch preview'}</span>
@@ -850,7 +850,7 @@ export function AiEmbroideryStudio() {
               </div>
 
               {/* Verified Production Metrics */}
-              <div className="grid grid-cols-4 gap-2 p-2.5 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#EAECE8] dark:border-[#282C36] tnum">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#EAECE8] dark:border-[#282C36] tnum">
                 <div>
                   <span className="text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] block">Stitches</span>
                   <span className="font-bold text-black dark:text-[#F5F6F3]">
@@ -927,7 +927,7 @@ export function AiEmbroideryStudio() {
                       <p className="text-[11px] font-semibold text-black dark:text-[#F5F6F3]">
                         Pick Brother Embroidery spool for thread #{pickingThreadIdx + 1}
                       </p>
-                      <div className="grid grid-cols-10 gap-1.5 max-h-28 overflow-y-auto pr-1 vault-scroll">
+                      <div className="grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-40 overflow-y-auto pr-1 vault-scroll">
                         {threadCatalogue.map((spool) => (
                           <button
                             key={spool.code}
@@ -948,7 +948,7 @@ export function AiEmbroideryStudio() {
                                 handleDigitize(next);
                               }
                             }}
-                            className="w-6 h-6 rounded-full border border-black/25 dark:border-white/25 hover:scale-110 transition-transform cursor-pointer"
+                            className="w-9 h-9 sm:w-6 sm:h-6 rounded-full border border-black/25 dark:border-white/25 hover:scale-110 transition-transform cursor-pointer"
                             style={{ backgroundColor: spool.hex }}
                           />
                         ))}

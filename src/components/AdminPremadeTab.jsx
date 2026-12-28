@@ -660,7 +660,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
               {[
                 { id: 'all', label: `All (${allPremadeProducts.length})` },
                 { id: 'hoodie', label: `Hoodies (${hoodieCount})` },
@@ -672,7 +672,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterScope(tab.id)}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer tnum ${
+                  className={`min-h-[36px] px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
                     filterScope === tab.id
                       ? 'bg-black text-white'
                       : 'bg-[#EAECE8] text-[#4B4F56] hover:text-black'
@@ -713,7 +713,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                 return (
                   <li
                     key={product.id}
-                    className={`px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 transition-colors ${
+                    className={`px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                       isBeingEdited ? 'bg-[#1F4BFF]/8' : 'hover:bg-[#F7F7F5]'
                     }`}
                   >
@@ -774,26 +774,26 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 sm:self-center">
                       <button
                         type="button"
                         onClick={() => handleStartEdit(product)}
                         aria-label={`Edit ${product.name}`}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs font-semibold cursor-pointer ${
+                        className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border text-xs font-semibold cursor-pointer ${
                           isBeingEdited
                             ? 'border-[#1F4BFF] bg-[#1F4BFF] text-white'
                             : 'border-[#D4D7D1] bg-white text-black hover:border-black'
                         }`}
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span className="hidden sm:inline">Edit</span>
+                        <span>Edit</span>
                       </button>
                       <button
                         type="button"
                         disabled={isDeleting}
                         onClick={() => handleDelete(product)}
                         aria-label={`Remove ${product.name}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] disabled:opacity-50 cursor-pointer"
+                        className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] disabled:opacity-50 cursor-pointer"
                       >
                         {isDeleting ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

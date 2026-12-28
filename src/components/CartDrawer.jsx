@@ -187,16 +187,16 @@ export function CartDrawer() {
       className="makeit-dialog justify-end"
     >
       {cartOpen && (
-        <aside className="dialog-sheet-right w-full max-w-md bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] h-[100svh] flex flex-col border-l border-[#DFDFDC] dark:border-[#242730]">
+        <aside className="dialog-sheet-right w-full max-w-md bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] h-[100dvh] flex flex-col border-l border-[#DFDFDC] dark:border-[#242730]">
           {/* Header */}
-          <div className="px-6 h-[68px] border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3 bg-[#FAFAFA] dark:bg-[#0B0C0E] shrink-0">
+          <div className="px-4 sm:px-6 h-16 sm:h-[68px] border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3 bg-[#FAFAFA] dark:bg-[#0B0C0E] shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               {step === 'checkout' && (
                 <button
                   type="button"
                   onClick={() => setStep('bag')}
                   aria-label="Back to bag"
-                  className="w-8 h-8 -ml-1 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] cursor-pointer shrink-0"
+                  className="w-11 h-11 sm:w-9 sm:h-9 -ml-1 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -216,7 +216,7 @@ export function CartDrawer() {
               autoFocus
               onClick={handleClose}
               aria-label="Close bag drawer"
-              className="w-9 h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer shrink-0"
+              className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -298,7 +298,7 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => removeItem(item.cartKey)}
                                 aria-label={`Remove ${item.garmentName}`}
-                                className="text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] p-0.5 cursor-pointer shrink-0"
+                                className="w-10 h-10 -mt-1.5 -mr-1.5 inline-flex items-center justify-center text-[#52565E] dark:text-[#9DA1AA] hover:text-[#DC2626] cursor-pointer shrink-0"
                               >
                                 <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                               </button>
@@ -340,9 +340,9 @@ export function CartDrawer() {
                                   type="button"
                                   onClick={() => updateQuantity(item.cartKey, -1)}
                                   aria-label={`Decrease quantity of ${item.garmentName}`}
-                                  className="w-7 h-7 inline-flex items-center justify-center text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] cursor-pointer"
+                                  className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] cursor-pointer"
                                 >
-                                  <Minus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                  <Minus className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={1.75} aria-hidden="true" />
                                 </button>
                                 <span className="px-3 text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
                                   {item.quantity}
@@ -351,9 +351,9 @@ export function CartDrawer() {
                                   type="button"
                                   onClick={() => updateQuantity(item.cartKey, 1)}
                                   aria-label={`Increase quantity of ${item.garmentName}`}
-                                  className="w-7 h-7 inline-flex items-center justify-center text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] cursor-pointer"
+                                  className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] cursor-pointer"
                                 >
-                                  <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                  <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={1.75} aria-hidden="true" />
                                 </button>
                               </div>
 

@@ -270,6 +270,21 @@ export function VisualDesignPicker({
           supportsNativePopover ? '' : open ? 'block absolute left-0 right-0 top-full mt-1.5 z-50' : 'hidden'
         } rounded-md border border-[#D4D7D1] dark:border-[#2E3442] bg-white dark:bg-[#14171F] text-black dark:text-[#F5F5F2] shadow-2xl overflow-hidden`}
       >
+        {/* Mobile Bottom-Sheet Header Bar (< sm only) */}
+        <div className="sm:hidden px-3.5 pt-2.5 pb-2 border-b border-[#EAECE8] dark:border-[#262B36] bg-[#F7F7F5] dark:bg-[#0F1117] flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-[0.06em] text-black dark:text-[#F5F5F2]">
+            Pick {label ? label.toLowerCase() : 'embroidery'} design
+          </span>
+          <button
+            type="button"
+            onClick={closePicker}
+            aria-label="Close design picker"
+            className="w-10 h-10 -mr-1 inline-flex items-center justify-center rounded border border-[#D4D7D1] dark:border-[#2D323E] text-black dark:text-[#F5F5F2] cursor-pointer"
+          >
+            <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+
         {/* Top Search & Category Bar */}
         <div className="p-2.5 border-b border-[#EAECE8] dark:border-[#262B36] space-y-2 bg-[#F7F7F5] dark:bg-[#0F1117]">
           <div className="relative">
@@ -288,11 +303,11 @@ export function VisualDesignPicker({
               }}
               placeholder={`Search ${designs.length} designs by name or ID...`}
               aria-label={`Search ${label || 'embroidery'} designs`}
-              className="w-full pl-8 pr-3 py-1.5 rounded border border-[#D4D7D1] dark:border-[#2D323E] bg-white dark:bg-[#161922] text-xs text-black dark:text-[#F5F5F2] placeholder:text-[#767B85] focus:border-[#1F4BFF] focus:outline-none"
+              className="w-full min-h-[40px] sm:min-h-[34px] pl-8 pr-3 py-1.5 rounded border border-[#D4D7D1] dark:border-[#2D323E] bg-white dark:bg-[#161922] text-sm sm:text-xs text-black dark:text-[#F5F5F2] placeholder:text-[#767B85] focus:border-[#1F4BFF] focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap gap-1">
+          <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
             {categories.map((cat) => {
               const isCatActive = category === cat;
               return (
@@ -303,7 +318,7 @@ export function VisualDesignPicker({
                     setCategory(cat);
                     setActiveIndex(0);
                   }}
-                  className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[34px] sm:min-h-[26px] px-2.5 py-1 rounded text-[11px] sm:text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isCatActive
                       ? 'bg-[#1F4BFF] text-white'
                       : 'bg-white dark:bg-[#1B1F2A] border border-[#D4D7D1] dark:border-[#2D323E] text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-white'
@@ -320,7 +335,7 @@ export function VisualDesignPicker({
         <div
           role="listbox"
           aria-label={label || 'Select embroidery design'}
-          className="max-h-72 overflow-y-auto divide-y divide-[#F0F1EE] dark:divide-[#20242F] vault-scroll"
+          className="max-h-[54dvh] sm:max-h-72 overflow-y-auto divide-y divide-[#F0F1EE] dark:divide-[#20242F] vault-scroll"
         >
           {open && items.map((item, idx) => {
             const isSelected = (value || '') === item.id;

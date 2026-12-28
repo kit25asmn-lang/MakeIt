@@ -65,16 +65,16 @@ function CollectionCard({ product }) {
 
   return (
     <article
-      className="group flex flex-col bg-transparent"
+      className="collection-card-shell group flex flex-col bg-transparent min-w-0"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Large Unobstructed 4:5 Editorial Studio Garment Frame (ZERO overlaid pills/tags) */}
+      {/* Large Unobstructed Editorial Studio Garment Frame (compact square on mobile, 4:5 on desktop) */}
       <button
         type="button"
         onClick={() => setSelectedProduct(product)}
         aria-label={`View ${product.name} product details`}
-        className="relative w-full aspect-[4/5] bg-[#F2F2EF] dark:bg-[#14161C] border border-[#DFDFDC] dark:border-[#242730] group-hover:border-[#0B0C0E] dark:group-hover:border-[#F5F5F2] transition-colors flex items-center justify-center p-6 sm:p-8 overflow-hidden cursor-pointer"
+        className="relative w-full aspect-square sm:aspect-[4/5] bg-[#F2F2EF] dark:bg-[#14161C] border border-[#DFDFDC] dark:border-[#242730] group-hover:border-[#0B0C0E] dark:group-hover:border-[#F5F5F2] transition-colors flex items-center justify-center p-4 sm:p-8 overflow-hidden cursor-pointer"
       >
         {product.photoUrl ? (
           <img
@@ -114,11 +114,11 @@ function CollectionCard({ product }) {
       {/* Clean Editorial Typography & Actions Below Photography */}
       <div className="pt-4 flex-1 flex flex-col justify-between gap-3">
         <div>
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSelectedProduct(product)}
-              className="text-left font-display text-base sm:text-[17px] font-bold tracking-tight text-[#0B0C0E] dark:text-[#F5F5F2] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] transition-colors cursor-pointer leading-snug"
+              className="text-left min-h-[36px] py-1 font-display text-base sm:text-[17px] font-bold tracking-tight text-[#0B0C0E] dark:text-[#F5F5F2] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] transition-colors cursor-pointer leading-snug"
             >
               {product.name}
             </button>
@@ -136,7 +136,7 @@ function CollectionCard({ product }) {
                 <span
                   key={c.id}
                   title={c.name}
-                  className={`w-2.5 h-2.5 border ${
+                  className={`w-3 h-3 border ${
                     c.id === color.id
                       ? 'border-[#0B0C0E] dark:border-[#F5F5F2] scale-110'
                       : 'border-black/20 dark:border-white/20 opacity-65'
@@ -148,12 +148,12 @@ function CollectionCard({ product }) {
           </div>
         </div>
 
-        {/* Crisp Architectural Row Actions */}
-        <div className="pt-2 flex items-center gap-2">
+        {/* Crisp Architectural Row Actions (container-aware: stacks automatically in ultra-narrow columns) */}
+        <div className="collection-card-actions pt-2 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedProduct(product)}
-            className="btn-press flex-1 py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="btn-press flex-1 min-h-[44px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <span>Select size</span>
             <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -164,7 +164,7 @@ function CollectionCard({ product }) {
             onClick={() => addPremadeToCart(product, 'L')}
             aria-label={`Quick add ${product.name} size L to bag`}
             title="Quick add Size L"
-            className="btn-press py-2.5 px-3 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="btn-press min-h-[44px] py-2.5 px-3.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Add L</span>
@@ -199,12 +199,12 @@ export function PremadeSection() {
       aria-labelledby="premade-heading"
       className="bg-[#FAFAFA] dark:bg-[#0B0C0E] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22 lg:py-28">
-        {/* Stacked Editorial Heading (No split-header filler) */}
-        <div className="mb-10">
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-26">
+        {/* Stacked Editorial Heading */}
+        <div className="mb-8 sm:mb-10">
           <h2
             id="premade-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2]"
+            className="font-display text-[clamp(1.85rem,1.3rem+2.2vw,3rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2]"
           >
             Collections
           </h2>
@@ -213,9 +213,9 @@ export function PremadeSection() {
             switch colors, check exact measurements, or open it in the custom studio.
           </p>
 
-          {/* Architectural Underlined Collection Filter Tabs */}
+          {/* Architectural Underlined Collection Filter Tabs (single-row swipe strip on mobile) */}
           <div
-            className="mt-8 border-b border-[#DFDFDC] dark:border-[#242730] flex flex-wrap gap-x-8 gap-y-2"
+            className="mt-6 sm:mt-8 border-b border-[#DFDFDC] dark:border-[#242730] flex overflow-x-auto no-scrollbar gap-6 sm:gap-8 -mx-4 px-4 sm:mx-0 sm:px-0"
             role="tablist"
             aria-label="Filter garment collections"
           >
@@ -228,7 +228,7 @@ export function PremadeSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCollectionFilter(f.id)}
-                  className={`pb-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.08em] border-b-2 -mb-px transition-colors cursor-pointer tnum whitespace-nowrap ${
+                  className={`min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.08em] border-b-2 -mb-px transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
                     active
                       ? 'border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2]'
                       : 'border-transparent text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
@@ -241,9 +241,9 @@ export function PremadeSection() {
           </div>
         </div>
 
-        {/* Large-Format 3-Column Editorial Product Grid */}
+        {/* Responsive Multi-Ratio Editorial Product Grid (1 col tiny, 2 col tablet/landscape, 3 col laptop, 4 col 21:9 ultrawide) */}
         {visibleDrops.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-5 lg:gap-x-6 gap-y-10 sm:gap-y-12">
             {visibleDrops.map((product) => (
               <CollectionCard key={product.id} product={product} />
             ))}

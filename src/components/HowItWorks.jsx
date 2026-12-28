@@ -44,14 +44,14 @@ export function HowItWorks() {
       aria-labelledby="how-heading"
       className="bg-[#FAFAFA] dark:bg-[#0B0C0E] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* LEFT 5 COLS: Editorial Overview & 7-Day Schedule Strip */}
           <div className="lg:col-span-5 space-y-6">
             <div>
               <h2
                 id="how-heading"
-                className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
+                className="font-display text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
               >
                 Weekly batch production
               </h2>

@@ -175,22 +175,25 @@ dialog.makeit-dialog[open] {
   }
 }
 
-/* Range sliders for the 3D fit visualizer */
+/* Range sliders with generous touch hit area for mobile & 3D fit visualizer */
 input[type="range"].fit-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
+  height: 32px;
+  padding: 14px 0;
   border-radius: 0;
-  background: rgba(128, 134, 148, 0.32);
+  background: rgba(128, 134, 148, 0.34);
+  background-clip: content-box;
   cursor: pointer;
+  touch-action: pan-y;
 }
 
 input[type="range"].fit-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 0;
   background: #F5F5F2;
   border: 2px solid #0B0C0E;
@@ -209,12 +212,79 @@ input[type="range"].fit-slider::-webkit-slider-thumb:active {
 }
 
 input[type="range"].fit-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 0;
   background: #F5F5F2;
   border: 2px solid #0B0C0E;
   cursor: grab;
+}
+
+@media (pointer: coarse) {
+  input[type="range"].fit-slider {
+    height: 40px;
+    padding: 17px 0;
+  }
+  input[type="range"].fit-slider::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  input[type="range"].fit-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Mobile-first balanced typography, scroll-padding & swipeable tab strips */
+html {
+  scroll-padding-top: 84px;
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+fieldset {
+  min-inline-size: 0;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Short-height landscape phone adaptation (e.g. 844x390, 667x375):
+   prevent sticky chrome from consuming 40%+ of a short viewport */
+@media (max-height: 500px) {
+  .makeit-sticky-header {
+    position: relative;
+  }
+  .makeit-mobile-sticky-bar {
+    display: none;
+  }
+  .makeit-hero-banner {
+    min-height: 0;
+  }
+}
+
+/* Container-aware product cards so cards adapt cleanly at any column width (320px -> 21:9 ultrawide) */
+.collection-card-shell {
+  container-type: inline-size;
+}
+
+@container (max-width: 260px) {
+  .collection-card-actions {
+    flex-direction: column;
+  }
 }
 
 /* Thin scrollbar inside the customizer design picker */
@@ -260,28 +330,47 @@ input[type="range"].fit-slider::-moz-range-thumb {
   border-color: #2D323E;
 }
 
-/* Viewport-aware popover styling for VisualDesignPicker (progressive Anchor Positioning) */
+/* Viewport-aware popover styling for VisualDesignPicker:
+   Mobile (< 640px) -> native bottom sheet; Tablet/Desktop (>= 640px) -> progressive Anchor Positioning */
 [popover].visual-design-popover {
   padding: 0;
   width: min(92vw, 26rem);
-  max-height: min(75vh, 28rem);
+  max-height: min(78dvh, 29rem);
 }
 
 [popover].visual-design-popover::backdrop {
-  background: rgba(11, 12, 14, 0.35);
+  background: rgba(11, 12, 14, 0.52);
+  backdrop-filter: blur(2px);
 }
 
-@supports (position-area: block-end) {
+@media (max-width: 639px) {
   [popover].visual-design-popover {
-    inset: auto;
-    margin: 6px 0;
-    width: max(anchor-size(width), 19rem);
-    max-width: min(94vw, 28rem);
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 82dvh;
+    border-radius: 1rem 1rem 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+}
 
-  [popover].visual-design-popover::backdrop {
-    background: transparent;
+@media (min-width: 640px) {
+  @supports (position-area: block-end) {
+    [popover].visual-design-popover {
+      inset: auto;
+      margin: 6px 0;
+      width: max(anchor-size(width), 19rem);
+      max-width: min(94vw, 28rem);
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+
+    [popover].visual-design-popover::backdrop {
+      background: transparent;
+      backdrop-filter: none;
+    }
   }
 }

@@ -117,9 +117,9 @@ export function ProductDetailModal() {
       className="makeit-dialog items-center justify-center p-0 sm:p-6"
     >
       {product && (
-        <div className="dialog-sheet-center w-full max-w-5xl max-h-[100svh] sm:max-h-[90dvh] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border border-[#DFDFDC] dark:border-[#242730] flex flex-col overflow-hidden">
+        <div className="dialog-sheet-center w-full max-w-5xl max-h-[100dvh] sm:max-h-[90dvh] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border border-[#DFDFDC] dark:border-[#242730] flex flex-col overflow-hidden">
           {/* Top Modal Header */}
-          <div className="px-5 sm:px-7 h-14 border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-4 shrink-0">
+          <div className="px-4 sm:px-7 h-14 border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-4 shrink-0">
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#52565E] dark:text-[#9DA1AA]">
               {garment.name}
             </span>
@@ -128,17 +128,17 @@ export function ProductDetailModal() {
               autoFocus
               onClick={handleClose}
               aria-label="Close product view"
-              className="w-9 h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer"
+              className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
-          {/* 2-Column Editorial Product Body */}
-          <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
-            {/* LEFT 7 COLS: Large Studio Garment Stage */}
-            <div className="lg:col-span-7 bg-[#F2F2EF] dark:bg-[#14161C] border-b lg:border-b-0 lg:border-r border-[#DFDFDC] dark:border-[#242730] p-5 sm:p-8 flex flex-col items-center justify-center gap-5">
-              <div className="relative w-full max-w-[400px] aspect-square">
+          {/* 2-Column Editorial Product Body (side-by-side from md/768px so landscape phones & iPads never push details below fold) */}
+          <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12">
+            {/* LEFT 7 COLS: Studio Garment Stage (height clamped by dvh so landscape phones keep CTA visible) */}
+            <div className="md:col-span-6 lg:col-span-7 bg-[#F2F2EF] dark:bg-[#14161C] border-b md:border-b-0 md:border-r border-[#DFDFDC] dark:border-[#242730] p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center gap-3.5 sm:gap-5">
+              <div className="relative w-full max-w-[min(360px,52dvh)] md:max-w-[min(400px,62dvh)] aspect-square">
                 {product.photoUrl ? (
                   <img
                     src={product.photoUrl}
@@ -187,7 +187,7 @@ export function ProductDetailModal() {
                         type="button"
                         onClick={() => setViewSide(side)}
                         aria-pressed={active}
-                        className={`px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                        className={`min-h-[42px] px-4 sm:px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
                             : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
@@ -202,7 +202,7 @@ export function ProductDetailModal() {
             </div>
 
             {/* RIGHT 5 COLS: Product Details, Color & Size Selectors, Actions */}
-            <div className="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="md:col-span-6 lg:col-span-5 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-5">
               <div className="space-y-5">
                 <div>
                   <h1
@@ -238,7 +238,7 @@ export function ProductDetailModal() {
                             role="radio"
                             aria-checked={active}
                             onClick={() => setSelectedColorId(c.id)}
-                            className={`px-3 py-2 border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                            className={`min-h-[44px] px-3 py-2.5 border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
                               active
                                 ? 'border-[#0B0C0E] dark:border-[#F5F5F2] bg-[#F2F2EF] dark:bg-[#181B22]'
                                 : 'border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
@@ -329,11 +329,11 @@ export function ProductDetailModal() {
               </div>
 
               {/* Sharp Monochrome CTAs */}
-              <div className="space-y-2.5 pt-4 border-t border-[#DFDFDC] dark:border-[#242730]">
+              <div className="space-y-2.5 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-[#DFDFDC] dark:border-[#242730]">
                 <button
                   type="button"
                   onClick={handleAddToBag}
-                  className="btn-press w-full py-3.5 px-6 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs sm:text-sm font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-press w-full min-h-[46px] py-3.5 px-6 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs sm:text-sm font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Add to bag ({formatNPR(price)})</span>
@@ -342,10 +342,10 @@ export function ProductDetailModal() {
                 <button
                   type="button"
                   onClick={handleOpenInStudio}
-                  className="btn-press w-full py-3 px-6 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] text-xs font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-press w-full min-h-[44px] py-3 px-6 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#F2F2EF] dark:hover:bg-[#181B22] text-xs font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Customize embroidery in studio</span>
+                  <span>Customize in studio</span>
                 </button>
 
                 <p className="text-[11px] text-[#52565E] dark:text-[#9DA1AA] text-center tnum pt-1">
