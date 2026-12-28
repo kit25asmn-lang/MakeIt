@@ -4,6 +4,7 @@ import {
   ZoomIn,
   ZoomOut,
   Ruler,
+  Check,
   ShoppingBag,
   Upload,
   Plus,
@@ -13,7 +14,6 @@ import {
   ArrowUp,
   Bookmark,
   User,
-  Check,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -30,6 +30,7 @@ import { AiEmbroideryStudio } from './AiEmbroideryStudio';
 
 export function Customizer() {
   const {
+    theme,
     garmentId,
     setGarmentId,
     colorId,
@@ -91,7 +92,7 @@ export function Customizer() {
     }
     setPickerFlash(true);
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-    flashTimerRef.current = setTimeout(() => setPickerFlash(false), 1200);
+    flashTimerRef.current = setTimeout(() => setPickerFlash(false), 1400);
     window.requestAnimationFrame(() => {
       designPickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -103,7 +104,7 @@ export function Customizer() {
       : resolveDesign(designId);
     setStageFlash(true);
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-    flashTimerRef.current = setTimeout(() => setStageFlash(false), 1200);
+    flashTimerRef.current = setTimeout(() => setStageFlash(false), 1400);
     previewStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (activeAssigned) {
       showToast(`Confirmed ${activeAssigned.name} on ${currentPlacement.name.toLowerCase()}`);
@@ -163,6 +164,7 @@ export function Customizer() {
     return counts;
   }, [allDesigns]);
 
+  const visibleInlineDesigns = filteredDesigns;
   const activeSlotDesign = slotDesigns[currentPlacement.id]
     ? resolveDesign(slotDesigns[currentPlacement.id])
     : resolveDesign(designId);
@@ -174,49 +176,77 @@ export function Customizer() {
     <section
       id="customize"
       aria-labelledby="customizer-heading"
-      className="border-b border-white/[0.08] bg-[#09090B]"
+      className="border-b border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] transition-colors duration-200"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[#DFDFDC] dark:border-[#242730]">
           <div>
-            <span className="studio-label block mb-2">2D Multi-View & AI Digitizer</span>
             <h2
               id="customizer-heading"
-              className="text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-bold tracking-[-0.03em] text-[#FAFAFA] leading-[1.06]"
+              className="font-display text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
             >
-              Custom Embroidery & AI Upload
+              Custom embroidery studio
             </h2>
-            <p className="mt-2.5 text-sm text-[#71717A] max-w-[58ch]">
-              Upload your own logo or vector for automated background removal and stitch simulation,
-              or compare front and back placements side-by-side.
+            <p className="mt-2.5 text-sm sm:text-base text-[#52565E] dark:text-[#9DA1AA] max-w-[58ch]">
+              Select a heavyweight tee, hoodie, or football jersey blank, then place up to{' '}
+              {MAX_EMBROIDERY_SLOTS} stitched designs across front and back.
             </p>
           </div>
           <a
             href="#fit-visualizer"
-            className="inline-flex items-center gap-2 self-start sm:self-auto h-10 px-4 rounded-full bg-[#121215] border border-white/[0.1] hover:border-white/25 text-xs font-medium text-[#FAFAFA] transition-colors whitespace-nowrap"
+            className="btn-press inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] px-4 py-2.5 border border-[#0B0C0E] dark:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] whitespace-nowrap"
           >
-            <Ruler className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
-            <span>Open 3D Studio</span>
+            <Ruler className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Check fit in 3D</span>
           </a>
         </div>
 
+        {/* Mobile Sticky Live Summary & Quick-Jump Preview Bar (< lg portrait only; hidden on ultra-short landscape phones) */}
+        <div className="makeit-mobile-sticky-bar lg:hidden sticky top-16 z-30 -mx-4 px-4 py-2.5 mt-4 bg-[#FAFAFA]/96 dark:bg-[#0B0C0E]/96 backdrop-blur-md border-y border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className="w-5 h-5 shrink-0 border border-black/25 dark:border-white/25"
+              style={{ backgroundColor: currentColor.hex }}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
+                {currentGarment.shortName} · {size} · {formatNPR(currentPrice)}
+              </p>
+              <p className="text-[11px] text-[#52565E] dark:text-[#9DA1AA] truncate tnum">
+                {activeEmbroiderySlots.length} {activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'} active
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => previewStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="btn-press min-h-[38px] px-3 py-1.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] text-[11px] font-semibold uppercase tracking-[0.06em] shrink-0 cursor-pointer"
+          >
+            View preview
+          </button>
+        </div>
+
         {/* 12-Col Workbench Layout */}
-        <div className="mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* LEFT 7 COLS: Sticky 2D Stage */}
+        <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* LEFT 7 COLS: Sticky Studio Stage */}
           <div
             id="customize-stage"
             ref={previewStageRef}
             className="lg:col-span-7 min-w-0 max-w-full lg:sticky lg:top-20 scroll-mt-24"
           >
             <div
-              className={`rounded-2xl studio-panel overflow-hidden transition-all duration-300 ${
-                stageFlash ? 'ring-1 ring-white/60' : ''
+              className={`bg-[#F2F2EF] dark:bg-[#14161C] border overflow-hidden transition-shadow duration-300 ${
+                stageFlash
+                  ? 'border-[#1F4BFF] ring-2 ring-[#1F4BFF]'
+                  : 'border-[#DFDFDC] dark:border-[#242730]'
               }`}
             >
-              <div className="px-4 sm:px-5 py-3 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5">
+              {/* Top Stage Controls */}
+              <div className="px-3 sm:px-5 py-3 border-b border-[#DFDFDC] dark:border-[#242730] flex flex-wrap items-center justify-between gap-2.5 bg-[#FAFAFA] dark:bg-[#0B0C0E]">
                 <div
-                  className="inline-flex p-1 rounded-full bg-[#09090B]/90 border border-white/[0.06]"
+                  className="inline-flex border border-[#DFDFDC] dark:border-[#242730] max-w-full overflow-x-auto no-scrollbar"
                   role="group"
                   aria-label="Garment view mode"
                 >
@@ -227,10 +257,10 @@ export function Customizer() {
                       setViewMode('both');
                     }}
                     aria-pressed={viewMode === 'both' && !zoomed}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                       viewMode === 'both' && !zoomed
-                        ? 'bg-white text-[#09090B]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                        : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                     }`}
                   >
                     Front & Back
@@ -239,10 +269,10 @@ export function Customizer() {
                     type="button"
                     onClick={() => setViewMode('front')}
                     aria-pressed={viewMode === 'front'}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer tnum whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                       viewMode === 'front'
-                        ? 'bg-white text-[#09090B]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                        : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                     }`}
                   >
                     Front ({frontSlotCount})
@@ -251,10 +281,10 @@ export function Customizer() {
                     type="button"
                     onClick={() => setViewMode('back')}
                     aria-pressed={viewMode === 'back'}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer tnum whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tnum whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
                       viewMode === 'back'
-                        ? 'bg-white text-[#09090B]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                        : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                     }`}
                   >
                     Back ({backSlotCount})
@@ -265,28 +295,24 @@ export function Customizer() {
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
                   aria-pressed={zoomed}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#18181B] border border-white/[0.08] hover:border-white/25 text-xs font-medium text-[#FAFAFA] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-3 py-1.5 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {zoomed ? (
                     <>
-                      <ZoomOut className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
+                      <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Full garment</span>
                     </>
                   ) : (
                     <>
-                      <ZoomIn className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
+                      <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Inspect {currentPlacement.name.toLowerCase()}</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div
-                className="px-3 sm:px-6 py-4 sm:py-6"
-                style={{
-                  background: 'radial-gradient(circle at 50% 48%, #18181B 0%, #0E0E11 75%)',
-                }}
-              >
+              {/* Garment Canvas */}
+              <div className="px-3 sm:px-6 py-4 sm:py-6">
                 <GarmentPreview
                   garmentId={garmentId}
                   color={currentColor}
@@ -299,24 +325,27 @@ export function Customizer() {
                 />
               </div>
 
-              <div className="px-4 sm:px-5 py-3.5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+              {/* Bottom Live Configuration Spec Bar */}
+              <div className="px-4 sm:px-5 py-3.5 border-t border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
                   <div>
-                    <span className="studio-label block">Blank</span>
-                    <span className="font-medium text-[#FAFAFA]">
-                      {currentGarment.shortName} ({size}) · {currentColor.name}
+                    <span className="text-[#52565E] dark:text-[#9DA1AA] block uppercase tracking-[0.06em] text-[10px]">
+                      Blank
+                    </span>
+                    <span className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2]">
+                      {currentGarment.shortName} ({size}), {currentColor.name}
                     </span>
                   </div>
                   <div>
-                    <span className="studio-label block">
+                    <span className="text-[#52565E] dark:text-[#9DA1AA] block uppercase tracking-[0.06em] text-[10px]">
                       Active stitches ({activeEmbroiderySlots.length} of {MAX_EMBROIDERY_SLOTS} max)
                     </span>
-                    <span className="font-medium text-[#FAFAFA]">
+                    <span className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2]">
                       {activeEmbroiderySlots.length > 0
                         ? activeEmbroiderySlots
                             .map((s) => `${s.placement.name}: ${s.design.name}`)
                             .join(' / ')
-                        : 'Plain blank'}
+                        : 'Plain blank (no embroidery)'}
                     </span>
                   </div>
                 </div>
@@ -324,16 +353,24 @@ export function Customizer() {
             </div>
           </div>
 
-          {/* RIGHT 5 COLS */}
-          <div className="lg:col-span-5 min-w-0 max-w-full space-y-6">
-            {/* Step 1: Garment Blank */}
-            <div className="rounded-2xl studio-panel p-5 space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="studio-label">1. Garment Blank</span>
-                <span className="text-[11px] text-[#71717A] truncate">{currentGarment.fabric}</span>
+          {/* RIGHT 5 COLS: Sequential 4-Step Controls */}
+          <div className="lg:col-span-5 min-w-0 max-w-full space-y-7">
+            {/* Step 1: Garment Blank (T-Shirt / Hoodie / Football Jersey) */}
+            <div className="pb-6 border-b border-[#DFDFDC] dark:border-[#242730]">
+              <div className="flex items-baseline justify-between gap-2 mb-3">
+                <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+                  1. Garment blank
+                </h3>
+                <span className="text-xs text-[#52565E] dark:text-[#9DA1AA] truncate">
+                  {currentGarment.fabric}
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Garment type">
+              <div
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+                role="radiogroup"
+                aria-label="Garment type"
+              >
                 {liveGarmentList.map((g) => {
                   const active = g.id === garmentId;
                   return (
@@ -343,17 +380,21 @@ export function Customizer() {
                       role="radio"
                       aria-checked={active}
                       onClick={() => setGarmentId(g.id)}
-                      className={`p-3 rounded-xl text-left border transition-all duration-150 cursor-pointer ${
+                      className={`p-3.5 text-left border transition-colors cursor-pointer ${
                         active
-                          ? 'border-white bg-white/[0.08] text-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-[#18181B] text-[#A1A1AA] hover:border-white/25 hover:text-[#FAFAFA]'
+                          ? 'border-[#0B0C0E] dark:border-[#F5F5F2] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                          : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                       }`}
                     >
-                      <span className="block font-semibold text-xs text-[#FAFAFA] leading-tight">
-                        {g.shortName}
-                      </span>
-                      <span className="block font-mono text-[11px] text-[#71717A] mt-1 tnum">
-                        {formatNPR(g.price)}
+                      <span className="block font-semibold text-sm leading-tight">{g.shortName}</span>
+                      <span
+                        className={`block text-xs mt-1 tnum ${
+                          active
+                            ? 'text-[#D6D8DD] dark:text-[#52565E]'
+                            : 'text-[#52565E] dark:text-[#9DA1AA]'
+                        }`}
+                      >
+                        From {formatNPR(g.price)}
                       </span>
                     </button>
                   );
@@ -362,14 +403,18 @@ export function Customizer() {
             </div>
 
             {/* Step 2: Color & Size */}
-            <div className="rounded-2xl studio-panel p-5 space-y-5">
+            <div className="pb-6 border-b border-[#DFDFDC] dark:border-[#242730] space-y-5">
               <div>
                 <div className="flex items-baseline justify-between mb-3">
-                  <span className="studio-label">2. Colorway</span>
-                  <span className="text-xs font-medium text-[#FAFAFA]">{currentColor.name}</span>
+                  <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+                    2. Color and size
+                  </h3>
+                  <span className="text-xs font-medium text-[#52565E] dark:text-[#9DA1AA]">
+                    {currentColor.name}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3.5 py-1" role="radiogroup" aria-label="Garment color">
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Garment color">
                   {COLORS.map((c) => {
                     const active = c.id === colorId;
                     return (
@@ -379,28 +424,40 @@ export function Customizer() {
                         role="radio"
                         aria-checked={active}
                         aria-label={c.name}
-                        title={c.name}
                         onClick={() => setColorId(c.id)}
-                        className={`w-8 h-8 rounded-full border border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] transition-all duration-200 cursor-pointer ${
+                        className={`flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 border transition-colors cursor-pointer ${
                           active
-                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#121215] scale-105'
-                            : 'hover:scale-105 opacity-85 hover:opacity-100'
+                            ? 'border-[#1F4BFF] bg-[#F2F2EF] dark:bg-[#181B22] text-[#0B0C0E] dark:text-[#F5F5F2]'
+                            : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                         }`}
-                        style={{ backgroundColor: c.hex }}
                       >
-                        <span className="sr-only">{c.name}</span>
+                        <span
+                          className="w-4 h-4 border border-black/20 dark:border-white/25 flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: c.hex }}
+                        >
+                          {active && (
+                            <Check
+                              className={`w-3 h-3 ${c.isDark ? 'text-white' : 'text-black'}`}
+                              strokeWidth={3}
+                            />
+                          )}
+                        </span>
+                        <span className="text-xs font-semibold whitespace-nowrap">{c.name}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
+              {/* Size Picker */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="studio-label">Size</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+                    Size
+                  </span>
                   <a
                     href="#fit-visualizer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline"
                   >
                     <Ruler className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>3D fit guide</span>
@@ -418,14 +475,20 @@ export function Customizer() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setSize(sz)}
-                        className={`py-2 px-2 rounded-xl border text-center transition-all duration-150 cursor-pointer ${
+                        className={`py-2.5 px-2 border text-center transition-colors cursor-pointer ${
                           active
-                            ? 'border-white bg-white text-[#09090B]'
-                            : 'border-white/[0.08] bg-[#18181B] text-[#FAFAFA] hover:border-white/25'
+                            ? 'border-[#0B0C0E] dark:border-[#F5F5F2] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                            : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                         }`}
                       >
-                        <span className="block font-mono text-xs font-bold">{sz}</span>
-                        <span className="block font-mono text-[10px] opacity-70 tnum">
+                        <span className="block text-sm font-bold">{sz}</span>
+                        <span
+                          className={`block text-[11px] tnum ${
+                            active
+                              ? 'text-[#D6D8DD] dark:text-[#52565E]'
+                              : 'text-[#52565E] dark:text-[#9DA1AA]'
+                          }`}
+                        >
                           {dims.chestCm} cm
                         </span>
                       </button>
@@ -436,15 +499,20 @@ export function Customizer() {
             </div>
 
             {/* Step 3: Multi-Placement Slots */}
-            <div className="rounded-2xl studio-panel p-5 space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="studio-label">3. Embroidery Placements</span>
-                <span className="font-mono text-[11px] text-[#FAFAFA] tnum">
-                  {activeEmbroiderySlots.length} / {MAX_EMBROIDERY_SLOTS}
+            <div className="pb-6 border-b border-[#DFDFDC] dark:border-[#242730]">
+              <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+                  3. Embroidery placements
+                </h3>
+                <span className="text-xs font-semibold text-[#1F4BFF] dark:text-[#5E86FF] tnum">
+                  {activeEmbroiderySlots.length} of {MAX_EMBROIDERY_SLOTS} active
                 </span>
               </div>
+              <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] mb-3.5">
+                Select any placement to jump straight to the design picker, then confirm to view it live on the garment.
+              </p>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {livePlacements.map((p) => {
                   const assignedId = slotDesigns[p.id];
                   const isEnabled = Boolean(assignedId);
@@ -454,12 +522,12 @@ export function Customizer() {
                   return (
                     <div
                       key={p.id}
-                      className={`rounded-xl border transition-colors flex items-center justify-between gap-3 p-2.5 ${
+                      className={`border transition-colors flex items-center justify-between gap-3 p-3 ${
                         isEditing
-                          ? 'border-white bg-white/[0.07]'
+                          ? 'border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#121419] ring-1 ring-[#1F4BFF]'
                           : isEnabled
-                          ? 'border-white/[0.14] bg-[#18181B]'
-                          : 'border-white/[0.06] bg-[#18181B]/45'
+                          ? 'border-[#0B0C0E] dark:border-[#525A6C] bg-[#FAFAFA] dark:bg-[#121419]'
+                          : 'border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]/60'
                       }`}
                     >
                       <button
@@ -467,29 +535,36 @@ export function Customizer() {
                         onClick={() => jumpToDesignPicker(p.id, false)}
                         className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group"
                       >
-                        <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center p-1.5 border border-white/[0.08] bg-[#121215]">
+                        <div
+                          className={`w-11 h-11 shrink-0 flex items-center justify-center p-1.5 border ${
+                            isEnabled
+                              ? 'bg-[#0B0C0E] border-black/15 dark:border-white/15'
+                              : 'bg-[#FAFAFA] dark:bg-[#181B22] border-[#DFDFDC] dark:border-[#242730] text-[#52565E] dark:text-[#9DA1AA]'
+                          }`}
+                        >
                           {assignedDesign ? (
                             <EmbroideryArtwork design={assignedDesign} withRelief={false} />
                           ) : (
-                            <Plus className="w-4 h-4 text-[#71717A]" strokeWidth={1.75} aria-hidden="true" />
+                            <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                           )}
                         </div>
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-semibold text-[#FAFAFA]">{p.name}</span>
+                            <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">{p.name}</span>
+                            <span className="text-[11px] text-[#52565E] dark:text-[#9DA1AA]">{p.roleLabel}</span>
                             {isEditing && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-white text-[#09090B] text-[9.5px] font-semibold uppercase tracking-[0.06em]">
+                              <span className="px-1.5 py-0.5 bg-[#1F4BFF] text-[#F5F5F2] text-[10px] font-semibold uppercase tracking-[0.06em]">
                                 Editing
                               </span>
                             )}
                           </div>
-                          <p className="font-mono text-[11px] text-[#71717A] truncate mt-0.5 tnum">
+                          <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] truncate mt-0.5 tnum">
                             {assignedDesign
                               ? `${assignedDesign.name} (${p.sizeSpec})`
-                              : `${p.sizeSpec} · +${formatNPR(p.addonPrice)}`}
+                              : `Optional (${p.sizeSpec}, +${formatNPR(p.addonPrice)})`}
                           </p>
-                          <span className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-medium text-[#A1A1AA] group-hover:text-[#FAFAFA]">
+                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#1F4BFF] dark:text-[#5E86FF] group-hover:underline">
                             <span>{isEnabled ? 'Choose design' : 'Add & choose design'}</span>
                             <ArrowDown className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                           </span>
@@ -501,16 +576,18 @@ export function Customizer() {
                           type="button"
                           onClick={() => togglePlacementSlot(p.id)}
                           aria-label={`Remove ${p.name} embroidery`}
-                          className="h-9 px-2.5 rounded-lg text-xs border border-white/[0.08] text-[#A1A1AA] hover:border-white/25 hover:text-[#FAFAFA] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                          title={`Remove ${p.name} stitch`}
+                          className="min-h-[42px] px-3 py-2 text-xs font-semibold border border-[#DFDFDC] dark:border-[#242730] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Remove</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => jumpToDesignPicker(p.id, true)}
-                          aria-label={`Add ${p.name} embroidery`}
-                          className="studio-cta h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                          aria-label={`Add ${p.name} embroidery and choose design`}
+                          className="min-h-[42px] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                           <span>Add</span>
@@ -522,20 +599,20 @@ export function Customizer() {
               </div>
             </div>
 
-            {/* Step 4: Design Selector (Vault OR AI Custom Studio) */}
+            {/* Step 4: Design Selector (Full Vault OR AI Custom Studio) */}
             <div
               id="design-vault"
               ref={designPickerRef}
-              className={`rounded-2xl studio-panel p-5 scroll-mt-24 transition-all duration-300 space-y-3.5 ${
-                pickerFlash ? 'ring-1 ring-white/60' : ''
+              className={`pb-6 border-b border-[#DFDFDC] dark:border-[#242730] scroll-mt-24 transition-all duration-300 ${
+                pickerFlash ? 'ring-2 ring-[#1F4BFF] ring-offset-4 ring-offset-[#FAFAFA] dark:ring-offset-[#0B0C0E]' : ''
               }`}
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="studio-label">
-                  4. Artwork for {currentPlacement.name}
-                </span>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+                  4. Pick stitch for {currentPlacement.name.toLowerCase()}
+                </h3>
                 {artworkMode === 'vault' && (
-                  <>
+                  <div className="flex items-center gap-3">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -547,17 +624,18 @@ export function Customizer() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] transition-colors cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Quick PNG</span>
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
 
+              {/* 2-Mode Switcher */}
               <div
-                className="grid grid-cols-2 p-1 rounded-xl bg-[#09090B]/90 border border-white/[0.06]"
+                className="grid grid-cols-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] mb-3.5"
                 role="tablist"
                 aria-label="Artwork source mode"
               >
@@ -566,27 +644,27 @@ export function Customizer() {
                   role="tab"
                   aria-selected={artworkMode === 'vault'}
                   onClick={() => setArtworkMode('vault')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`py-2.5 px-3 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
                     artworkMode === 'vault'
-                      ? 'bg-white text-[#09090B]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                      : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                   }`}
                 >
-                  Vault ({allDesigns.length})
+                  Design vault ({allDesigns.length})
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={artworkMode === 'ai-upload'}
                   onClick={() => setArtworkMode('ai-upload')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`py-2.5 px-3 text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
                     artworkMode === 'ai-upload'
-                      ? 'bg-white text-[#09090B]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'bg-[#1F4BFF] text-[#F5F5F2]'
+                      : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  <span>AI Custom Upload</span>
+                  <span>AI custom upload</span>
                 </button>
               </div>
 
@@ -594,9 +672,10 @@ export function Customizer() {
                 <AiEmbroideryStudio />
               ) : (
                 <>
-                  <div className="relative">
+                  {/* Search Box */}
+                  <div className="relative mb-3">
                     <Search
-                      className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      className="w-4 h-4 text-[#52565E] dark:text-[#9DA1AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
@@ -604,13 +683,14 @@ export function Customizer() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={`Search designs for ${currentPlacement.name.toLowerCase()}...`}
+                      placeholder={`Search designs for ${currentPlacement.name.toLowerCase()}`}
                       aria-label="Search embroidery designs"
-                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-white/[0.08] bg-[#18181B] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-white/30 focus:outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-sm text-[#0B0C0E] dark:text-[#F5F5F2] placeholder:text-[#52565E]/70 dark:placeholder:text-[#7D8492] focus:border-[#0B0C0E] dark:focus:border-[#F5F5F2] focus:outline-none"
                     />
                   </div>
 
-                  <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5" role="tablist" aria-label="Design categories">
+                  {/* Category Tabs (single-row horizontal swipe on mobile) */}
+                  <div className="flex overflow-x-auto no-scrollbar gap-1.5 mb-3 pb-0.5" role="tablist" aria-label="Design categories">
                     {DESIGN_CATEGORIES.filter(
                       (cat) => cat === 'All' || (categoryCounts[cat] || 0) > 0,
                     ).map((cat) => {
@@ -622,10 +702,10 @@ export function Customizer() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
+                          className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
                             active
-                              ? 'bg-white text-[#09090B]'
-                              : 'bg-[#18181B] text-[#A1A1AA] border border-white/[0.06] hover:text-[#FAFAFA]'
+                              ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] border-[#0B0C0E] dark:border-[#F5F5F2]'
+                              : 'bg-[#F2F2EF] dark:bg-[#121419] text-[#52565E] dark:text-[#9DA1AA] border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                           }`}
                         >
                           {cat} ({categoryCounts[cat] || 0})
@@ -634,9 +714,10 @@ export function Customizer() {
                     })}
                   </div>
 
-                  {filteredDesigns.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1 studio-scroll">
-                      {filteredDesigns.map((d) => {
+                  {/* Scrollable Stitch Grid (2 crisp columns on phone, 4 on sm+) */}
+                  {visibleInlineDesigns.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto pr-1 vault-scroll">
+                      {visibleInlineDesigns.map((d) => {
                         const active = d.id === designId;
                         return (
                           <button
@@ -644,25 +725,33 @@ export function Customizer() {
                             type="button"
                             onClick={() => setDesignId(d.id)}
                             aria-pressed={active}
-                            className={`group p-2 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col gap-1.5 ${
+                            className={`p-2 border text-left transition-colors cursor-pointer ${
                               active
-                                ? 'border-white bg-[#222227] ring-1 ring-white/30'
-                                : 'border-white/[0.06] bg-[#18181B] hover:border-white/25'
+                                ? 'border-[#1F4BFF] bg-[#0B0C0E] dark:bg-[#1F4BFF] text-[#F5F5F2]'
+                                : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#121419] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                             }`}
                           >
-                            <div className="w-full aspect-square rounded-lg bg-[#121215] p-1.5 flex items-center justify-center overflow-hidden">
-                              <div className="w-full h-full flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">
-                                <EmbroideryArtwork
-                                  design={d}
-                                  onLightFabric={false}
-                                  withRelief={false}
-                                />
-                              </div>
+                            <div
+                              className={`w-full aspect-square p-1.5 mb-1.5 flex items-center justify-center ${
+                                active
+                                  ? 'bg-[#181B22] dark:bg-black/30'
+                                  : 'bg-[#F2F2EF] dark:bg-[#181B22]'
+                              }`}
+                            >
+                              <EmbroideryArtwork
+                                design={d}
+                                onLightFabric={!active && theme !== 'dark'}
+                                withRelief={false}
+                              />
                             </div>
-                            <span className="block text-[10.5px] font-medium text-[#FAFAFA] leading-tight truncate">
+                            <span className="block text-[11px] font-semibold leading-tight truncate">
                               {d.name}
                             </span>
-                            <span className="block font-mono text-[9.5px] text-[#71717A] tnum truncate">
+                            <span
+                              className={`block text-[10px] tnum ${
+                                active ? 'text-[#D6D8DD] dark:text-white/80' : 'text-[#52565E] dark:text-[#9DA1AA]'
+                              }`}
+                            >
                               {d.id}
                             </span>
                           </button>
@@ -670,8 +759,8 @@ export function Customizer() {
                       })}
                     </div>
                   ) : (
-                    <div className="p-5 rounded-xl border border-white/[0.08] bg-[#18181B] text-center">
-                      <p className="text-xs font-medium text-[#FAFAFA]">
+                    <div className="p-5 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-center">
+                      <p className="text-sm font-medium text-[#0B0C0E] dark:text-[#F5F5F2]">
                         No designs match "{searchQuery}"
                       </p>
                       <button
@@ -680,43 +769,46 @@ export function Customizer() {
                           setSearchQuery('');
                           setSelectedCategory('All');
                         }}
-                        className="mt-2 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] underline cursor-pointer"
+                        className="mt-2 text-xs font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline cursor-pointer"
                       >
                         Reset search and filters
                       </button>
                     </div>
                   )}
 
+                  {/* Confirm Selection & Jump Straight Back to Live Garment Viewing Stage */}
                   {activeSlotDesign && (
-                    <div className="p-3 rounded-xl bg-[#18181B] border border-white/[0.12] flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-3 p-3 bg-[#F2F2EF] dark:bg-[#121419] border border-[#1F4BFF] flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-[#121215] p-1 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 bg-[#0B0C0E] p-1 flex items-center justify-center shrink-0">
                           <EmbroideryArtwork design={activeSlotDesign} withRelief={false} />
                         </div>
                         <div className="min-w-0">
-                          <p className="studio-label text-[9.5px]">{currentPlacement.name}</p>
-                          <p className="text-xs font-semibold text-[#FAFAFA] truncate">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1F4BFF] dark:text-[#5E86FF] leading-tight">
+                            {currentPlacement.name} selected
+                          </p>
+                          <p className="text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
                             {activeSlotDesign.name}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => saveStitchToProfile(activeSlotDesign)}
-                          title="Save stitch to profile"
-                          className="h-9 px-3 rounded-lg border border-white/[0.1] bg-[#121215] text-[#FAFAFA] hover:border-white/25 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          title="Save this stitch to your profile"
+                          className="btn-press min-h-[44px] px-3 py-2.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Bookmark className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Save</span>
+                          <Bookmark className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Save stitch</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleConfirmAndViewPreview}
-                          className="studio-cta flex-1 sm:flex-initial h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                          className="btn-press flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
-                          <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-                          <span>View</span>
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                          <span>Confirm & view</span>
                           <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </div>
@@ -727,22 +819,22 @@ export function Customizer() {
             </div>
 
             {/* Purchase Action Box */}
-            <div className="rounded-2xl studio-panel p-5 space-y-4">
+            <div className="bg-[#F2F2EF] dark:bg-[#121419] border border-[#DFDFDC] dark:border-[#242730] p-5">
               <div className="flex items-baseline justify-between gap-4">
                 <div>
-                  <p className="studio-label">
-                    Total · {activeEmbroiderySlots.length}{' '}
-                    {activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'}
+                  <p className="text-xs text-[#52565E] dark:text-[#9DA1AA]">
+                    Custom piece total ({activeEmbroiderySlots.length}{' '}
+                    {activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'})
                   </p>
-                  <p className="font-mono text-2xl font-bold text-[#FAFAFA] tnum mt-1">
+                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
                     {formatNPR(currentPrice)}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs font-medium text-[#FAFAFA]">Batch {batch.batchNumber}</p>
-                  <p className="font-mono text-[11px] text-[#71717A] tnum whitespace-nowrap">
-                    {batch.deliveryWindow}
+                  <p className="text-xs font-semibold text-[#0D7A4F] dark:text-[#34D399]">
+                    Batch {batch.batchNumber} delivery
                   </p>
+                  <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] tnum whitespace-nowrap">{batch.deliveryWindow}</p>
                 </div>
               </div>
 
@@ -750,26 +842,26 @@ export function Customizer() {
                 type="button"
                 onClick={addCurrentToCart}
                 disabled={Boolean(unapprovedAiSlot)}
-                className={`w-full h-11 px-6 rounded-xl font-semibold text-xs inline-flex items-center justify-center gap-2 ${
+                className={`btn-press mt-4 w-full py-3.5 px-6 font-semibold text-xs sm:text-sm uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2.5 ${
                   unapprovedAiSlot
-                    ? 'bg-white/10 text-[#71717A] cursor-not-allowed'
-                    : 'studio-cta cursor-pointer'
+                    ? 'bg-[#DFDFDC] dark:bg-[#242730] text-[#52565E] dark:text-[#7D8492] cursor-not-allowed'
+                    : 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] cursor-pointer'
                 }`}
               >
                 <ShoppingBag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>
-                  {unapprovedAiSlot ? 'Approve AI stitch preview above first' : 'Add to Cart'}
+                  {unapprovedAiSlot ? 'Approve stitch preview above first' : 'Add custom piece to bag'}
                 </span>
               </button>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 mt-2.5">
                 <button
                   type="button"
                   onClick={() => saveCurrentBuildToProfile()}
-                  className="h-10 px-3 rounded-xl border border-white/[0.1] bg-[#18181B] hover:border-white/25 text-[#FAFAFA] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="btn-press min-h-[42px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Bookmark className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Save build</span>
+                  <Bookmark className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Save to profile</span>
                 </button>
                 <button
                   type="button"
@@ -777,12 +869,21 @@ export function Customizer() {
                     setProfileTab('builds');
                     setProfileOpen(true);
                   }}
-                  className="h-10 px-3 rounded-xl border border-white/[0.1] bg-[#18181B] hover:border-white/25 text-[#FAFAFA] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer tnum transition-colors"
+                  className="btn-press min-h-[42px] py-2.5 px-3 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer tnum"
                 >
-                  <User className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="font-mono">Saved ({savedBuilds.length + savedStitches.length})</span>
+                  <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Saved ({savedBuilds.length + savedStitches.length})</span>
                 </button>
               </div>
+
+              <p className="mt-3 text-xs text-[#52565E] dark:text-[#9DA1AA] text-center">
+                {currentGarment.shortName}, {currentColor.name}, Size {size}.{' '}
+                {activeEmbroiderySlots.length > 0
+                  ? activeEmbroiderySlots
+                      .map((s) => `${s.placement.name}: ${s.design.name}`)
+                      .join(', ')
+                  : 'Plain blank (no embroidery)'}
+              </p>
             </div>
           </div>
         </div>

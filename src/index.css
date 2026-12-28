@@ -2,26 +2,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
 
-  /* Luxury Matte Studio Tokens */
-  --color-obsidian: #09090B;
-  --color-panel: #121215;
-  --color-tile: #18181B;
+  /* Editorial Monochrome Architecture + Single Locked Cobalt Accent */
   --color-chalk: #FAFAFA;
-  --color-zinc-muted: #71717A;
-  --color-ink: #09090B;
-  --color-cobalt: #FFFFFF;
+  --color-concrete: #F2F2EF;
+  --color-seam: #DFDFDC;
+  --color-ink: #0B0C0E;
+  --color-graphite: #52565E;
+  --color-cobalt: #1F4BFF;
+  --color-cobalt-dark: #1438CC;
+  --color-pine: #0D7A4F;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #09090B;
-    color: #FAFAFA;
-    color-scheme: dark;
+    background-color: var(--color-chalk);
+    color: var(--color-ink);
+    color-scheme: light;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -31,8 +31,8 @@
   }
 
   html.dark {
-    background-color: #09090B;
-    color: #FAFAFA;
+    background-color: #0B0C0E;
+    color: #F5F5F2;
     color-scheme: dark;
   }
 
@@ -41,155 +41,12 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.03em;
   }
 
   :focus-visible {
-    outline: 1.5px solid rgba(255, 255, 255, 0.78);
+    outline: 2px solid var(--color-cobalt);
     outline-offset: 2px;
   }
-}
-
-/* Luxury Studio Surfaces & Typography Utilities */
-.studio-canvas-bg {
-  background: radial-gradient(circle at 50% 46%, #18181B 0%, #0E0E11 45%, #09090B 78%);
-}
-
-@media (min-width: 1024px) {
-  .studio-canvas-bg-desktop {
-    background: radial-gradient(circle at 37% 48%, #18181B 0%, #0E0E11 45%, #09090B 78%);
-  }
-}
-
-.studio-panel {
-  background-color: rgba(18, 18, 21, 0.75);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.studio-label {
-  font-size: 10.5px;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #71717A;
-  font-weight: 600;
-}
-
-.studio-cta {
-  background-color: #FFFFFF;
-  color: #09090B;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 180ms ease;
-}
-
-.studio-cta:hover:not(:disabled) {
-  transform: scale(1.02);
-}
-
-.studio-cta:active:not(:disabled) {
-  transform: scale(0.99);
-}
-
-/* Subtle custom scrollbar (Modern Web Guidance standard + WebKit fallback) */
-.studio-scroll {
-  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --scrollbar-track: transparent;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-@supports not (scrollbar-color: auto) {
-  .studio-scroll {
-    scrollbar-width: auto;
-  }
-  .studio-scroll::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-  .studio-scroll::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-  }
-  .studio-scroll::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 999px;
-  }
-}
-
-/* Hairline range slider (2px track, white fill, 14px circular thumb) */
-input[type="range"].studio-slider {
-  --slider-track-size: 2px;
-  --slider-thumb-size: 14px;
-  --slider-progress: 50%;
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 28px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: pan-y;
-}
-
-input[type="range"].studio-slider::-webkit-slider-runnable-track {
-  height: var(--slider-track-size);
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    #FFFFFF var(--slider-progress),
-    rgba(255, 255, 255, 0.16) var(--slider-progress)
-  );
-}
-
-input[type="range"].studio-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: var(--slider-thumb-size);
-  height: var(--slider-thumb-size);
-  margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
-  border: 0;
-  border-radius: 999px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px rgba(9, 9, 11, 0.45);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-input[type="range"].studio-slider::-webkit-slider-thumb:hover,
-input[type="range"].studio-slider::-webkit-slider-thumb:active {
-  transform: scale(1.18);
-}
-
-input[type="range"].studio-slider::-moz-range-track {
-  height: var(--slider-track-size);
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-input[type="range"].studio-slider::-moz-range-progress {
-  height: var(--slider-track-size);
-  border-radius: 999px;
-  background: #FFFFFF;
-}
-
-input[type="range"].studio-slider::-moz-range-thumb {
-  width: var(--slider-thumb-size);
-  height: var(--slider-thumb-size);
-  border: 0;
-  border-radius: 999px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px rgba(9, 9, 11, 0.45);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-input[type="range"].studio-slider:focus-visible {
-  outline: 1.5px solid rgba(255, 255, 255, 0.8);
-  outline-offset: 4px;
 }
 
 /* Tabular figures for prices, countdowns, and fit measurements */
@@ -280,8 +137,8 @@ dialog.makeit-dialog:modal {
 }
 
 dialog.makeit-dialog::backdrop {
-  background: rgba(9, 9, 11, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(11, 12, 14, 0.62);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -292,13 +149,13 @@ dialog.makeit-dialog[open] {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.makeit-dialog .dialog-sheet-right {
-    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 180ms ease-out;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.22s ease-out;
   }
 
   dialog.makeit-dialog .dialog-sheet-center {
-    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 180ms ease-out;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.22s ease-out;
   }
 
   @starting-style {

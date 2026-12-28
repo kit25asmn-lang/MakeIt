@@ -69,12 +69,12 @@ function SingleSideStage({
           : undefined
       }
       aria-label={onSelectSide ? `Focus ${side} side of ${garmentLabel}` : undefined}
-      className={`relative flex flex-col items-center justify-center overflow-hidden select-none rounded-xl transition-colors ${
+      className={`relative flex flex-col items-center justify-center overflow-hidden select-none transition-colors ${
         compact
           ? `p-2 sm:p-3 border ${
               isFocusedSide
-                ? 'border-white/60 bg-[#18181B]/70'
-                : 'border-white/[0.05] hover:border-white/20'
+                ? 'border-[#1F4BFF] bg-[#FAFAFA]/75 dark:bg-[#0B0C0E]/55'
+                : 'border-transparent hover:border-[#DFDFDC] dark:hover:border-[#3A4050]'
             } cursor-pointer`
           : 'w-full'
       }`}
@@ -83,12 +83,14 @@ function SingleSideStage({
         <div className="w-full flex items-center justify-between text-[11px] sm:text-xs mb-1.5 px-1">
           <span
             className={`font-semibold ${
-              isFocusedSide ? 'text-[#FAFAFA]' : 'text-[#A1A1AA]'
+              isFocusedSide
+                ? 'text-[#1F4BFF] dark:text-[#608CFF]'
+                : 'text-black dark:text-[#F5F6F3]'
             }`}
           >
             {side === 'front' ? 'Front' : 'Back'}
           </span>
-          <span className="font-mono text-[#71717A] tnum">
+          <span className="text-[#4B4F56] dark:text-[#A0A6B2] tnum">
             {visibleSlots.length} {visibleSlots.length === 1 ? 'stitch' : 'stitches'}
           </span>
         </div>
@@ -239,9 +241,9 @@ export function GarmentPreview({
         <button
           type="button"
           onClick={() => onChangeViewMode?.(otherSide)}
-          className="studio-cta absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer"
+          className="btn-press absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-[#0B0C0E]/90 hover:bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer"
         >
-          {otherSideCount} {otherSideCount === 1 ? 'stitch' : 'stitches'} on {otherSide} · View {otherSide}
+          {otherSideCount} {otherSideCount === 1 ? 'stitch' : 'stitches'} on {otherSide}. View {otherSide}
         </button>
       )}
     </div>

@@ -11,7 +11,7 @@ import { PLACEMENT_LAYOUT } from './GarmentPreview';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 
 const FILTERS = [
-  { id: 'all', label: 'All Pieces' },
+  { id: 'all', label: 'All collections' },
   { id: 'jersey', label: 'Football Jerseys' },
   { id: 'hoodie', label: 'Hoodies' },
   { id: 'tshirt', label: 'T-Shirts' },
@@ -61,39 +61,35 @@ function CollectionCard({ product }) {
 
   const primarySide = product.defaultView || 'front';
   const activeSide = !product.photoUrl ? viewSide : primarySide;
+
   const visibleOnSide = activeSlots.filter((s) => s.box.view === activeSide);
   const photoSrc = `/garments/${product.garmentId}-${activeSide}-${color.id}.webp`;
 
   return (
-    <article className="collection-card-shell group flex flex-col min-w-0 rounded-2xl bg-[#121215] border border-white/[0.08] hover:border-white/20 overflow-hidden transition-all duration-200">
-      {/* Studio Garment Frame (explicit Front/Back button — never flips on hover) */}
-      <div
-        className="relative w-full aspect-square sm:aspect-[4/5] overflow-hidden"
-        style={{
-          background: 'radial-gradient(circle at 50% 45%, #1E1E24 0%, #121215 72%)',
-        }}
-      >
+    <article className="collection-card-shell group flex flex-col bg-transparent min-w-0">
+      {/* Large Unobstructed Editorial Studio Garment Frame (explicit Front/Back button — never flips on hover) */}
+      <div className="relative w-full aspect-square sm:aspect-[4/5] bg-[#F2F2EF] dark:bg-[#14161C] border border-[#DFDFDC] dark:border-[#242730] group-hover:border-[#0B0C0E] dark:group-hover:border-[#F5F5F2] transition-colors overflow-hidden">
         <button
           type="button"
           onClick={() => setSelectedProduct(product)}
           aria-label={`View ${product.name} product details`}
-          className="w-full h-full flex items-center justify-center p-5 sm:p-8 cursor-pointer"
+          className="w-full h-full flex items-center justify-center p-4 sm:p-8 cursor-pointer"
         >
           {product.photoUrl ? (
             <img
               src={product.photoUrl}
               alt={product.name}
               loading="lazy"
-              className="w-full h-full object-contain transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+              className="w-full h-full object-contain"
               draggable="false"
             />
           ) : (
-            <div className="relative w-full max-w-[320px] aspect-square transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+            <div className="relative w-full max-w-[330px] aspect-square">
               <img
                 src={photoSrc}
                 alt={`${product.name} ${activeSide} view in ${color.name}`}
                 loading="lazy"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(11,12,14,0.16)]"
                 draggable="false"
               />
               {visibleOnSide.map(({ slotId, design, box }) => (
@@ -127,41 +123,43 @@ function CollectionCard({ product }) {
                 : `Turn ${product.name} to front view`
             }
             aria-pressed={activeSide === 'back'}
-            className="absolute top-3 right-3 z-10 min-h-[34px] px-3 py-1 rounded-full studio-panel hover:border-white/25 text-[#FAFAFA] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all duration-150"
+            className="btn-press absolute top-2.5 right-2.5 z-10 min-h-[38px] sm:min-h-[32px] px-2.5 py-1 bg-[#FAFAFA]/92 dark:bg-[#0B0C0E]/90 border border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] text-[11px] font-semibold uppercase tracking-[0.06em] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <RotateCw className="w-3 h-3 text-[#A1A1AA] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <RotateCw className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{activeSide === 'front' ? 'Back view' : 'Front view'}</span>
           </button>
         )}
       </div>
 
-      {/* Typography & Actions */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4 border-t border-white/[0.06]">
+      {/* Clean Editorial Typography & Actions Below Photography */}
+      <div className="pt-4 flex-1 flex flex-col justify-between gap-3">
         <div>
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSelectedProduct(product)}
-              className="text-left font-semibold text-sm sm:text-[15px] tracking-[-0.02em] text-[#FAFAFA] hover:text-white/75 transition-colors cursor-pointer leading-snug"
+              className="text-left min-h-[36px] py-1 font-display text-base sm:text-[17px] font-bold tracking-tight text-[#0B0C0E] dark:text-[#F5F5F2] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] transition-colors cursor-pointer leading-snug"
             >
               {product.name}
             </button>
-            <span className="font-mono text-xs sm:text-sm font-semibold text-[#FAFAFA] tnum shrink-0">
+            <span className="font-display text-sm sm:text-base font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2] tnum shrink-0">
               {formatNPR(price)}
             </span>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-xs text-[#71717A]">
-              {GARMENT_CATEGORY_LABEL[product.garmentId] || garment.shortName} · {color.name}
+          <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#52565E] dark:text-[#9DA1AA]">
+            <span>
+              {GARMENT_CATEGORY_LABEL[product.garmentId] || garment.shortName}, {color.name}
             </span>
-            <div className="flex items-center gap-1.5" aria-label="Available colorways">
+            <div className="flex items-center gap-1" aria-label="Available colorways">
               {COLORS.map((c) => (
                 <span
                   key={c.id}
                   title={c.name}
-                  className={`w-2.5 h-2.5 rounded-full border border-white/20 ${
-                    c.id === color.id ? 'ring-1 ring-white ring-offset-1 ring-offset-[#121215]' : 'opacity-60'
+                  className={`w-3 h-3 border ${
+                    c.id === color.id
+                      ? 'border-[#0B0C0E] dark:border-[#F5F5F2] scale-110'
+                      : 'border-black/20 dark:border-white/20 opacity-65'
                   }`}
                   style={{ backgroundColor: c.hex }}
                 />
@@ -170,14 +168,15 @@ function CollectionCard({ product }) {
           </div>
         </div>
 
-        <div className="collection-card-actions flex items-center gap-2">
+        {/* Crisp Architectural Row Actions (container-aware: stacks automatically in ultra-narrow columns) */}
+        <div className="collection-card-actions pt-2 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedProduct(product)}
-            className="flex-1 min-h-[40px] py-2 px-3 rounded-xl border border-white/[0.1] bg-[#18181B] hover:border-white/25 text-[#FAFAFA] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150"
+            className="btn-press flex-1 min-h-[44px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <span>Select size</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
           <button
@@ -185,7 +184,7 @@ function CollectionCard({ product }) {
             onClick={() => addPremadeToCart(product, 'L')}
             aria-label={`Quick add ${product.name} size L to bag`}
             title="Quick add Size L"
-            className="studio-cta min-h-[40px] py-2 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="btn-press min-h-[44px] py-2.5 px-3.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.07em] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Add L</span>
@@ -218,25 +217,25 @@ export function PremadeSection() {
     <section
       id="ready-made"
       aria-labelledby="premade-heading"
-      className="bg-[#09090B] border-b border-white/[0.08]"
+      className="bg-[#FAFAFA] dark:bg-[#0B0C0E] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <span className="studio-label block mb-2">Archive & Ready-to-Stitch</span>
-            <h2
-              id="premade-heading"
-              className="text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-bold tracking-[-0.03em] text-[#FAFAFA] leading-[1.06]"
-            >
-              Curated Studio Drops
-            </h2>
-            <p className="mt-2.5 text-sm text-[#71717A] max-w-[54ch] leading-relaxed">
-              Pre-configured heavyweight hoodies, boxy tees, and matchday jerseys. Open any piece to switch colors or customize further in 3D.
-            </p>
-          </div>
+      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-26">
+        {/* Stacked Editorial Heading */}
+        <div className="mb-8 sm:mb-10">
+          <h2
+            id="premade-heading"
+            className="font-display text-[clamp(1.85rem,1.3rem+2.2vw,3rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2]"
+          >
+            Collections
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#52565E] dark:text-[#9DA1AA] max-w-[56ch] leading-relaxed">
+            Ready-to-stitch football jerseys, heavyweight hoodies, and boxy tees. Tap any piece to
+            switch colors, check exact measurements, or open it in the custom studio.
+          </p>
 
+          {/* Architectural Underlined Collection Filter Tabs (single-row swipe strip on mobile) */}
           <div
-            className="flex overflow-x-auto no-scrollbar gap-2 pb-1"
+            className="mt-6 sm:mt-8 border-b border-[#DFDFDC] dark:border-[#242730] flex overflow-x-auto no-scrollbar gap-6 sm:gap-8 -mx-4 px-4 sm:mx-0 sm:px-0"
             role="tablist"
             aria-label="Filter garment collections"
           >
@@ -249,32 +248,33 @@ export function PremadeSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCollectionFilter(f.id)}
-                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-150 cursor-pointer tnum whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.08em] border-b-2 -mb-px transition-colors cursor-pointer tnum whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-white text-[#09090B]'
-                      : 'bg-[#121215] text-[#A1A1AA] border border-white/[0.08] hover:border-white/20 hover:text-[#FAFAFA]'
+                      ? 'border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2]'
+                      : 'border-transparent text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                   }`}
                 >
-                  {f.label} <span className="font-mono opacity-70 ml-1">{counts[f.id]}</span>
+                  {f.label} ({counts[f.id]})
                 </button>
               );
             })}
           </div>
         </div>
 
+        {/* Responsive Multi-Ratio Editorial Product Grid (1 col tiny, 2 col tablet/landscape, 3 col laptop, 4 col 21:9 ultrawide) */}
         {visibleDrops.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 lg:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-5 lg:gap-x-6 gap-y-10 sm:gap-y-12">
             {visibleDrops.map((product) => (
               <CollectionCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-12 text-center">
-            <p className="text-base font-semibold text-[#FAFAFA]">
+          <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-12 text-center">
+            <p className="font-display text-lg font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
               No pieces in this collection yet
             </p>
-            <p className="mt-1 text-xs text-[#71717A]">
-              Switch to All Pieces or configure a custom garment in the 3D Studio above.
+            <p className="mt-1 text-sm text-[#52565E] dark:text-[#9DA1AA]">
+              Switch to All collections or build a custom garment directly below.
             </p>
           </div>
         )}

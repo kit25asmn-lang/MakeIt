@@ -36,20 +36,21 @@ export default function App() {
 
   return (
     <StoreProvider>
-      <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA]">
+      <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] transition-colors duration-200">
         <a
-          href="#fit-visualizer"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-[#09090B] focus:text-xs focus:font-semibold"
+          href="#customize"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:bg-[#1F4BFF] focus:text-white focus:text-sm focus:font-semibold"
         >
-          Skip to 3D Studio
+          Skip to garment customizer
         </a>
 
         <Navbar />
 
         <main className="flex-1">
-          <FitVisualizer3D />
+          <Hero />
           <PremadeSection />
           <Customizer />
+          <FitVisualizer3D />
           <HowItWorks />
         </main>
 

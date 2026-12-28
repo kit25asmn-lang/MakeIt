@@ -128,27 +128,27 @@ export function EmailAuthModal() {
       className="makeit-dialog items-center justify-center p-4"
     >
       {emailModalOpen && (
-        <div className="dialog-sheet-center w-full max-w-md bg-[#121215]/95 backdrop-blur-2xl text-[#FAFAFA] border border-white/[0.08] rounded-2xl overflow-hidden">
-          <div className="px-6 h-14 border-b border-white/[0.08] flex items-center justify-between gap-3">
+        <div className="dialog-sheet-center w-full max-w-md bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border border-[#DFDFDC] dark:border-[#242730] overflow-hidden">
+          <div className="px-6 py-4 bg-[#F2F2EF] dark:bg-[#121419] border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {adminChallenge ? (
-                <ShieldCheck className="w-4 h-4 text-[#FAFAFA]" strokeWidth={1.75} aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#1F4BFF] dark:text-[#5E86FF]" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Mail className="w-4 h-4 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#1F4BFF] dark:text-[#5E86FF]" strokeWidth={1.75} aria-hidden="true" />
               )}
-              <h1 id="email-auth-heading" className="text-base font-semibold tracking-[-0.02em]">
+              <h1 id="email-auth-heading" className="font-display text-lg font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2]">
                 {adminChallenge
-                  ? 'Verify Admin Login'
+                  ? 'Verify admin login'
                   : userEmail
-                  ? 'Your Email'
-                  : 'Sign In'}
+                  ? 'Your email'
+                  : 'Sign in with email'}
               </h1>
             </div>
             <button
               type="button"
               onClick={() => setEmailModalOpen(false)}
               aria-label="Close email sign in"
-              className="w-8 h-8 rounded-full inline-flex items-center justify-center border border-white/[0.08] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-white/25 transition-colors cursor-pointer"
+              className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -157,16 +157,17 @@ export function EmailAuthModal() {
           <div className="p-6">
             {adminChallenge ? (
               <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#18181B] border border-white/[0.1] text-xs leading-relaxed">
-                  <p className="font-semibold text-[#FAFAFA]">
-                    Admin email detected: {adminChallenge.email}
-                  </p>
-                  <p className="mt-1 text-[#A1A1AA]">{adminChallenge.message}</p>
+                <div className="p-3.5 bg-[#1F4BFF]/10 dark:bg-[#1F4BFF]/15 border border-[#1F4BFF]/35 text-xs leading-relaxed text-[#0B0C0E] dark:text-[#F5F5F2]">
+                  <p className="font-bold">Admin email detected: {adminChallenge.email}</p>
+                  <p className="mt-1 text-[#52565E] dark:text-[#C5CAD4]">{adminChallenge.message}</p>
                 </div>
 
                 <form onSubmit={handleVerifyCode} noValidate className="space-y-4">
                   <div>
-                    <label htmlFor="admin-otp-input" className="studio-label block mb-1.5">
+                    <label
+                      htmlFor="admin-otp-input"
+                      className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#0B0C0E] dark:text-[#F5F5F2] mb-1.5"
+                    >
                       6-digit verification code
                     </label>
                     <input
@@ -182,12 +183,14 @@ export function EmailAuthModal() {
                         if (error) setError('');
                       }}
                       placeholder="000000"
-                      className={`w-full px-3.5 py-3 rounded-xl border bg-[#18181B] text-center font-mono text-2xl font-bold tracking-[0.28em] text-[#FAFAFA] tnum focus:outline-none ${
-                        error ? 'border-red-500' : 'border-white/[0.1] focus:border-white/40'
+                      className={`w-full px-3.5 py-3 border bg-[#FAFAFA] dark:bg-[#121419] text-center font-display text-2xl font-extrabold tracking-[0.28em] text-[#0B0C0E] dark:text-[#F5F5F2] tnum focus:outline-none ${
+                        error
+                          ? 'border-[#DC2626]'
+                          : 'border-[#DFDFDC] dark:border-[#242730] focus:border-[#1F4BFF]'
                       }`}
                     />
                     {error && (
-                      <p role="alert" className="mt-1.5 text-xs text-red-400">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626] dark:text-[#F87171]">
                         {error}
                       </p>
                     )}
@@ -196,53 +199,54 @@ export function EmailAuthModal() {
                   <button
                     type="submit"
                     disabled={verifyingCode}
-                    className="studio-cta w-full h-11 px-5 rounded-xl text-xs font-semibold disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="btn-press w-full py-3 px-5 bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#1438CC] disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     {verifyingCode && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                     <span>
-                      {verifyingCode ? 'Verifying code...' : 'Verify & open admin'}
+                      {verifyingCode ? 'Verifying code...' : 'Verify & open admin dashboard'}
                     </span>
                   </button>
                 </form>
 
-                <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="pt-3 border-t border-[#DFDFDC] dark:border-[#242730] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <button
                     type="button"
                     disabled={checking}
                     onClick={() => triggerAdminVerification(adminChallenge.email)}
-                    className="inline-flex items-center gap-1 font-medium text-[#FAFAFA] hover:underline disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline disabled:opacity-50 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Resend code</span>
+                    <span>Resend verification email</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => signInWithEmail(adminChallenge.email)}
-                    className="text-[#71717A] hover:text-[#FAFAFA] cursor-pointer"
+                    className="font-medium text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] cursor-pointer"
                   >
-                    Continue as shopper
+                    Continue as shopper only
                   </button>
                 </div>
               </div>
             ) : (
               <>
-                <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                  No password needed. We use your email to sync saved 3D builds and confirm your stitch layout before Friday's batch run.
+                <p className="text-sm text-[#52565E] dark:text-[#9DA1AA] leading-relaxed">
+                  No password needed. We use your email to send a quick design check before Friday's
+                  batch run so you can confirm your stitch before production.
                 </p>
 
                 {userEmail && (
-                  <div className="mt-4 p-3 rounded-xl bg-[#18181B] border border-white/[0.08] space-y-2 text-xs">
+                  <div className="mt-4 p-3 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border border-[#0D7A4F]/30 dark:border-[#10B981]/35 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Check className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={2} aria-hidden="true" />
-                        <span className="font-medium text-[#FAFAFA] truncate">
+                        <Check className="w-4 h-4 text-[#0D7A4F] dark:text-[#34D399] shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <span className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
                           Signed in as {userEmail}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={signOutEmail}
-                        className="inline-flex items-center gap-1 text-[#71717A] hover:text-[#FAFAFA] font-medium shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] font-semibold shrink-0 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>Sign out</span>
@@ -254,7 +258,7 @@ export function EmailAuthModal() {
                         setEmailModalOpen(false);
                         setProfileOpen(true);
                       }}
-                      className="text-[11px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline cursor-pointer"
                     >
                       Open saved designs profile
                     </button>
@@ -263,7 +267,10 @@ export function EmailAuthModal() {
 
                 <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
                   <div>
-                    <label htmlFor="auth-email-input" className="studio-label block mb-1.5">
+                    <label
+                      htmlFor="auth-email-input"
+                      className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#0B0C0E] dark:text-[#F5F5F2] mb-1.5"
+                    >
                       Email address
                     </label>
                     <input
@@ -278,12 +285,14 @@ export function EmailAuthModal() {
                       }}
                       placeholder="you@example.com"
                       aria-invalid={Boolean(error)}
-                      className={`w-full h-10 px-3.5 rounded-xl border bg-[#18181B] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none ${
-                        error ? 'border-red-500' : 'border-white/[0.08] focus:border-white/30'
+                      className={`w-full px-3.5 py-2.5 border bg-[#FAFAFA] dark:bg-[#121419] text-sm text-[#0B0C0E] dark:text-[#F5F5F2] placeholder:text-[#52565E]/70 dark:placeholder:text-[#7D8492] focus:outline-none ${
+                        error
+                          ? 'border-[#DC2626]'
+                          : 'border-[#DFDFDC] dark:border-[#242730] focus:border-[#0B0C0E] dark:focus:border-[#F5F5F2]'
                       }`}
                     />
                     {error && (
-                      <p role="alert" className="mt-1.5 text-xs text-red-400">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626] dark:text-[#F87171]">
                         {error}
                       </p>
                     )}
@@ -292,11 +301,15 @@ export function EmailAuthModal() {
                   <button
                     type="submit"
                     disabled={checking}
-                    className="studio-cta w-full h-11 px-5 rounded-xl text-xs font-semibold disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="btn-press w-full py-3 px-5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     {checking && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                     <span>
-                      {checking ? 'Checking email...' : userEmail ? 'Update email' : 'Continue with email'}
+                      {checking
+                        ? 'Checking email...'
+                        : userEmail
+                        ? 'Update email'
+                        : 'Continue with email'}
                     </span>
                   </button>
                 </form>
