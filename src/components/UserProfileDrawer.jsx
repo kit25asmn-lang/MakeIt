@@ -13,9 +13,17 @@ import {
   Check,
   Package,
   RefreshCw,
+  Pencil,
+  Upload,
+  Loader2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { SIZES, getColorById, formatNPR } from '../data/garments';
+import {
+  uploadArtworkFile,
+  startBackgroundRemoval,
+  pollJob,
+} from '../services/embroideryApi';
 import { PLACEMENT_LAYOUT } from './GarmentPreview';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 
@@ -85,25 +93,35 @@ export function UserProfileDrawer() {
     saveCurrentBuildToProfile,
     loadSavedBuild,
     deleteSavedBuild,
+    renameSavedBuild,
     addSavedBuildToCart,
+    saveStitchToProfile,
     removeSavedStitch,
     applySavedStitchToActiveSlot,
     updateProfileMeta,
     setEmailModalOpen,
     signOutEmail,
     size,
+    activeSlot,
+    syncAiDesignToSlot,
     liveGarments,
     currentPlacement,
     resolveDesign,
     orders,
     trackedOrders,
     setOrderTrackerOpen,
+    showToast,
   } = useStore();
 
   const dialogRef = useRef(null);
+  const stitchFileRef = useRef(null);
   const [nameInput, setNameInput] = useState(profileName || '');
   const [sizePref, setSizePref] = useState(size || 'L');
   const [newBuildName, setNewBuildName] = useState('');
+  const [editingBuildId, setEditingBuildId] = useState(null);
+  const [editingBuildName, setEditingBuildName] = useState('');
+  const [uploadingStitch, setUploadingStitch] = useState(false);
+  const [uploadStageText, setUploadStageText] = useState('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -128,6 +146,46 @@ export function UserProfileDrawer() {
   const handleSaveProfileMeta = (e) => {
     e.preventDefault();
     updateProfileMeta({ displayName: nameInput, preferredSize: sizePref });
+  };
+
+  const handleUploadStitchToProfile = async (file) => {
+    if (!file || uploadingStitch) return;
+    setUploadingStitch(true);
+    setUploadStageText('Uploading design...');
+    try {
+      const up = await uploadArtworkFile(file, activeSlot || 'left-chest', 120);
+      const uploaded = up?.design;
+      if (!uploaded) throw new Error('Upload failed.');
+      const shouldSkip = Boolean(
+        uploaded.is_svg || uploaded.quality_report?.can_skip_bg_removal,
+      );
+      setUploadStageText(
+        shouldSkip ? 'Preparing design...' : 'Removing background for clean reuse...',
+      );
+      const bgStart = await startBackgroundRemoval(uploaded.id, {
+        skip: shouldSkip,
+        bg_mode: 'auto',
+        edge_cleanup: true,
+        trim_margins: true,
+      });
+      const finished = await pollJob(bgStart.job.id, (j) => {
+        if (j?.stage_message) setUploadStageText(j.stage_message);
+      });
+      const readyDesign = finished?.result?.design || uploaded;
+      const mapped = syncAiDesignToSlot(readyDesign, {
+        targetSlot: activeSlot || 'left-chest',
+        previewStage: 'transparent',
+        version: Date.now(),
+      });
+      if (mapped) {
+        saveStitchToProfile(mapped);
+      }
+    } catch (err) {
+      showToast(err?.message || 'Could not upload design to profile.');
+    } finally {
+      setUploadingStitch(false);
+      setUploadStageText('');
+    }
   };
 
   const totalOrdersCount = trackedOrders.length || orders.length;
@@ -352,9 +410,57 @@ export function UserProfileDrawer() {
                             <SavedBuildThumbnail build={b} resolveDesign={resolveDesign} />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
-                                <h2 className="font-display text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
-                                  {b.name}
-                                </h2>
+                                {editingBuildId === b.id ? (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      renameSavedBuild(b.id, editingBuildName);
+                                      setEditingBuildId(null);
+                                    }}
+                                    className="flex-1 flex items-center gap-1.5 min-w-0"
+                                  >
+                                    <input
+                                      type="text"
+                                      value={editingBuildName}
+                                      onChange={(e) => setEditingBuildName(e.target.value)}
+                                      aria-label="New name for saved build"
+                                      maxLength={60}
+                                      autoFocus
+                                      className="flex-1 min-w-0 min-h-[32px] px-2 py-1 border border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] focus:outline-none"
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="min-h-[32px] px-2 bg-[#1F4BFF] text-white text-[10px] font-semibold uppercase cursor-pointer"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingBuildId(null)}
+                                      className="min-h-[32px] px-2 border border-[#DFDFDC] dark:border-[#242730] text-[10px] font-semibold uppercase cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </form>
+                                ) : (
+                                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <h2 className="font-display text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
+                                      {b.name}
+                                    </h2>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingBuildId(b.id);
+                                        setEditingBuildName(b.name || '');
+                                      }}
+                                      aria-label={`Rename ${b.name}`}
+                                      title="Rename build"
+                                      className="p-1 text-[#52565E] dark:text-[#9DA1AA] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] cursor-pointer shrink-0"
+                                    >
+                                      <Pencil className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                                    </button>
+                                  </div>
+                                )}
                                 <span className="font-display text-xs font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2] tnum shrink-0">
                                   {formatNPR(b.unitPrice || bGarment.price)}
                                 </span>
@@ -416,6 +522,48 @@ export function UserProfileDrawer() {
 
             {profileTab === 'stitches' && (
               <>
+                <div className="p-3.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] space-y-2">
+                  <input
+                    ref={stitchFileRef}
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={(e) => {
+                      handleUploadStitchToProfile(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                    aria-label="Upload and save design image to profile"
+                  />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
+                        Upload your own design
+                      </p>
+                      <p className="text-[11px] text-[#52565E] dark:text-[#9DA1AA]">
+                        PNG, JPG, WebP, or SVG. Background is cleaned automatically for reuse.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={uploadingStitch}
+                      onClick={() => stitchFileRef.current?.click()}
+                      className="btn-press min-h-[40px] px-3.5 py-2 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60 cursor-pointer"
+                    >
+                      {uploadingStitch ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      )}
+                      <span>{uploadingStitch ? 'Saving...' : 'Upload & save'}</span>
+                    </button>
+                  </div>
+                  {uploadStageText && (
+                    <p className="text-[11px] font-medium text-[#1F4BFF] dark:text-[#5E86FF]" role="status">
+                      {uploadStageText}
+                    </p>
+                  )}
+                </div>
+
                 {savedStitches.length === 0 ? (
                   <div className="p-8 border border-dashed border-[#DFDFDC] dark:border-[#242730] text-center space-y-2">
                     <Sparkles className="w-6 h-6 mx-auto text-[#52565E] dark:text-[#9DA1AA]" strokeWidth={1.5} aria-hidden="true" />
