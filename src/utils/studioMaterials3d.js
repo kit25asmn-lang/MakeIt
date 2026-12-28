@@ -499,3 +499,116 @@ export function createCycBackdropTexture() {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Tonal vertical jacquard football jersey mesh PBR textures (Normal + Roughness + subtle pinstripe map).
+ * Matches the real 2D matchday football jersey packshots with breathable micro-eyelet weave.
+ */
+export function createJerseyPinstripePBRTextures(maxAnisotropy = 8) {
+  const size = 512;
+  const height = new Float32Array(size * size);
+
+  const mapCanvas = document.createElement('canvas');
+  mapCanvas.width = size;
+  mapCanvas.height = size;
+  const mCtx = mapCanvas.getContext('2d');
+  const mImg = mCtx ? mCtx.createImageData(size, size) : null;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+  const rImg = rCtx ? rCtx.createImageData(size, size) : null;
+
+  const stripesPerTile = 8;
+
+  for (let y = 0; y < size; y += 1) {
+    const vEye = Math.sin((y / size) * Math.PI * 2 * 140);
+    for (let x = 0; x < size; x += 1) {
+      const stripePos = ((x / size) * stripesPerTile) % 1.0;
+      // Subtle tonal jacquard satin-vs-matte stripe band + fine recessed pinstripe groove
+      const inGlossBand = stripePos < 0.48 ? 1.0 : 0.0;
+      const groove = stripePos < 0.035 || (stripePos > 0.48 && stripePos < 0.515) ? 1.0 : 0.0;
+
+      const uEye = Math.sin((x / size) * Math.PI * 2 * 128);
+      const eyelet = uEye * vEye * 0.28;
+      const nap = (deterministicHash(x, y, 67) - 0.5) * 0.14;
+
+      const h = 0.5 + eyelet * 0.24 - groove * 0.26 + inGlossBand * 0.05 + nap * 0.18;
+      height[y * size + x] = h;
+
+      const idx = (y * size + x) * 4;
+      if (mImg) {
+        // Subtle monochrome tonal pinstripe luminance (white-multiplied by material color!)
+        const lum = Math.max(
+          212,
+          Math.min(255, Math.round(244 + inGlossBand * 9 - groove * 24 + nap * 8)),
+        );
+        mImg.data[idx] = lum;
+        mImg.data[idx + 1] = lum;
+        mImg.data[idx + 2] = lum;
+        mImg.data[idx + 3] = 255;
+      }
+      if (rImg) {
+        // Breathable matte-athletic jersey roughness: 0.78 on satin jacquard stripes, 0.89 on mesh
+        const roughVal = 0.88 - inGlossBand * 0.08 + groove * 0.06;
+        const rb = Math.max(194, Math.min(244, Math.round(roughVal * 255)));
+        rImg.data[idx] = rb;
+        rImg.data[idx + 1] = rb;
+        rImg.data[idx + 2] = rb;
+        rImg.data[idx + 3] = 255;
+      }
+    }
+  }
+
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 1.45);
+  if (mCtx && mImg) mCtx.putImageData(mImg, 0, 0);
+  if (rCtx && rImg) rCtx.putImageData(rImg, 0, 0);
+
+  return {
+    map: configureSeamlessTexture(mapCanvas, 2.2, 2.2, maxAnisotropy, true),
+    normalMap: configureSeamlessTexture(normalCanvas, 2.2, 2.2, maxAnisotropy, false),
+    roughnessMap: configureSeamlessTexture(roughCanvas, 2.2, 2.2, maxAnisotropy, false),
+  };
+}
+
+/**
+ * Crisp contrast double-stripe ribbed collar/cuff texture for the 3D Football Jersey.
+ * Dynamically supports white stripes on dark colorways and charcoal/black stripes on Off-White.
+ */
+export function createJerseyTrimStripeTexture(
+  baseHex = '#17191d',
+  stripeHex = '#f2f3f0',
+  maxAnisotropy = 8,
+) {
+  const w = 128;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Authentic twin athletic rib stripes across the collar/cuff band (along V)
+  ctx.fillStyle = stripeHex;
+  ctx.fillRect(0, Math.round(h * 0.24), w, Math.round(h * 0.14));
+  ctx.fillRect(0, Math.round(h * 0.56), w, Math.round(h * 0.14));
+
+  // Subtle vertical rib shading
+  for (let x = 0; x < w; x += 4) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(x, 0, 1, h);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(3.0, 1.0);
+  tex.anisotropy = Math.max(1, Math.min(16, maxAnisotropy || 8));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}

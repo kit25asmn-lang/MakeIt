@@ -1387,6 +1387,252 @@ export function buildOversizedTeeGroup(
   return group;
 }
 
+// ================= 5B. MATCHDAY JACQUARD FOOTBALL JERSEY =================
+
+/**
+ * Dedicated 3D Matchday Football Jersey matching the 2D studio jersey packshots:
+ *  - Identical TEE_TORSO_SURFACE coordinates so all 5 embroidery decals sit 100% flush
+ *  - Sculpted V-neck athletic front collar with crisp double-stripe contrast rib trim
+ *  - Drop-shoulder boxy jersey sleeves with matching double-stripe contrast sleeve cuffs
+ *  - Subtle athletic side-panel coverstitch lines
+ */
+export function buildFootballJerseyGroup(
+  jerseyFabricMat,
+  jerseyTrimMat,
+  stitchMat,
+  innerLinerMat,
+  neckLabelMat = null,
+) {
+  const group = new THREE.Group();
+  const stitchBatch = [];
+
+  // Structured boxy athletic jersey torso with clean V-neck dip at the front center (theta = PI/2)
+  const torsoRings = [
+    { y: 0.792, rx: 0.207, rz: 0.119, cz: 0.0, p: 2.75, ao: 0.92 },
+    { y: 0.860, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 0.98 },
+    { y: 0.960, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
+    { y: 1.100, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
+    { y: 1.260, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
+    { y: 1.340, rx: 0.206, rz: 0.116, cz: -0.001, p: 2.70, ao: 0.99 },
+    { y: 1.385, rx: 0.200, rz: 0.110, cz: -0.002, p: 2.55, tiltY: -0.004, ao: 0.99 },
+    { y: 1.418, rx: 0.166, rz: 0.094, cz: -0.004, p: 2.30, tiltY: -0.010, ao: 0.98 },
+    { y: 1.442, rx: 0.120, rz: 0.080, cz: -0.005, p: 2.12, tiltY: -0.018, ao: 0.94 },
+    { y: 1.454, rx: 0.088, rz: 0.074, cz: -0.006, p: 2.00, tiltY: -0.023, ao: 0.86 },
+  ];
+
+  const torsoMesh = new THREE.Mesh(
+    buildSmoothLoft(torsoRings, 64, {
+      uvScaleX: 2.2,
+      uvScaleY: 2.2,
+      vertexDeform: (_x, y, _z, theta) => {
+        let dr = 0;
+        let dy = 0;
+        let ao = 1.0;
+        const sideMask = Math.pow(Math.abs(Math.cos(theta)), 2.2);
+        const lowerBand = smoothstep(0.98, 0.80, y);
+        const drape = Math.sin(theta * 5.0 + 0.3) * 0.0024 * lowerBand * (0.25 + 0.75 * sideMask);
+        const armpit = bell(y, 1.28, 0.06) * Math.pow(Math.abs(Math.cos(theta)), 5.0);
+
+        // Athletic V-neck scoop along front neckline (sin(theta) > 0.35 near top of torso)
+        const frontArc = clamp01((Math.sin(theta) - 0.15) / 0.85);
+        const vShape = Math.pow(frontArc, 1.65);
+        const neckFactor = smoothstep(1.375, 1.454, y);
+        dy -= vShape * neckFactor * 0.058;
+
+        dr += drape;
+        if (drape < 0) ao *= 1.0 + drape * 22.0;
+        ao *= 1.0 - armpit * 0.14;
+        return { dr, dy, ao };
+      },
+    }),
+    jerseyFabricMat,
+  );
+  torsoMesh.castShadow = true;
+  torsoMesh.receiveShadow = true;
+  group.add(torsoMesh);
+
+  // Turned hem closure + recessed hollow inner torso cavity
+  const hemCap = new THREE.Mesh(
+    buildSmoothLoft(
+      [
+        { y: 0.792, rx: 0.207, rz: 0.119, p: 2.75, ao: 0.80 },
+        { y: 0.796, rx: 0.199, rz: 0.113, p: 2.70, ao: 0.68 },
+        { y: 0.865, rx: 0.192, rz: 0.107, p: 2.65, ao: 0.42 },
+      ],
+      48,
+      { capTop: true, capBottom: false },
+    ),
+    innerLinerMat,
+  );
+  group.add(hemCap);
+
+  // Ghost-mannequin hollow V-neck interior bowl descending cleanly inside the collar
+  const neckInterior = new THREE.Mesh(
+    buildSmoothLoft(
+      [
+        { y: 1.325, rx: 0.110, rz: 0.068, cz: -0.004, p: 2.1, ao: 0.34 },
+        { y: 1.392, rx: 0.088, rz: 0.064, cz: -0.005, p: 2.0, ao: 0.56 },
+        { y: 1.438, rx: 0.072, rz: 0.061, cz: -0.006, p: 2.0, tiltY: -0.020, ao: 0.78 },
+        { y: 1.456, rx: 0.068, rz: 0.059, cz: -0.006, p: 2.0, tiltY: -0.020, ao: 0.88 },
+      ],
+      44,
+      {
+        capTop: false,
+        capBottom: true,
+        vertexDeform: (_x, y, _z, theta) => {
+          const frontArc = clamp01((Math.sin(theta) - 0.15) / 0.85);
+          const vShape = Math.pow(frontArc, 1.65);
+          const neckFactor = smoothstep(1.365, 1.456, y);
+          return { dy: -vShape * neckFactor * 0.058 };
+        },
+      },
+    ),
+    innerLinerMat,
+  );
+  group.add(neckInterior);
+
+  // Subtle woven MakeIt neck tag tucked inside back collar
+  if (neckLabelMat) {
+    const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.036, 0.019), neckLabelMat);
+    labelMesh.position.set(0, 1.428, -0.062);
+    labelMesh.rotation.x = 0.08;
+    group.add(labelMesh);
+  }
+
+  // Crisp Double-Stripe Contrast Ribbed V-Neck Collar Band
+  const vCollarRings = [
+    { y: 1.438, rx: 0.095, rz: 0.079, cz: -0.005, p: 2.0, tiltY: -0.022, ao: 0.88 },
+    { y: 1.456, rx: 0.094, rz: 0.078, cz: -0.005, p: 2.0, tiltY: -0.022, ao: 1.0 },
+    { y: 1.471, rx: 0.080, rz: 0.068, cz: -0.005, p: 2.0, tiltY: -0.020, ao: 0.98 },
+    { y: 1.458, rx: 0.069, rz: 0.060, cz: -0.005, p: 2.0, tiltY: -0.019, ao: 0.76 },
+  ];
+  const vCollarMesh = new THREE.Mesh(
+    buildSmoothLoft(vCollarRings, 56, {
+      uvScaleX: 1.0,
+      uvScaleY: 1.0,
+      vertexDeform: (_x, _y, _z, theta) => {
+        // Sharp V-point drop at front center matching the 2D football jersey V-neck!
+        const frontArc = clamp01((Math.sin(theta) - 0.15) / 0.85);
+        const vDrop = Math.pow(frontArc, 1.65) * 0.062;
+        return { dy: -vDrop, dr: Math.pow(frontArc, 2.0) * 0.003 };
+      },
+    }),
+    jerseyTrimMat,
+  );
+  vCollarMesh.castShadow = true;
+  vCollarMesh.receiveShadow = true;
+  group.add(vCollarMesh);
+
+  // Hem coverstitch
+  const jerseyHemStitch = [];
+  for (let i = 0; i < 40; i += 1) {
+    const th = (i / 40) * Math.PI * 2;
+    const pt = sampleSuperellipse(th, 0.2075, 0.1195, 2.75);
+    jerseyHemStitch.push(new THREE.Vector3(pt.x, 0.814, pt.z));
+  }
+  stitchBatch.push(buildStitchPipe(jerseyHemStitch, 0.0011, 40, true));
+
+  // Drop-shoulder boxy jersey sleeves + crisp double-stripe contrast ribbed cuffs!
+  for (const s of [-1, 1]) {
+    const teeSleeveSpec = getTeeSleeveSpec(s);
+    const sleevePts = teeSleeveSpec.points;
+    const sleeveRadii = teeSleeveSpec.radii;
+
+    const sleeveMesh = new THREE.Mesh(
+      buildCleanTube(sleevePts, sleeveRadii, {
+        lengthSegments: 28,
+        radialSegments: 28,
+        capStart: false,
+        capEnd: false,
+        squashZ: teeSleeveSpec.squashZ,
+        uvScaleU: 1.2,
+        uvScaleV: 1.4,
+        vertexDeform: (t, _ang, _p, ca, sa) => {
+          const inner = clamp01(-s * ca);
+          const cuffShadow = smoothstep(0.90, 1.0, t) * 0.09;
+          const lowerDrape =
+            Math.sin((t - 0.72) * Math.PI * 2 * 5.0 + s * ca * 1.2) *
+            0.0020 *
+            bell(t, 0.80, 0.14) *
+            (0.4 + 0.6 * Math.abs(sa));
+          return {
+            dr: lowerDrape,
+            ao: 1.0 - inner * 0.15 - cuffShadow + (lowerDrape < 0 ? lowerDrape * 16.0 : 0),
+          };
+        },
+      }),
+      jerseyFabricMat,
+    );
+    sleeveMesh.castShadow = true;
+    sleeveMesh.receiveShadow = true;
+    group.add(sleeveMesh);
+
+    // Crisp Double-Stripe Contrast Ribbed Cuff Band cleanly wrapped onto the lower sleeve opening
+    const curve = new THREE.CatmullRomCurve3(sleevePts, false, 'centripetal', 0.45);
+    const cuffStartPt = curve.getPoint(0.84);
+    const cuffMidPt = curve.getPoint(0.92);
+    const cuffEndPt = curve.getPoint(1.0);
+    const cuffMesh = new THREE.Mesh(
+      buildCleanTube(
+        [cuffStartPt, cuffMidPt, cuffEndPt],
+        [
+          { t: 0.0, r: 0.0615 },
+          { t: 0.5, r: 0.0612 },
+          { t: 1.0, r: 0.0604 },
+        ],
+        {
+          lengthSegments: 10,
+          radialSegments: 28,
+          capStart: false,
+          capEnd: false,
+          squashZ: teeSleeveSpec.squashZ,
+          uvScaleU: 1.0,
+          uvScaleV: 1.0,
+          vertexDeform: (t) => ({
+            ao: 0.90 + 0.10 * Math.sin(t * Math.PI),
+          }),
+        },
+      ),
+      jerseyTrimMat,
+    );
+    cuffMesh.castShadow = true;
+    cuffMesh.receiveShadow = true;
+    group.add(cuffMesh);
+
+    // Hollow sleeve inner liner
+    const innerSleeve = new THREE.Mesh(
+      buildCleanTube(
+        sleevePts.slice(2),
+        [
+          { t: 0.0, r: 0.055 },
+          { t: 1.0, r: 0.054 },
+        ],
+        {
+          lengthSegments: 10,
+          radialSegments: 22,
+          capStart: true,
+          capEnd: false,
+          squashZ: 0.94,
+          vertexDeform: (t) => ({ ao: 0.38 + t * 0.40 }),
+        },
+      ),
+      innerLinerMat,
+    );
+    group.add(innerSleeve);
+
+    // Flush drop-shoulder armhole coverstitch ring
+    const seamPts = sampleTubeRingPoints(sleevePts, 0.0568, 0.36, 0.94, 20);
+    stitchBatch.push(buildStitchPipe(seamPts, 0.0009, 20, true));
+  }
+
+  const mergedStitches = mergeBatch(stitchBatch);
+  if (mergedStitches) {
+    group.add(new THREE.Mesh(mergedStitches, stitchMat));
+  }
+
+  return group;
+}
+
 // ================= 6. PREMIUM HEAVYWEIGHT 440 GSM STREETWEAR HOODIE =================
 
 export const HOODIE_TORSO_SURFACE = { rx: 0.216, rz: 0.126, p: 2.70 };

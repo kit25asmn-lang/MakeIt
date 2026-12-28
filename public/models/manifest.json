@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": "Drop properly UV-mapped .glb garment files into public/models/ and set their paths below, or import any .glb directly inside the 3D Studio. Optimize configurable models with: gltf-transform optimize input.glb output.glb --palette false --join false",
+  "materialContract": {
+    "fabric": ["Fabric", "Body", "Fleece", "Cotton", "Hoodie", "TShirt", "Jersey"],
+    "ribbing": ["Ribbing", "Rib", "Cuff", "Waistband", "Collar"],
+    "drawstring": ["Drawstring", "Cord", "Lace"],
+    "hardware": ["Hardware", "Metal", "Grommet", "Aglet"],
+    "inner": ["Inner", "Lining", "Interior"]
+  },
+  "models": {
+    "hoodie": null,
+    "tshirt": null,
+    "jersey": null
+  }
+}
