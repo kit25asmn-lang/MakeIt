@@ -34,10 +34,8 @@ import {
   createJerseyTrimStripeTexture,
   createFloatingGarmentShadowTexture,
   createWovenNeckLabelTexture,
-  createStudioWaveFloorTextures,
-  createOverheadSoftboxTexture,
-  createCycBackdropTexture,
 } from '../utils/studioMaterials3d';
+import { buildRaisedEmbroideryMaps } from '../utils/embroideryTexture3d';
 import {
   fetchGlbManifest,
   loadGlbGarment,
@@ -48,13 +46,13 @@ import {
 import { disposeObject3D } from '../utils/threeHelpers';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
 
-// Editorial studio camera angles framed to show the overhead circular softbox, floating garment, and contour floor
+// Clean charcoal studio camera presets matching the floating hoodie editorial reference
 const VIEW_PRESETS = [
-  { id: 'front', label: 'Front', azimuth: 0, polar: Math.PI * 0.478, dist: 1.88, targetY: 0.56 },
-  { id: 'three-quarter', label: '3/4', azimuth: 0.36, polar: Math.PI * 0.468, dist: 1.92, targetY: 0.56 },
-  { id: 'left-sleeve', label: 'L Sleeve', azimuth: Math.PI * 0.48, polar: Math.PI * 0.478, dist: 1.66, targetY: 0.56 },
-  { id: 'right-sleeve', label: 'R Sleeve', azimuth: -Math.PI * 0.48, polar: Math.PI * 0.478, dist: 1.66, targetY: 0.56 },
-  { id: 'back', label: 'Back', azimuth: Math.PI, polar: Math.PI * 0.478, dist: 1.86, targetY: 0.56 },
+  { id: 'front', label: 'Front', azimuth: 0, polar: Math.PI * 0.482, dist: 1.84, targetY: 0.56 },
+  { id: 'three-quarter', label: '3/4', azimuth: 0.38, polar: Math.PI * 0.472, dist: 1.88, targetY: 0.56 },
+  { id: 'back', label: 'Back', azimuth: Math.PI, polar: Math.PI * 0.482, dist: 1.84, targetY: 0.56 },
+  { id: 'left-sleeve', label: 'L Sleeve', azimuth: Math.PI * 0.48, polar: Math.PI * 0.482, dist: 1.64, targetY: 0.54 },
+  { id: 'right-sleeve', label: 'R Sleeve', azimuth: -Math.PI * 0.48, polar: Math.PI * 0.482, dist: 1.64, targetY: 0.54 },
 ];
 
 const SLOT_CAMERA_MAP = {
@@ -66,119 +64,16 @@ const SLOT_CAMERA_MAP = {
 };
 
 const STITCH_ZOOM_TARGETS = {
-  'left-chest': { azimuth: 0.16, polar: Math.PI * 0.478, dist: 0.98, targetY: 0.64, label: 'Left chest' },
-  'center-chest': { azimuth: 0.0, polar: Math.PI * 0.478, dist: 1.04, targetY: 0.57, label: 'Center chest' },
-  'back-print': { azimuth: Math.PI, polar: Math.PI * 0.478, dist: 1.06, targetY: 0.55, label: 'Back print' },
-  'left-sleeve': { azimuth: Math.PI * 0.5, polar: Math.PI * 0.478, dist: 0.96, targetY: 0.57, label: 'Left sleeve' },
-  'right-sleeve': { azimuth: -Math.PI * 0.5, polar: Math.PI * 0.478, dist: 0.96, targetY: 0.57, label: 'Right sleeve' },
+  'left-chest': { azimuth: 0.16, polar: Math.PI * 0.482, dist: 0.92, targetY: 0.625, label: 'Left chest' },
+  'center-chest': { azimuth: 0.0, polar: Math.PI * 0.482, dist: 0.98, targetY: 0.550, label: 'Center chest' },
+  'back-print': { azimuth: Math.PI, polar: Math.PI * 0.482, dist: 1.02, targetY: 0.525, label: 'Back print' },
+  'left-sleeve': { azimuth: Math.PI * 0.5, polar: Math.PI * 0.482, dist: 0.94, targetY: 0.545, label: 'Left sleeve' },
+  'right-sleeve': { azimuth: -Math.PI * 0.5, polar: Math.PI * 0.482, dist: 0.94, targetY: 0.545, label: 'Right sleeve' },
 };
 
 const EMBROIDERY_SLOTS = ['left-chest', 'center-chest', 'back-print', 'left-sleeve', 'right-sleeve'];
 const GARMENT_BASE_HEM_Y = 0.792;
-const FLOAT_ELEVATION_Y = 0.155;
-
-function drawCrispVectorBadge(ctx, size, design, isDarkFabric) {
-  ctx.clearRect(0, 0, size, size);
-  const primary =
-    !isDarkFabric && (design.colors?.[0] || '').toUpperCase() === '#F5F5F2'
-      ? '#14161A'
-      : design.colors?.[0] || '#F5F5F2';
-  const secondary = design.colors?.[1] || '#1F4BFF';
-  const accent = design.colors?.[2] || '#FACC15';
-
-  ctx.save();
-  ctx.translate(size / 2, size / 2);
-  ctx.scale(size / 256, size / 256);
-
-  ctx.strokeStyle = secondary;
-  ctx.lineWidth = 8;
-  ctx.setLineDash([11, 5]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 96, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.setLineDash([]);
-  ctx.strokeStyle = primary;
-  ctx.lineWidth = 10;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.strokeRect(-72, -38, 144, 76);
-  ctx.fillStyle = accent;
-  ctx.font = '800 32px "Bricolage Grotesque", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('MAKEIT', 0, 2);
-  ctx.restore();
-}
-
-function loadCrispEmbroideryTexture(design, { isDarkFabric, maxAnisotropy }) {
-  return new Promise((resolve) => {
-    const finalize = (canvas) => {
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.max(1, maxAnisotropy);
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = true;
-      tex.needsUpdate = true;
-      resolve(tex);
-    };
-
-    if (design?.assetUrl) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const natMax = Math.max(img.naturalWidth || 1024, img.naturalHeight || 1024);
-        const texSize = natMax > 1024 ? 2048 : 1024;
-        const canvas = document.createElement('canvas');
-        canvas.width = texSize;
-        canvas.height = texSize;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(null);
-          return;
-        }
-        ctx.clearRect(0, 0, texSize, texSize);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        const pad = Math.round(texSize * 0.025);
-        const avail = texSize - pad * 2;
-        const scale = Math.min(avail / Math.max(1, img.width), avail / Math.max(1, img.height));
-        const dw = Math.round(img.width * scale);
-        const dh = Math.round(img.height * scale);
-        const dx = Math.round((texSize - dw) / 2);
-        const dy = Math.round((texSize - dh) / 2);
-        ctx.drawImage(img, dx, dy, dw, dh);
-        finalize(canvas);
-      };
-      img.onerror = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 1024;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(null);
-          return;
-        }
-        drawCrispVectorBadge(ctx, 1024, design, isDarkFabric);
-        finalize(canvas);
-      };
-      img.src = design.assetUrl;
-    } else {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(null);
-        return;
-      }
-      drawCrispVectorBadge(ctx, 1024, design, isDarkFabric);
-      finalize(canvas);
-    }
-  });
-}
+const FLOAT_ELEVATION_Y = 0.135;
 
 function computeGarmentScaleTarget(heightCm, weightKg, activeSize) {
   const heightRatio = Math.max(0, Math.min(1, (heightCm - 150) / 48));
@@ -257,6 +152,8 @@ function ThreeStudioStage({
     garmentFloatGroup: null,
     garmentScaleGroup: null,
     contactShadowMesh: null,
+    hoodieShadowTex: null,
+    teeShadowTex: null,
     tshirtGroup: null,
     hoodieGroup: null,
     jerseyGroup: null,
@@ -332,7 +229,7 @@ function ThreeStudioStage({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -351,11 +248,11 @@ function ThreeStudioStage({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
-    renderer.setClearColor(0x0b0c0f, 1);
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    // NeutralToneMapping keeps fabric dye colors accurate on screen (3 JS.md Accuracy guideline)
+    // NeutralToneMapping keeps fabric dye colors accurate on screen without blowing out Off-White cotton folds
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -363,32 +260,30 @@ function ThreeStudioStage({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0c0f);
-    scene.fog = new THREE.Fog(0x0b0c0f, 4.6, 8.8);
 
     // Subtle soft studio IBL via PMREMGenerator
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.05);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.36;
+    scene.environmentIntensity = 0.28;
 
-    // 37 deg editorial studio lens framing the glowing overhead softbox edge, floating garment & contour floor
-    const camera = new THREE.PerspectiveCamera(37, width / height, 0.08, 30);
-    camera.position.set(0.0, 0.68, 1.88);
+    // 35 deg editorial lens framing the floating garment and soft floor shadow without distortion
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.08, 24);
+    camera.position.set(0.0, 0.62, 1.82);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.56, 0);
+    controls.target.set(0, 0.53, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.enablePan = false;
-    controls.minDistance = 0.85;
-    controls.maxDistance = 2.85;
-    controls.minPolarAngle = Math.PI * 0.22;
-    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.minDistance = 0.82;
+    controls.maxDistance = 2.65;
+    controls.minPolarAngle = Math.PI * 0.20;
+    controls.maxPolarAngle = Math.PI * 0.53;
     controls.rotateSpeed = 0.72;
     controls.zoomSpeed = 0.85;
     controls.autoRotate = false;
-    controls.autoRotateSpeed = 1.4;
+    controls.autoRotateSpeed = 1.35;
     controls.update();
 
     const handleControlStart = () => {
@@ -397,47 +292,17 @@ function ThreeStudioStage({
     };
     controls.addEventListener('start', handleControlStart);
 
-    // ================= DARK PHOTOGRAPHY STUDIO ARCHITECTURE =================
+    // ================= SEAMLESS CHARCOAL PHOTOGRAPHY STUDIO FLOOR SHADOW =================
     const studioGroup = new THREE.Group();
     scene.add(studioGroup);
 
-    // 1. Curved Matte Obsidian Cyclorama Backdrop
-    const cycTex = createCycBackdropTexture();
-    const cycWall = new THREE.Mesh(
-      new THREE.CylinderGeometry(4.4, 4.4, 4.2, 56, 1, true),
-      new THREE.MeshBasicMaterial({
-        map: cycTex,
-        side: THREE.BackSide,
-        depthWrite: false,
-      }),
-    );
-    cycWall.position.y = 1.85;
-    studioGroup.add(cycWall);
-
-    // 2. Dark Topographic Contour Wave Studio Floor (matching reference image!)
-    const waveFloorTex = createStudioWaveFloorTextures(maxAnisotropy);
-    const studioFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(4.45, 72),
-      new THREE.MeshStandardMaterial({
-        map: waveFloorTex.map,
-        roughnessMap: waveFloorTex.roughnessMap,
-        normalMap: waveFloorTex.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-        roughness: 0.92,
-        metalness: 0.08,
-      }),
-    );
-    studioFloor.rotation.x = -Math.PI / 2;
-    studioFloor.position.y = 0.0;
-    studioFloor.receiveShadow = true;
-    studioGroup.add(studioFloor);
-
-    // 3. Soft Elliptical Floating Garment Floor Shadow
-    const contactShadowTex = createFloatingGarmentShadowTexture();
+    // Soft Three-Point Floating Garment Contact Shadow directly beneath waistband & hanging wrist cuffs
+    const hoodieShadowTex = createFloatingGarmentShadowTexture(true);
+    const teeShadowTex = createFloatingGarmentShadowTexture(false);
     const contactShadowMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.95, 0.95),
+      new THREE.PlaneGeometry(0.92, 0.84),
       new THREE.MeshBasicMaterial({
-        map: contactShadowTex,
+        map: hoodieShadowTex,
         transparent: true,
         opacity: 0.82,
         depthWrite: false,
@@ -447,68 +312,45 @@ function ThreeStudioStage({
     contactShadowMesh.position.y = 0.002;
     studioGroup.add(contactShadowMesh);
 
-    // 4. Luminous Circular Overhead Softbox Skylight (arching cleanly across the top of the frame!)
-    const softboxTex = createOverheadSoftboxTexture();
-    const softboxDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(1.32, 64),
-      new THREE.MeshBasicMaterial({
-        map: softboxTex,
-        transparent: true,
-        side: THREE.DoubleSide,
-      }),
-    );
-    softboxDisc.rotation.x = Math.PI / 2;
-    softboxDisc.position.set(0, 1.46, -0.06);
-    studioGroup.add(softboxDisc);
-
-    // Dark recessed architectural ceiling ring framing the circular overhead softbox
-    const ceilingRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.18, 3.0, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x0b0c0f,
-        roughness: 0.92,
-        metalness: 0.05,
-        side: THREE.DoubleSide,
-      }),
-    );
-    ceilingRing.rotation.x = Math.PI / 2;
-    ceilingRing.position.set(0, 1.455, -0.06);
-    studioGroup.add(ceilingRing);
-
-    // ================= SOFT OVERHEAD STUDIO LIGHTING =================
+    // ================= SOFT OVERHEAD & SIDE STUDIO LIGHTING =================
     const shadowSize = window.innerWidth < 768 ? 1024 : 2048;
 
-    // Primary Soft Overhead Key Light (emanating down from the circular ceiling softbox)
-    const overheadKey = new THREE.DirectionalLight(0xfcfdff, 2.35);
-    overheadKey.position.set(0.32, 3.8, 1.35);
+    // Primary Large Soft Overhead-Front-Left Studio Key Light (sculpts hood hollow, sleeve folds & pocket welts)
+    const overheadKey = new THREE.DirectionalLight(0xfafbff, 2.18);
+    overheadKey.position.set(-1.35, 3.45, 2.25);
     overheadKey.castShadow = true;
     overheadKey.shadow.mapSize.set(shadowSize, shadowSize);
     overheadKey.shadow.camera.near = 0.6;
     overheadKey.shadow.camera.far = 7.5;
     overheadKey.shadow.camera.left = -0.95;
     overheadKey.shadow.camera.right = 0.95;
-    overheadKey.shadow.camera.top = 1.65;
+    overheadKey.shadow.camera.top = 1.55;
     overheadKey.shadow.camera.bottom = -0.25;
     overheadKey.shadow.bias = -0.00035;
     overheadKey.shadow.normalBias = 0.012;
-    overheadKey.shadow.radius = 7.5;
+    overheadKey.shadow.radius = 7.0;
     scene.add(overheadKey);
 
-    // Soft Sculpting Front-Left Bounce revealing fold topography on matte black fleece
-    const frontFill = new THREE.DirectionalLight(0xd8e2f0, 0.76);
-    frontFill.position.set(-1.9, 1.3, 2.2);
-    scene.add(frontFill);
+    // Large Overhead Softbox Top Fill illuminating the hood crown and drop-shoulders evenly
+    const topSoftFill = new THREE.DirectionalLight(0xf2f5fb, 0.82);
+    topSoftFill.position.set(0.18, 4.1, 0.45);
+    scene.add(topSoftFill);
 
-    // Twin Subtle Studio Rim Lights carving crisp drop-shoulder & sleeve edges off the dark cyc wall
-    const rimLeft = new THREE.DirectionalLight(0xc2d5f0, 1.48);
-    rimLeft.position.set(-2.0, 2.1, -2.0);
+    // Subtle Cool-Neutral Right Side Fill keeping fold valleys rich while preserving Pitch Black detail
+    const sideFill = new THREE.DirectionalLight(0xdce3f0, 0.64);
+    sideFill.position.set(2.2, 1.35, 1.75);
+    scene.add(sideFill);
+
+    // Subtle Studio Back-Rim Lights carving crisp cotton silhouettes off the charcoal backdrop
+    const rimLeft = new THREE.DirectionalLight(0xc8d7ee, 1.24);
+    rimLeft.position.set(-2.0, 2.05, -2.0);
     scene.add(rimLeft);
 
-    const rimRight = new THREE.DirectionalLight(0xd5deeb, 1.05);
-    rimRight.position.set(2.1, 1.85, -1.8);
+    const rimRight = new THREE.DirectionalLight(0xd6deeb, 1.02);
+    rimRight.position.set(2.05, 1.85, -1.9);
     scene.add(rimRight);
 
-    scene.add(new THREE.HemisphereLight(0xeef3fa, 0x101318, 0.28));
+    scene.add(new THREE.HemisphereLight(0xeef2f9, 0x12151b, 0.24));
 
     // ================= PBR TEXTILE MATERIALS (440 GSM FLEECE, 2x2 RIB & JACQUARD JERSEY) =================
     const cottonPBR = createHeavyCottonPBRTextures(maxAnisotropy);
@@ -621,8 +463,9 @@ function ThreeStudioStage({
         transparent: true,
         alphaTest: 0.04,
         depthWrite: false,
-        roughness: 0.54,
-        metalness: 0.02,
+        roughness: 0.52,
+        metalness: 0.03,
+        normalScale: new THREE.Vector2(0.85, 0.85),
         polygonOffset: true,
         polygonOffsetFactor: -3,
         polygonOffsetUnits: -2,
@@ -705,6 +548,8 @@ function ThreeStudioStage({
     sceneRef.current.garmentFloatGroup = garmentFloatGroup;
     sceneRef.current.garmentScaleGroup = garmentScaleGroup;
     sceneRef.current.contactShadowMesh = contactShadowMesh;
+    sceneRef.current.hoodieShadowTex = hoodieShadowTex;
+    sceneRef.current.teeShadowTex = teeShadowTex;
     sceneRef.current.tshirtGroup = tshirtGroup;
     sceneRef.current.hoodieGroup = hoodieGroup;
     sceneRef.current.jerseyGroup = jerseyGroup;
@@ -809,6 +654,7 @@ function ThreeStudioStage({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      renderer.render(scene, camera);
     });
     resizeObs.observe(container);
 
@@ -864,7 +710,7 @@ function ThreeStudioStage({
 
       const camAnim = st.cameraAnim;
       if (camAnim) {
-        const smooth = 1 - Math.exp(-7.5 * delta);
+        const smooth = 1 - Math.exp(-12.5 * delta);
         controls.target.y += (camAnim.targetY - controls.target.y) * smooth;
         offsetVec.copy(camera.position).sub(controls.target);
         spherical.setFromVector3(offsetVec);
@@ -1008,7 +854,15 @@ function ThreeStudioStage({
 
     st.targetScale.set(scaleX, scaleY, scaleZ);
     if (!zoomedSlot && !st.cameraAnim && st.controls) {
-      st.controls.target.y = FLOAT_ELEVATION_Y + (isHoodie ? 0.43 : 0.36) * scaleY;
+      st.controls.target.y = FLOAT_ELEVATION_Y + (isHoodie ? 0.44 : 0.36) * scaleY;
+    }
+
+    if (st.contactShadowMesh && st.hoodieShadowTex && st.teeShadowTex) {
+      const nextShadowTex = isHoodie ? st.hoodieShadowTex : st.teeShadowTex;
+      if (st.contactShadowMesh.material.map !== nextShadowTex) {
+        st.contactShadowMesh.material.map = nextShadowTex;
+        st.contactShadowMesh.material.needsUpdate = true;
+      }
     }
 
     st.tshirtGroup.visible = !hasGlb && !isHoodie && !isJersey;
@@ -1021,9 +875,10 @@ function ThreeStudioStage({
     const displayRibHex = color.id === 'black' ? '#17191d' : color.shadeHex;
 
     st.fabricMat.color.set(displayFabricHex);
-    st.fabricMat.normalScale.set(isHoodie ? 0.62 : 0.48, isHoodie ? 0.62 : 0.48);
+    st.fabricMat.normalScale.set(isHoodie ? 0.30 : 0.24, isHoodie ? 0.30 : 0.24);
     st.fabricMat.sheenColor.set(color.isDark ? '#5c6475' : '#eceee9');
     st.ribMat.color.set(displayRibHex);
+    st.ribMat.normalScale.set(0.56, 0.56);
     st.ribMat.sheenColor.set(color.isDark ? '#4c5262' : '#e0e1db');
     if (st.jerseyFabricMat) {
       st.jerseyFabricMat.color.set(displayFabricHex);
@@ -1037,13 +892,13 @@ function ThreeStudioStage({
       }
     }
     if (st.innerLinerMat) {
-      st.innerLinerMat.color.set(color.hex).multiplyScalar(color.isDark ? 0.38 : 0.55);
+      st.innerLinerMat.color.set(color.hex).multiplyScalar(color.isDark ? 0.38 : 0.62);
     }
     if (st.stitchMat) {
-      st.stitchMat.color.set(color.isDark ? '#343a46' : '#b4b7af');
+      st.stitchMat.color.set(color.isDark ? '#323844' : '#cbc9c1');
     }
-    // Tonal dark matte drawstrings matching the reference hoodie on Pitch Black
-    st.cordMat.color.set(color.id === 'black' ? '#363940' : color.isDark ? '#c9ccd2' : '#3a3e46');
+    // Dyed-to-match tonal cotton drawstrings matching floating hoodie studio references
+    st.cordMat.color.set(color.id === 'black' ? '#2b2e35' : displayFabricHex);
 
     if (hasGlb && st.activeGlb) {
       tintGlbGarment(st.activeGlb, {
@@ -1134,9 +989,15 @@ function ThreeStudioStage({
       const cacheKey = `${slotDesign.id}|${slotDesign.assetUrl || 'vec'}|${color.isDark ? 'd' : 'l'}`;
       const cached = st.textureCache.get(cacheKey);
 
-      if (cached) {
-        mat.map = cached;
+      const applyThreadBundle = (bundle) => {
+        mat.map = bundle.map;
+        mat.normalMap = bundle.normalMap;
+        mat.roughnessMap = bundle.roughnessMap;
         mat.needsUpdate = true;
+      };
+
+      if (cached) {
+        applyThreadBundle(cached);
         showPatchNow();
       } else {
         if (teePatch) teePatch.visible = false;
@@ -1144,23 +1005,22 @@ function ThreeStudioStage({
         if (jerseyPatch) jerseyPatch.visible = false;
         if (st.glbDecalMeshes[slotKey]) st.glbDecalMeshes[slotKey].visible = false;
 
-        loadCrispEmbroideryTexture(slotDesign, {
+        buildRaisedEmbroideryMaps(slotDesign, {
           isDarkFabric: color.isDark,
           maxAnisotropy: st.maxAnisotropy,
-        }).then((tex) => {
-          if (!tex) return;
+        }).then((bundle) => {
+          if (!bundle) return;
           if (cancelled) {
-            tex.dispose();
+            bundle.dispose();
             return;
           }
-          if (st.textureCache.size > 24) {
+          if (st.textureCache.size > 18) {
             const firstKey = st.textureCache.keys().next().value;
             st.textureCache.get(firstKey)?.dispose?.();
             st.textureCache.delete(firstKey);
           }
-          st.textureCache.set(cacheKey, tex);
-          mat.map = tex;
-          mat.needsUpdate = true;
+          st.textureCache.set(cacheKey, bundle);
+          applyThreadBundle(bundle);
           showPatchNow();
         });
       }
@@ -1195,13 +1055,20 @@ function ThreeStudioStage({
   }
 
   return (
-    <div className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] relative select-none">
+    <div
+      className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] relative select-none"
+      style={{
+        background:
+          'radial-gradient(ellipse 68% 58% at 50% 44%, #343843 0%, #22252e 46%, #14161c 80%, #0d0f13 100%)',
+      }}
+    >
       <div
         ref={containerRef}
         className={`w-full h-full cursor-grab active:cursor-grabbing ${
           touchRotateUnlocked ? '' : 'max-lg:pointer-events-none'
         }`}
-        aria-label="Interactive 3D dark studio clothing customizer. Drag 360 degrees to orbit, scroll to zoom, or click an embroidery patch to inspect."
+        role="img"
+        aria-label="Interactive 3D charcoal studio clothing customizer. Drag 360 degrees to orbit, scroll to zoom, or click an embroidery patch to inspect."
       />
 
       {glbLoading && (
@@ -1492,7 +1359,10 @@ export function FitVisualizer3D() {
                       : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                   }`}
                 >
-                  {g.shortName}
+                  <span className="sm:hidden">
+                    {g.id === 'jersey' ? 'Jersey' : g.shortName}
+                  </span>
+                  <span className="hidden sm:inline">{g.shortName}</span>
                 </button>
               );
             })}
@@ -1549,6 +1419,21 @@ export function FitVisualizer3D() {
                   <RotateCw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                   <span>Spin</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoSpin(false);
+                    setViewPresetId('front');
+                    setPresetTrigger((n) => n + 1);
+                    setLiveStatus('Reset 3D studio camera to Front view');
+                  }}
+                  aria-label="Reset camera zoom and angle"
+                  title="Reset camera zoom and angle"
+                  className="inline-flex items-center gap-1 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] bg-white/10 text-[#D6D8DD] hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <RotateCcw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
               </div>
 
               {/* Custom UV-Mapped GLB Import Action */}
@@ -1588,49 +1473,51 @@ export function FitVisualizer3D() {
             </div>
 
             {/* 3D WebGL Dark Photography Studio Canvas */}
-            <div className="relative flex-1 flex items-center justify-center">
-              <ThreeStudioStage
-                fit={fit}
-                heightCm={heightCm}
-                weightKg={weightKg}
-                garmentId={garmentId}
-                color={currentColor}
-                activeEmbroiderySlots={activeEmbroiderySlots}
-                cameraPreset={activeCameraPreset}
-                presetTrigger={presetTrigger}
-                autoSpin={autoSpin}
-                customGlbUrl={activeGlbSource?.url || null}
-                customGlbName={activeGlbSource?.name || null}
-                selectedGlbVariant={selectedGlbVariant}
-                onGlbMetaChange={setGlbMeta}
-                onGlbError={(msg) => showToast(msg)}
-                onUserInteract={() => setAutoSpin(false)}
-                onInspectSlot={(slotKey) => {
-                  selectPlacementSlot(slotKey);
-                  setPanelTab('customize');
-                }}
-                onResetFullView={() => setViewPresetId('front')}
-                touchRotateUnlocked={touchRotateUnlocked}
-              />
+            <div className="relative flex-1 flex flex-col">
+              <div className="relative flex-1 flex items-center justify-center">
+                <ThreeStudioStage
+                  fit={fit}
+                  heightCm={heightCm}
+                  weightKg={weightKg}
+                  garmentId={garmentId}
+                  color={currentColor}
+                  activeEmbroiderySlots={activeEmbroiderySlots}
+                  cameraPreset={activeCameraPreset}
+                  presetTrigger={presetTrigger}
+                  autoSpin={autoSpin}
+                  customGlbUrl={activeGlbSource?.url || null}
+                  customGlbName={activeGlbSource?.name || null}
+                  selectedGlbVariant={selectedGlbVariant}
+                  onGlbMetaChange={setGlbMeta}
+                  onGlbError={(msg) => showToast(msg)}
+                  onUserInteract={() => setAutoSpin(false)}
+                  onInspectSlot={(slotKey) => {
+                    selectPlacementSlot(slotKey);
+                    setPanelTab('customize');
+                  }}
+                  onResetFullView={() => setViewPresetId('front')}
+                  touchRotateUnlocked={touchRotateUnlocked}
+                />
 
-              {/* Mobile Scroll-Safe 3D Rotation Unlock Toggle (< lg only) */}
-              <button
-                type="button"
-                onClick={() => setTouchRotateUnlocked((u) => !u)}
-                aria-pressed={touchRotateUnlocked}
-                className={`lg:hidden absolute top-3 right-3 z-20 min-h-[38px] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                  touchRotateUnlocked
-                    ? 'bg-[#1F4BFF] border-[#1F4BFF] text-white'
-                    : 'bg-[#0B0C0E]/88 border-white/25 text-[#F5F5F2]'
-                }`}
-              >
-                <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>{touchRotateUnlocked ? 'Lock page scroll' : 'Tap to rotate 3D'}</span>
-              </button>
+                {/* Mobile Scroll-Safe 3D Rotation Unlock Toggle (< lg only) */}
+                <button
+                  type="button"
+                  onClick={() => setTouchRotateUnlocked((u) => !u)}
+                  aria-pressed={touchRotateUnlocked}
+                  className={`lg:hidden absolute bottom-2.5 right-2.5 sm:bottom-auto sm:top-3 sm:right-3 z-20 min-h-[36px] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    touchRotateUnlocked
+                      ? 'bg-[#1F4BFF] border-[#1F4BFF] text-white'
+                      : 'bg-[#0B0C0E]/88 border-white/25 text-[#F5F5F2]'
+                  }`}
+                >
+                  <RotateCw className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{touchRotateUnlocked ? 'Lock scroll' : 'Rotate 3D'}</span>
+                </button>
+              </div>
 
-              {/* Bottom Studio Telemetry Strip (flex layout prevents overlap on narrow mobile screens) */}
-              <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-                <div className="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-[#0B0C0E]/85 border border-white/15 text-[11px] tnum min-w-0">
+              {/* Studio Telemetry Strip: below canvas on mobile so garment hem & floor shadow stay 100% unobstructed; floating corner pills on >= sm */}
+              <div className="pointer-events-none px-3 py-2 border-t border-white/10 bg-[#0B0C0F] sm:bg-transparent sm:border-t-0 sm:p-0 sm:absolute sm:inset-x-3 sm:bottom-3 flex items-center sm:items-end justify-between gap-2">
+                <div className="sm:px-3 sm:py-2 sm:bg-[#0B0C0E]/85 sm:border sm:border-white/15 text-[11px] tnum min-w-0">
                   <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em] truncate">
                     {glbMeta ? `GLB: ${glbMeta.name}` : 'Studio 3D mesh'}
                   </span>
@@ -1639,7 +1526,7 @@ export function FitVisualizer3D() {
                   </span>
                 </div>
 
-                <div className="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-[#0B0C0E]/85 border border-white/15 text-[11px] text-right tnum shrink-0">
+                <div className="sm:px-3 sm:py-2 sm:bg-[#0B0C0E]/85 sm:border sm:border-white/15 text-[11px] text-right tnum shrink-0">
                   <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em]">
                     Zones ({activeEmbroiderySlots.length})
                   </span>

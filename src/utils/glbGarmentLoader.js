@@ -134,6 +134,9 @@ export async function loadGlbGarment(url, { garmentType = 'hoodie', cottonPBR = 
         if (ribPBR && !mat.normalMap && mat.isMeshStandardMaterial) {
           mat.normalMap = ribPBR.normalMap;
           mat.normalScale = new THREE.Vector2(0.7, 0.7);
+          if (ribPBR.roughnessMap && !mat.roughnessMap) {
+            mat.roughnessMap = ribPBR.roughnessMap;
+          }
           mat.roughness = Math.max(0.86, mat.roughness ?? 0.92);
           mat.metalness = 0.0;
           mat.needsUpdate = true;
@@ -143,6 +146,9 @@ export async function loadGlbGarment(url, { garmentType = 'hoodie', cottonPBR = 
         if (cottonPBR && !mat.normalMap && mat.isMeshStandardMaterial) {
           mat.normalMap = cottonPBR.normalMap;
           mat.normalScale = new THREE.Vector2(0.5, 0.5);
+          if (cottonPBR.roughnessMap && !mat.roughnessMap) {
+            mat.roughnessMap = cottonPBR.roughnessMap;
+          }
           mat.roughness = Math.max(0.86, mat.roughness ?? 0.91);
           mat.metalness = 0.0;
           mat.needsUpdate = true;
@@ -295,13 +301,26 @@ export function buildGlbZoneDecal(loaded, placementId, transform = {}, material 
     return null;
   }
 
-  // Transform ray into world space of loaded.root
+  // Transform ray into world space of loaded.root and raycast strictly against outer fabric meshes
+  // (excluding drawstrings, metal aglets/grommets, and inner cavity liners)
+  const decalTargets = loaded.meshes.filter((mesh) => {
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    return mats.some(
+      (m) =>
+        m &&
+        !loaded.cordMaterials.has(m) &&
+        !loaded.metalMaterials.has(m) &&
+        !loaded.innerMaterials.has(m),
+    );
+  });
+  const targetCandidates = decalTargets.length > 0 ? decalTargets : loaded.meshes;
+
   const invWorld = loaded.root.matrixWorld.clone().invert();
   const worldOrigin = origin.clone().applyMatrix4(loaded.root.matrixWorld);
   const worldDir = dir.clone().transformDirection(loaded.root.matrixWorld).normalize();
 
   const raycaster = new THREE.Raycaster(worldOrigin, worldDir, 0.01, 2.5);
-  const hits = raycaster.intersectObjects(loaded.meshes, false);
+  const hits = raycaster.intersectObjects(targetCandidates, false);
   const hit = hits[0];
   if (!hit || !hit.object || !hit.face) return null;
 

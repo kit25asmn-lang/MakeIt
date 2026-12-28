@@ -394,6 +394,14 @@ function synthesizeRaisedThreadMaps(colorCanvas, maxAnisotropy) {
   const nd = normImg.data;
   const strength = 3.2;
 
+  // Initialize neutral flat normals (128, 128, 255, 255) including 1px perimeter border
+  for (let p = 0; p < nd.length; p += 4) {
+    nd[p] = 128;
+    nd[p + 1] = 128;
+    nd[p + 2] = 255;
+    nd[p + 3] = 255;
+  }
+
   for (let y = 1; y < size - 1; y += 1) {
     for (let x = 1; x < size - 1; x += 1) {
       const tl = height[(y - 1) * size + (x - 1)];

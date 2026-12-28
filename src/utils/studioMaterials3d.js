@@ -128,14 +128,14 @@ export function createHeavyCottonPBRTextures(maxAnisotropy = 8) {
     }
   }
 
-  const normalCanvas = heightFieldToNormalCanvas(height, size, 1.55);
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 0.85);
   if (rCtx && rImg) {
     rCtx.putImageData(rImg, 0, 0);
   }
 
   return {
-    normalMap: configureSeamlessTexture(normalCanvas, 3.6, 3.6, maxAnisotropy, false),
-    roughnessMap: configureSeamlessTexture(roughCanvas, 3.6, 3.6, maxAnisotropy, false),
+    normalMap: configureSeamlessTexture(normalCanvas, 6.5, 6.5, maxAnisotropy, false),
+    roughnessMap: configureSeamlessTexture(roughCanvas, 6.5, 6.5, maxAnisotropy, false),
   };
 }
 
@@ -312,10 +312,11 @@ export function createContactShadowTexture() {
 }
 
 /**
- * Generates a soft elliptical studio ground shadow positioned beneath a standalone
- * floating 3D T-shirt or Hoodie on the minimal studio turntable pedestal.
+ * Generates a soft studio ground contact shadow positioned beneath a standalone
+ * floating 3D garment: a primary elliptical shadow under the waistband/hem plus two soft
+ * ambient shadow pools beneath the hanging left and right hoodie wrist cuffs.
  */
-export function createFloatingGarmentShadowTexture() {
+export function createFloatingGarmentShadowTexture(withCuffShadows = true) {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -325,19 +326,52 @@ export function createFloatingGarmentShadowTexture() {
 
   ctx.clearRect(0, 0, size, size);
 
+  // Broad soft ambient studio shadow pool
   ctx.save();
   ctx.translate(256, 256);
-  ctx.scale(1.18, 0.78);
-  const grad = ctx.createRadialGradient(0, 0, 14, 0, 0, 185);
-  grad.addColorStop(0, 'rgba(0, 0, 0, 0.62)');
-  grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.30)');
-  grad.addColorStop(0.8, 'rgba(0, 0, 0, 0.08)');
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = grad;
+  ctx.scale(1.32, 0.72);
+  const ambient = ctx.createRadialGradient(0, 0, 18, 0, 0, 190);
+  ambient.addColorStop(0, 'rgba(0, 0, 0, 0.56)');
+  ambient.addColorStop(0.45, 'rgba(0, 0, 0, 0.28)');
+  ambient.addColorStop(0.82, 'rgba(0, 0, 0, 0.07)');
+  ambient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = ambient;
   ctx.beginPath();
-  ctx.arc(0, 0, 185, 0, Math.PI * 2);
+  ctx.arc(0, 0, 190, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+
+  // Core floating waistband contact shadow
+  ctx.save();
+  ctx.translate(256, 256);
+  ctx.scale(1.02, 0.56);
+  const core = ctx.createRadialGradient(0, 0, 10, 0, 0, 126);
+  core.addColorStop(0, 'rgba(0, 0, 0, 0.64)');
+  core.addColorStop(0.55, 'rgba(0, 0, 0, 0.25)');
+  core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(0, 0, 126, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Subtle left & right hanging wrist-cuff drop shadows (matches floating hoodie studio reference)
+  if (withCuffShadows) {
+    for (const cx of [98, 414]) {
+      ctx.save();
+      ctx.translate(cx, 266);
+      ctx.scale(0.86, 0.66);
+      const cuff = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
+      cuff.addColorStop(0, 'rgba(0, 0, 0, 0.54)');
+      cuff.addColorStop(0.55, 'rgba(0, 0, 0, 0.20)');
+      cuff.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cuff;
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;

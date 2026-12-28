@@ -957,18 +957,18 @@ export function buildMinimalSneakerGroup(sideSign, upperMat, soleMat) {
 function getTeeSleeveSpec(s) {
   return {
     points: [
-      new THREE.Vector3(s * 0.138, 1.366, -0.005),
-      new THREE.Vector3(s * 0.194, 1.338, -0.006),
-      new THREE.Vector3(s * 0.236, 1.284, -0.006),
-      new THREE.Vector3(s * 0.264, 1.208, -0.006),
-      new THREE.Vector3(s * 0.282, 1.132, -0.006),
+      new THREE.Vector3(s * 0.120, 1.362, -0.005),
+      new THREE.Vector3(s * 0.206, 1.332, -0.006),
+      new THREE.Vector3(s * 0.244, 1.258, -0.005),
+      new THREE.Vector3(s * 0.262, 1.168, -0.002),
+      new THREE.Vector3(s * 0.270, 1.088, 0.002),
     ],
     radii: [
-      { t: 0.0, r: 0.036 },
-      { t: 0.24, r: 0.052 },
-      { t: 0.48, r: 0.060 },
-      { t: 0.76, r: 0.060 },
-      { t: 1.0, r: 0.059 },
+      { t: 0.0, r: 0.038 },
+      { t: 0.24, r: 0.061 },
+      { t: 0.48, r: 0.066 },
+      { t: 0.78, r: 0.065 },
+      { t: 1.0, r: 0.063 },
     ],
     squashZ: 0.94,
   };
@@ -977,24 +977,54 @@ function getTeeSleeveSpec(s) {
 function getHoodieSleeveSpec(s) {
   return {
     points: [
-      new THREE.Vector3(s * 0.132, 1.366, -0.005),
-      new THREE.Vector3(s * 0.214, 1.332, -0.006),
-      new THREE.Vector3(s * 0.268, 1.258, -0.003),
-      new THREE.Vector3(s * 0.308, 1.128, 0.005),
-      new THREE.Vector3(s * 0.338, 0.996, 0.015),
-      new THREE.Vector3(s * 0.354, 0.922, 0.020),
+      new THREE.Vector3(s * 0.122, 1.364, -0.006),
+      new THREE.Vector3(s * 0.214, 1.328, -0.006),
+      new THREE.Vector3(s * 0.260, 1.232, -0.003),
+      new THREE.Vector3(s * 0.282, 1.102, 0.006),
+      new THREE.Vector3(s * 0.284, 0.972, 0.018),
+      new THREE.Vector3(s * 0.276, 0.878, 0.024),
     ],
     radii: [
-      { t: 0.0, r: 0.044 },
-      { t: 0.18, r: 0.062 },
-      { t: 0.34, r: 0.066 },
-      { t: 0.58, r: 0.062 },
-      { t: 0.84, r: 0.059 },
-      { t: 0.94, r: 0.054 },
-      { t: 1.0, r: 0.042 },
+      { t: 0.0, r: 0.042 },
+      { t: 0.20, r: 0.069 },
+      { t: 0.36, r: 0.074 },
+      { t: 0.58, r: 0.070 },
+      { t: 0.84, r: 0.065 },
+      { t: 0.94, r: 0.059 },
+      { t: 1.0, r: 0.044 },
     ],
-    squashZ: 0.94,
+    squashZ: 0.95,
   };
+}
+
+/**
+ * Asymmetric heavy-cotton buckling wave: broad cushioned outward ridges (+1)
+ * paired with sharper tucked inward crease valleys (-1), avoiding corrugated sine-pipe artifacts.
+ */
+function clothFoldWave(phase) {
+  const s = Math.sin(phase);
+  return 1.0 - 2.0 * Math.pow(Math.abs(s), 0.62);
+}
+
+function interpolateTorsoRing(rings, yVal) {
+  if (yVal <= rings[0].y) return rings[0];
+  const last = rings[rings.length - 1];
+  if (yVal >= last.y) return last;
+  for (let i = 0; i < rings.length - 1; i += 1) {
+    const a = rings[i];
+    const b = rings[i + 1];
+    if (yVal >= a.y && yVal <= b.y) {
+      const t = (yVal - a.y) / Math.max(1e-5, b.y - a.y);
+      const sm = t * t * (3 - 2 * t);
+      return {
+        rx: a.rx + (b.rx - a.rx) * sm,
+        rz: a.rz + (b.rz - a.rz) * sm,
+        cz: (a.cz || 0) + ((b.cz || 0) - (a.cz || 0)) * sm,
+        p: (a.p || 2.65) + ((b.p || 2.65) - (a.p || 2.65)) * sm,
+      };
+    }
+  }
+  return last;
 }
 
 function sampleRadiusStops(radiusStops, t) {
@@ -1012,17 +1042,18 @@ function sampleRadiusStops(radiusStops, t) {
 }
 
 /**
- * Upright Sculpted Ghost-Mannequin Hood (matches MakeIt dark photography studio reference):
- *  - Thick double-layered 440 GSM fleece hood with a smooth rounded dome crown (zero tip pinch!)
- *  - Natural side-cheek drape creases catching soft overhead skylight
- *  - Rolled double-fleece front opening rim framing a deep pitch-black recessed hollow interior
+ * Sculpted Double-Lined Heavyweight Hood (matching floating studio hoodie references):
+ *  - Thick double-layered 440 GSM fleece hood with softly crested rounded dome & deep pitch-black hollow cavity
+ *  - Natural side-cheek & collarbone drape creases catching overhead softbox key light
+ *  - Layered draped back-hood collar folds resting organically over the upper back shoulders
+ *  - Rolled double-fleece front opening rim meeting in a crossed V-throat collar join
  */
 function buildUprightSculptedHood(fabricMat, innerDarkMat) {
   const grp = new THREE.Group();
   const stitches = [];
 
-  const segU = 44;
-  const segV = 28;
+  const segU = 56;
+  const segV = 36;
   const positions = [];
   const uvs = [];
   const colors = [];
@@ -1037,54 +1068,70 @@ function buildUprightSculptedHood(fabricMat, innerDarkMat) {
   const rimCurveRight = [];
   const spineStitchPts = [];
 
-  const evalHoodPoint = (u, v, inset = 0) => {
-    // Smooth cosine dome parameterization: v=0 at throat base, v=1 at smoothly rounded dome crown
-    const phi = v * Math.PI * 0.5; // 0 .. PI/2
-    const cosPhi = Math.cos(phi);  // 1 at base -> 0 smoothly at top crown!
-    const sinPhi = Math.sin(phi);  // 0 at base -> 1 at top crown!
+  const evalHoodPoint = (u, v, isInner = false) => {
+    const phi = v * Math.PI * 0.5;
+    const cosPhi = Math.cos(phi);
+    const sinPhi = Math.sin(phi);
 
-    // Smooth oval front face opening that closes gracefully right into the rounded crown arch
-    const faceHalfGap = (0.36 + 0.38 * Math.sin(v * Math.PI * 0.96)) * Math.pow(Math.max(0, cosPhi), 0.55);
+    // Wide sculptural cowl face opening tapering gracefully into the upper hood arch
+    const faceHalfGap =
+      (0.35 + 0.42 * Math.sin(v * Math.PI * 0.95)) * Math.pow(Math.max(0, cosPhi), 0.54);
     const startAng = Math.PI * 0.5 - faceHalfGap;
     const endAng = -Math.PI * 1.5 + faceHalfGap;
     const ang = startAng + u * (endAng - startAng);
+    const cosA = Math.cos(ang);
+    const sinA = Math.sin(ang);
+    const backWeight = clamp01(-sinA);
+    const sideWeight = Math.pow(Math.abs(cosA), 1.6);
 
-    // Smooth semi-ellipsoidal dome height (zero sharp cone peak!)
-    const yBase = 1.438 + 0.278 * Math.pow(sinPhi, 0.88);
-    // Gentle forward brow canopy near upper front of hood
-    const isFrontRim = Math.pow(Math.max(0, Math.sin(ang)), 1.5);
-    const browDip = isFrontRim * bell(v, 0.82, 0.24) * -0.008;
+    // Tall structured streetwear hood height with subtle classic crown crest
+    const crownCrest = bell(u, 0.5, 0.30) * bell(v, 0.94, 0.14) * 0.010;
+    const isFrontRim = Math.pow(Math.max(0, sinA), 1.5);
+    const browDip = isFrontRim * bell(v, 0.84, 0.22) * -0.008;
+    const backDrapeSag = isInner ? 0 : backWeight * bell(v, 0.14, 0.14) * -0.022;
+    const yBase = 1.442 + 0.286 * Math.pow(sinPhi, 0.86) + crownCrest + browDip + backDrapeSag;
 
-    // Cross-section radii: fuller cheeks through mid-head, closing seamlessly along cos(phi)^0.78 dome
-    const domeRadiusCurve = Math.pow(Math.max(0.001, cosPhi), 0.72);
-    const cheekFullness = 1.0 + bell(v, 0.38, 0.32) * 0.14;
-    const collarFlare = smoothstep(0.22, 0.0, v) * 0.014;
-    let rx = (0.106 * domeRadiusCurve * cheekFullness) + collarFlare;
-    let rz = (0.122 * domeRadiusCurve * cheekFullness) + collarFlare * 0.8;
+    // Cross-section radii: generous cushioned cheek volume + smooth shoulder collar base
+    const domeRadiusCurve = Math.pow(Math.max(0.001, cosPhi), 0.70);
+    const cheekFullness = 1.0 + bell(v, 0.36, 0.30) * 0.17;
+    const collarFlare = smoothstep(0.24, 0.0, v) * (0.012 + (isInner ? 0 : backWeight * 0.014));
+    let rx = 0.112 * domeRadiusCurve * cheekFullness + collarFlare;
+    let rz = 0.124 * domeRadiusCurve * cheekFullness + collarFlare * 0.90;
 
-    // Smoothly cap top crown at tiny clean radius without pinching upward
-    rx = Math.max(0.004, rx);
-    rz = Math.max(0.004, rz);
+    let ao = 0.86 + 0.14 * sinPhi;
 
-    const cz = -0.016 - Math.sin(v * Math.PI) * 0.022 + sinPhi * 0.012;
+    if (!isInner) {
+      // Smooth outward-only layered back-hood cowl drape folds (guaranteed outside inner shell!)
+      const crownDamp = smoothstep(0.92, 0.40, v);
+      const backLowerCowl = backWeight * bell(v, 0.14, 0.095) * 0.026;
+      const backMidCowl = backWeight * bell(v, 0.36, 0.105) * 0.017;
+      const backCreaseValley = backWeight * bell(v, 0.25, 0.048) * 0.004;
+      const sideDrape =
+        (0.5 + 0.5 * clothFoldWave(v * Math.PI * 2.0 + cosA * 0.9)) *
+        0.0075 *
+        sideWeight *
+        crownDamp;
 
-    // Gentle side-cheek drape creases (strictly damped to 0 near top crown so crown stays silky-round!)
-    const crownDamp = smoothstep(0.88, 0.45, v);
-    const sideMask = Math.pow(Math.abs(Math.cos(ang)), 2.0);
-    const sideDrape =
-      Math.sin(v * Math.PI * 2.5 + Math.cos(ang) * 1.1) * 0.0036 * sideMask * crownDamp;
-    const neckGather = Math.cos(ang * 5.0) * 0.0026 * smoothstep(0.28, 0.0, v);
+      rx += sideDrape + backLowerCowl * 0.38;
+      rz += sideDrape * 0.8 + backLowerCowl + backMidCowl + backCreaseValley;
 
-    rx = Math.max(0.003, rx - inset * (0.35 + 0.65 * crownDamp) + sideDrape + neckGather);
-    rz = Math.max(0.003, rz - inset * (0.35 + 0.65 * crownDamp) + sideDrape * 0.8 + neckGather);
+      // Soft natural crease shading in fold valleys
+      ao *= 1.0 - backWeight * bell(v, 0.25, 0.052) * 0.22;
+      ao *= 1.0 - backWeight * bell(v, 0.47, 0.055) * 0.14;
+      ao *= 1.0 - sideWeight * bell(v, 0.28, 0.08) * 0.10;
+      ao *= 1.0 - smoothstep(0.16, 0.0, v) * 0.12;
+    } else {
+      // Strictly inset inner dark hood cavity by 18-24 mm so it NEVER pokes through outer white fleece!
+      const insetScale = 0.78;
+      rx = Math.max(0.003, rx * insetScale - 0.006);
+      rz = Math.max(0.003, rz * insetScale - 0.008);
+    }
 
-    const x = Math.cos(ang) * rx;
-    const z = cz + Math.sin(ang) * rz;
-    const y = yBase + browDip - inset * (0.55 * sinPhi + 0.25);
+    const cz = -0.014 - Math.sin(v * Math.PI) * 0.022 + sinPhi * 0.010;
 
-    let ao = 0.82 + 0.18 * sinPhi;
-    if (sideDrape < 0) ao *= 1.0 + sideDrape * 16.0;
-    ao *= 1.0 - smoothstep(0.18, 0.0, v) * 0.16;
+    const x = cosA * rx;
+    const z = cz + sinA * rz + (isInner ? 0.004 : 0);
+    const y = isInner ? Math.max(1.448, yBase - 0.020 * sinPhi - 0.006) : yBase;
 
     return { x, y, z, ao: clamp01(ao) };
   };
@@ -1093,28 +1140,27 @@ function buildUprightSculptedHood(fabricMat, innerDarkMat) {
     const v = j / segV;
     for (let i = 0; i <= segU; i += 1) {
       const u = i / segU;
-      const pOut = evalHoodPoint(u, v, 0.0);
+      const pOut = evalHoodPoint(u, v, false);
       positions.push(pOut.x, pOut.y, pOut.z);
       uvs.push(u * 2.2, v * 1.6);
       colors.push(pOut.ao, pOut.ao, pOut.ao);
 
-      const pIn = evalHoodPoint(u, v, 0.010);
+      const pIn = evalHoodPoint(u, v, true);
       innerPos.push(pIn.x, pIn.y, pIn.z);
       innerUvs.push(u, v);
-      const inAo = 0.04 + (1 - Math.abs(u - 0.5) * 2) * 0.04;
+      const inAo = 0.03 + (1 - Math.abs(u - 0.5) * 2) * 0.03;
       innerColors.push(inAo, inAo, inAo);
     }
 
-    // Stop rim collection at v <= 0.90 so the smooth front arch never kinks or spikes at the crown!
-    if (v <= 0.90) {
-      const leftPt = evalHoodPoint(0.0, v, 0.002);
-      const rightPt = evalHoodPoint(1.0, v, 0.002);
+    if (v <= 0.91) {
+      const leftPt = evalHoodPoint(0.0, v, false);
+      const rightPt = evalHoodPoint(1.0, v, false);
       rimCurveLeft.push(new THREE.Vector3(leftPt.x, leftPt.y, leftPt.z));
       rimCurveRight.push(new THREE.Vector3(rightPt.x, rightPt.y, rightPt.z));
     }
 
-    const spinePt = evalHoodPoint(0.5, v, -0.0010);
-    spineStitchPts.push(new THREE.Vector3(spinePt.x, spinePt.y, spinePt.z));
+    const spinePt = evalHoodPoint(0.5, v, false);
+    spineStitchPts.push(new THREE.Vector3(spinePt.x, spinePt.y, spinePt.z - 0.001));
   }
 
   const cols = segU + 1;
@@ -1151,35 +1197,37 @@ function buildUprightSculptedHood(fabricMat, innerDarkMat) {
   const innerMesh = new THREE.Mesh(innerGeo, innerDarkMat);
   grp.add(innerMesh);
 
-  // Dark inner back wall inside the upright hood for pure obsidian editorial depth
+  // Compact pitch-black inner shadow core strictly contained inside the inner hood shell
   const darkCavityBack = new THREE.Mesh(
-    new THREE.SphereGeometry(0.088, 24, 18),
+    new THREE.SphereGeometry(0.068, 22, 16),
     innerDarkMat,
   );
-  darkCavityBack.scale.set(0.95, 1.28, 0.85);
-  darkCavityBack.position.set(0, 1.560, -0.032);
+  darkCavityBack.scale.set(0.95, 1.32, 0.82);
+  darkCavityBack.position.set(0, 1.565, -0.020);
   grp.add(darkCavityBack);
 
-  // Smooth rounded double-fleece front opening rim hugging the brow cleanly (zero top spike!)
-  const browMid = evalHoodPoint(0.0, 0.94, 0.002);
+  // Thick cushioned double-fleece front opening rim meeting smoothly in a crossed V-neckline
+  const browMid = evalHoodPoint(0.0, 0.945, false);
   const fullRimPts = [
+    new THREE.Vector3(-0.005, 1.434, 0.098),
     ...rimCurveLeft,
-    new THREE.Vector3(0.0, browMid.y + 0.002, browMid.z + 0.006),
+    new THREE.Vector3(0.0, browMid.y + 0.002, browMid.z + 0.005),
     ...rimCurveRight.reverse(),
+    new THREE.Vector3(0.005, 1.434, 0.096),
   ];
   const rimMesh = new THREE.Mesh(
     buildCleanTube(
       fullRimPts,
       [
-        { t: 0.0, r: 0.0110 },
-        { t: 0.25, r: 0.0135 },
-        { t: 0.50, r: 0.0140 },
-        { t: 0.75, r: 0.0135 },
-        { t: 1.0, r: 0.0110 },
+        { t: 0.0, r: 0.0100 },
+        { t: 0.22, r: 0.0138 },
+        { t: 0.50, r: 0.0145 },
+        { t: 0.78, r: 0.0138 },
+        { t: 1.0, r: 0.0100 },
       ],
       {
-        lengthSegments: 44,
-        radialSegments: 14,
+        lengthSegments: 52,
+        radialSegments: 16,
         capStart: true,
         capEnd: true,
         vertexDeform: (_t, _ang, _p, _ca, sa) => ({
@@ -1193,25 +1241,52 @@ function buildUprightSculptedHood(fabricMat, innerDarkMat) {
   rimMesh.receiveShadow = true;
   grp.add(rimMesh);
 
-  // Crossed base throat collar seam band anchoring the upright hood cleanly onto the shoulders
+  // Flush throat & draped back-collar seam band matching torso neck tiltY (-0.013) with zero shoulder step
   const collarBaseRings = [
-    { y: 1.430, rx: 0.128, rz: 0.106, cz: -0.012, p: 2.15, tiltY: -0.016, ao: 0.80 },
-    { y: 1.454, rx: 0.124, rz: 0.106, cz: -0.015, p: 2.10, tiltY: -0.016, ao: 0.94 },
-    { y: 1.470, rx: 0.116, rz: 0.100, cz: -0.016, p: 2.05, tiltY: -0.014, ao: 0.98 },
+    { y: 1.432, rx: 0.128, rz: 0.104, cz: -0.012, p: 2.12, tiltY: -0.013, ao: 0.78 },
+    { y: 1.448, rx: 0.124, rz: 0.108, cz: -0.014, p: 2.08, tiltY: -0.013, ao: 0.94 },
+    { y: 1.464, rx: 0.116, rz: 0.104, cz: -0.015, p: 2.04, tiltY: -0.012, ao: 0.98 },
   ];
-  const collarBaseMesh = new THREE.Mesh(buildSmoothLoft(collarBaseRings, 44), fabricMat);
+  const collarBaseMesh = new THREE.Mesh(
+    buildSmoothLoft(collarBaseRings, 48, {
+      vertexDeform: (_x, y, _z, theta) => {
+        const backMask = Math.pow(clamp01(-Math.sin(theta)), 1.6);
+        const backCowlLip = backMask * bell(y, 1.442, 0.018) * 0.018;
+        const backSag = backMask * -0.022 * smoothstep(1.46, 1.432, y);
+        return {
+          dr: backCowlLip,
+          dy: backSag,
+          ao: 1.0 - backMask * smoothstep(1.442, 1.432, y) * 0.16,
+        };
+      },
+    }),
+    fabricMat,
+  );
   collarBaseMesh.castShadow = true;
   collarBaseMesh.receiveShadow = true;
   grp.add(collarBaseMesh);
 
-  stitches.push(buildStitchPipe(spineStitchPts, 0.0011, 20));
+  stitches.push(buildStitchPipe(spineStitchPts, 0.0011, 22));
 
   return { group: grp, stitches };
 }
 
 // ================= 5. TAILORED BOXY OVERSIZED 280 GSM T-SHIRT =================
 
-export const TEE_TORSO_SURFACE = { rx: 0.205, rz: 0.118, p: 2.75 };
+export const TEE_TORSO_SURFACE = { rx: 0.209, rz: 0.120, p: 2.72 };
+
+const TEE_TORSO_RINGS = [
+  { y: 0.792, rx: 0.208, rz: 0.120, cz: 0.0, p: 2.74, ao: 0.92 },
+  { y: 0.860, rx: 0.207, rz: 0.119, cz: 0.0, p: 2.74, ao: 0.98 },
+  { y: 0.960, rx: 0.207, rz: 0.119, cz: 0.0, p: 2.72, ao: 1.0 },
+  { y: 1.100, rx: 0.209, rz: 0.120, cz: 0.0, p: 2.72, ao: 1.0 },
+  { y: 1.260, rx: 0.213, rz: 0.121, cz: 0.0, p: 2.68, ao: 1.0 },
+  { y: 1.345, rx: 0.212, rz: 0.118, cz: -0.001, p: 2.62, ao: 0.99 },
+  { y: 1.390, rx: 0.196, rz: 0.110, cz: -0.003, p: 2.46, tiltY: -0.005, ao: 0.99 },
+  { y: 1.420, rx: 0.160, rz: 0.094, cz: -0.004, p: 2.28, tiltY: -0.011, ao: 0.98 },
+  { y: 1.442, rx: 0.118, rz: 0.080, cz: -0.005, p: 2.10, tiltY: -0.018, ao: 0.94 },
+  { y: 1.454, rx: 0.086, rz: 0.072, cz: -0.006, p: 2.00, tiltY: -0.023, ao: 0.84 },
+];
 
 export function buildOversizedTeeGroup(
   fabricMat,
@@ -1223,35 +1298,27 @@ export function buildOversizedTeeGroup(
   const group = new THREE.Group();
   const stitchBatch = [];
 
-  // Structured boxy 280 GSM tee torso with gentle lower-hem gravity drape
-  const torsoRings = [
-    { y: 0.792, rx: 0.207, rz: 0.119, cz: 0.0, p: 2.75, ao: 0.92 },
-    { y: 0.860, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 0.98 },
-    { y: 0.960, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.100, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.260, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.340, rx: 0.206, rz: 0.116, cz: -0.001, p: 2.70, ao: 0.99 },
-    { y: 1.385, rx: 0.200, rz: 0.110, cz: -0.002, p: 2.55, tiltY: -0.004, ao: 0.99 },
-    { y: 1.418, rx: 0.166, rz: 0.094, cz: -0.004, p: 2.30, tiltY: -0.010, ao: 0.98 },
-    { y: 1.442, rx: 0.120, rz: 0.080, cz: -0.005, p: 2.12, tiltY: -0.018, ao: 0.94 },
-    { y: 1.454, rx: 0.086, rz: 0.072, cz: -0.006, p: 2.00, tiltY: -0.023, ao: 0.84 },
-  ];
+  // Structured boxy 280 GSM tee torso with natural drop-shoulder drape & underarm tension creases
   const torsoMesh = new THREE.Mesh(
-    buildSmoothLoft(torsoRings, 60, {
+    buildSmoothLoft(TEE_TORSO_RINGS, 68, {
       uvScaleX: 2.4,
       uvScaleY: 2.4,
       vertexDeform: (_x, y, _z, theta) => {
         let dr = 0;
         let ao = 1.0;
-        const sideMask = Math.pow(Math.abs(Math.cos(theta)), 2.2);
-        // Gentle vertical gravity drape near bottom hem (strictly away from chest/back embroidery!)
-        const lowerBand = smoothstep(1.00, 0.80, y);
-        const drape = Math.sin(theta * 5.0 + 0.4) * 0.0028 * lowerBand * (0.25 + 0.75 * sideMask);
-        // Subtle armpit shadow AO
-        const armpit = bell(y, 1.28, 0.06) * Math.pow(Math.abs(Math.cos(theta)), 5.0);
-        dr += drape;
-        if (drape < 0) ao *= 1.0 + drape * 24.0;
-        ao *= 1.0 - armpit * 0.15;
+        const sideMask = smoothstep(0.32, 0.92, Math.abs(Math.cos(theta)));
+        const lowerBand = smoothstep(1.04, 0.79, y);
+        const drape =
+          (Math.sin(theta * 5.0 + 0.4) * 0.0036 + Math.cos(theta * 8.0 - 0.6) * 0.0018) *
+          lowerBand *
+          (0.22 + 0.78 * sideMask);
+        const armpitBand = bell(y, 1.255, 0.072) * Math.pow(Math.abs(Math.cos(theta)), 2.8);
+        const armpitCrease =
+          Math.sin((y - 1.25) * 30.0 + Math.abs(Math.sin(theta)) * 2.4) * 0.0034 * armpitBand;
+        dr += drape + armpitCrease;
+        if (drape < 0) ao *= 1.0 + drape * 26.0;
+        if (armpitCrease < 0) ao *= 1.0 + armpitCrease * 24.0;
+        ao *= 1.0 - armpitBand * 0.16;
         return { dr, ao };
       },
     }),
@@ -1375,8 +1442,8 @@ export function buildOversizedTeeGroup(
     group.add(innerSleeve);
 
     // Flush drop-shoulder coverstitch ring sampled directly on the tee sleeve surface (0 mm floating)
-    const teeSeamPts = sampleTubeRingPoints(sleevePts, 0.0568, 0.36, 0.94, 20);
-    stitchBatch.push(buildStitchPipe(teeSeamPts, 0.0009, 20, true));
+    const teeSeamPts = sampleTubeRingPoints(sleevePts, 0.0628, 0.24, 0.94, 22);
+    stitchBatch.push(buildStitchPipe(teeSeamPts, 0.0009, 22, true));
   }
 
   const mergedTeeStitches = mergeBatch(stitchBatch);
@@ -1407,31 +1474,18 @@ export function buildFootballJerseyGroup(
   const stitchBatch = [];
 
   // Structured boxy athletic jersey torso with clean V-neck dip at the front center (theta = PI/2)
-  const torsoRings = [
-    { y: 0.792, rx: 0.207, rz: 0.119, cz: 0.0, p: 2.75, ao: 0.92 },
-    { y: 0.860, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 0.98 },
-    { y: 0.960, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.100, rx: 0.205, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.260, rx: 0.206, rz: 0.118, cz: 0.0, p: 2.75, ao: 1.0 },
-    { y: 1.340, rx: 0.206, rz: 0.116, cz: -0.001, p: 2.70, ao: 0.99 },
-    { y: 1.385, rx: 0.200, rz: 0.110, cz: -0.002, p: 2.55, tiltY: -0.004, ao: 0.99 },
-    { y: 1.418, rx: 0.166, rz: 0.094, cz: -0.004, p: 2.30, tiltY: -0.010, ao: 0.98 },
-    { y: 1.442, rx: 0.120, rz: 0.080, cz: -0.005, p: 2.12, tiltY: -0.018, ao: 0.94 },
-    { y: 1.454, rx: 0.088, rz: 0.074, cz: -0.006, p: 2.00, tiltY: -0.023, ao: 0.86 },
-  ];
-
   const torsoMesh = new THREE.Mesh(
-    buildSmoothLoft(torsoRings, 64, {
+    buildSmoothLoft(TEE_TORSO_RINGS, 68, {
       uvScaleX: 2.2,
       uvScaleY: 2.2,
       vertexDeform: (_x, y, _z, theta) => {
         let dr = 0;
         let dy = 0;
         let ao = 1.0;
-        const sideMask = Math.pow(Math.abs(Math.cos(theta)), 2.2);
-        const lowerBand = smoothstep(0.98, 0.80, y);
-        const drape = Math.sin(theta * 5.0 + 0.3) * 0.0024 * lowerBand * (0.25 + 0.75 * sideMask);
-        const armpit = bell(y, 1.28, 0.06) * Math.pow(Math.abs(Math.cos(theta)), 5.0);
+        const sideMask = smoothstep(0.32, 0.92, Math.abs(Math.cos(theta)));
+        const lowerBand = smoothstep(1.02, 0.80, y);
+        const drape = Math.sin(theta * 5.0 + 0.3) * 0.0030 * lowerBand * (0.22 + 0.78 * sideMask);
+        const armpit = bell(y, 1.255, 0.07) * Math.pow(Math.abs(Math.cos(theta)), 3.0);
 
         // Athletic V-neck scoop along front neckline (sin(theta) > 0.35 near top of torso)
         const frontArc = clamp01((Math.sin(theta) - 0.15) / 0.85);
@@ -1576,9 +1630,9 @@ export function buildFootballJerseyGroup(
       buildCleanTube(
         [cuffStartPt, cuffMidPt, cuffEndPt],
         [
-          { t: 0.0, r: 0.0615 },
-          { t: 0.5, r: 0.0612 },
-          { t: 1.0, r: 0.0604 },
+          { t: 0.0, r: 0.0652 },
+          { t: 0.5, r: 0.0646 },
+          { t: 1.0, r: 0.0636 },
         ],
         {
           lengthSegments: 10,
@@ -1604,8 +1658,8 @@ export function buildFootballJerseyGroup(
       buildCleanTube(
         sleevePts.slice(2),
         [
-          { t: 0.0, r: 0.055 },
-          { t: 1.0, r: 0.054 },
+          { t: 0.0, r: 0.058 },
+          { t: 1.0, r: 0.057 },
         ],
         {
           lengthSegments: 10,
@@ -1621,8 +1675,8 @@ export function buildFootballJerseyGroup(
     group.add(innerSleeve);
 
     // Flush drop-shoulder armhole coverstitch ring
-    const seamPts = sampleTubeRingPoints(sleevePts, 0.0568, 0.36, 0.94, 20);
-    stitchBatch.push(buildStitchPipe(seamPts, 0.0009, 20, true));
+    const seamPts = sampleTubeRingPoints(sleevePts, 0.0628, 0.24, 0.94, 22);
+    stitchBatch.push(buildStitchPipe(seamPts, 0.0009, 22, true));
   }
 
   const mergedStitches = mergeBatch(stitchBatch);
@@ -1635,58 +1689,82 @@ export function buildFootballJerseyGroup(
 
 // ================= 6. PREMIUM HEAVYWEIGHT 440 GSM STREETWEAR HOODIE =================
 
-export const HOODIE_TORSO_SURFACE = { rx: 0.216, rz: 0.126, p: 2.70 };
+export const HOODIE_TORSO_SURFACE = { rx: 0.218, rz: 0.128, p: 2.66 };
+
+const HOODIE_TORSO_RINGS = [
+  { y: 0.856, rx: 0.198, rz: 0.118, cz: 0.0, p: 2.68, ao: 0.72 },
+  { y: 0.874, rx: 0.214, rz: 0.130, cz: 0.0, p: 2.68, ao: 0.88 },
+  { y: 0.915, rx: 0.216, rz: 0.131, cz: 0.0, p: 2.68, ao: 0.97 },
+  { y: 0.985, rx: 0.214, rz: 0.128, cz: 0.0, p: 2.68, ao: 1.0 },
+  { y: 1.080, rx: 0.216, rz: 0.128, cz: 0.0, p: 2.68, ao: 1.0 },
+  { y: 1.190, rx: 0.219, rz: 0.129, cz: 0.0, p: 2.66, ao: 1.0 },
+  { y: 1.290, rx: 0.223, rz: 0.128, cz: -0.001, p: 2.62, ao: 0.99 },
+  { y: 1.355, rx: 0.220, rz: 0.122, cz: -0.002, p: 2.52, ao: 0.98 },
+  { y: 1.396, rx: 0.198, rz: 0.112, cz: -0.004, p: 2.38, tiltY: -0.005, ao: 0.96 },
+  { y: 1.426, rx: 0.160, rz: 0.098, cz: -0.007, p: 2.22, tiltY: -0.009, ao: 0.92 },
+  { y: 1.448, rx: 0.122, rz: 0.088, cz: -0.010, p: 2.10, tiltY: -0.013, ao: 0.84 },
+  { y: 1.462, rx: 0.096, rz: 0.082, cz: -0.012, p: 2.02, tiltY: -0.015, ao: 0.78 },
+];
 
 /**
- * Tailored kangaroo pocket with sculpted raised fabric body, angled side-entry welts,
- * recessed dark pocket openings, and perimeter twin-row coverstitch coordinates.
+ * Tailored kangaroo pocket with sculpted raised fabric body, prominent double-stitched
+ * angled side-entry welts, soft lower gravity pouch folds, and recessed dark pocket openings.
  */
-function buildTailoredKangarooPocket(fabricMat, innerDarkMat) {
+function buildTailoredKangarooPocket(fabricMat, innerLinerMat) {
   const grp = new THREE.Group();
   const stitchBatch = [];
 
-  const cols = 28;
-  const rows = 14;
+  const cols = 38;
+  const rows = 22;
   const positions = [];
   const uvs = [];
   const colors = [];
   const indices = [];
 
-  const { rx, rz, p } = HOODIE_TORSO_SURFACE;
-
   const evalPocketPoint = (u, v, extraOffset = 0) => {
-    const y = 0.872 + v * 0.184; // y = 0.872 .. 1.056
-    // Match the hoodie torso's subtle blouson overhang near y = 0.90 so pocket sits 100% flush
-    const blousonBump = bell(y, 0.902, 0.048);
-    const localRx = rx + 0.0048 * blousonBump;
-    const localRz = rz + 0.0042 * blousonBump;
-    // Classic streetwear kangaroo trapezoid: wide base narrowing smoothly toward angled hand openings
-    const halfAngle = 0.66 - v * 0.21;
+    const y = 0.864 + v * 0.202; // y = 0.864 .. 1.066
+    const ring = interpolateTorsoRing(HOODIE_TORSO_RINGS, y);
+    // Classic streetwear kangaroo trapezoid: broad base narrowing smoothly along slanted side welts
+    const halfAngle = 0.64 - v * 0.22;
     const theta = Math.PI / 2 + (0.5 - u) * 2 * halfAngle;
-    const surf = sampleSuperellipse(theta, localRx, localRz, p);
+    const surf = sampleSuperellipse(theta, ring.rx, ring.rz, ring.p);
 
     const sideBevel = Math.sin(u * Math.PI);
-    const topEdge = smoothstep(1.0, 0.86, v);
-    const bottomEdge = smoothstep(0.0, 0.09, v);
-    // Crisp 9.5 mm heavyweight fleece pocket body + gentle folded side welt crest
-    const weltCrest = (bell(u, 0.06, 0.045) + bell(u, 0.94, 0.045)) * 0.0024 * topEdge;
-    const subtleCenterDrape = Math.sin(u * Math.PI * 3.0) * 0.0012 * sideBevel * (1 - v);
-    const offset =
-      0.0022 +
-      0.0085 * Math.pow(sideBevel, 0.35) * (0.28 + 0.72 * bottomEdge * (0.35 + 0.65 * topEdge)) +
-      weltCrest +
-      subtleCenterDrape +
-      extraOffset;
+    const topEdge = smoothstep(1.0, 0.88, v);
+    const bottomEdge = smoothstep(0.0, 0.08, v);
 
-    // Baked AO along bottom waistband join, top sewn seam & recessed edges
-    const edgeAo = 0.78 + 0.22 * (Math.pow(sideBevel, 0.35) * bottomEdge);
-    const topAo = 1.0 - bell(v, 0.98, 0.04) * 0.14;
-    const ao = clamp01(edgeAo * topAo);
+    // Distinct raised double-needle slanted side-entry welt bands (matches Studio Hoodie Reference 2!)
+    const weltBand =
+      (bell(u, 0.055, 0.036) + bell(u, 0.945, 0.036)) * 0.0038 * smoothstep(1.0, 0.90, v);
+    const weltInnerGroove =
+      (bell(u, 0.105, 0.018) + bell(u, 0.895, 0.018)) * -0.0014 * smoothstep(0.96, 0.10, v);
+
+    // Soft organic gravity pouch folds billowing near the lower belly above the waistband seam
+    const pouchZone = bell(v, 0.22, 0.19) * Math.pow(sideBevel, 0.6);
+    const pouchDrape =
+      (bell(u, 0.30, 0.13) * 0.0046 +
+        bell(u, 0.72, 0.14) * 0.0042 -
+        bell(u, 0.51, 0.10) * 0.0024 +
+        bell(u, 0.16, 0.08) * -0.0020) *
+      pouchZone;
+
+    const baseBody =
+      0.0020 +
+      0.0098 * Math.pow(sideBevel, 0.32) * (0.26 + 0.74 * bottomEdge * (0.34 + 0.66 * topEdge));
+    const offset = baseBody + weltBand + weltInnerGroove + pouchDrape + extraOffset;
+
+    const dy = pouchZone * (bell(u, 0.30, 0.14) + bell(u, 0.72, 0.14)) * -0.0035;
+
+    const edgeAo = 0.74 + 0.26 * (Math.pow(sideBevel, 0.34) * bottomEdge);
+    const topAo = 1.0 - bell(v, 0.98, 0.04) * 0.15;
+    const foldAo = pouchDrape < 0 ? 1.0 + pouchDrape * 36.0 : 1.0;
+    const grooveAo = 1.0 + weltInnerGroove * 45.0;
+    const ao = clamp01(edgeAo * topAo * foldAo * grooveAo);
 
     return {
       x: surf.x + surf.nx * offset,
-      y,
-      z: surf.z + surf.nz * offset,
+      y: y + dy,
+      z: ring.cz + surf.z + surf.nz * offset,
       ao,
     };
   };
@@ -1697,7 +1775,7 @@ function buildTailoredKangarooPocket(fabricMat, innerDarkMat) {
       const u = c / cols;
       const pt = evalPocketPoint(u, v);
       positions.push(pt.x, pt.y, pt.z);
-      uvs.push(u * 1.4, v * 0.8);
+      uvs.push(u * 1.4, v * 0.85);
       colors.push(pt.ao, pt.ao, pt.ao);
     }
   }
@@ -1725,61 +1803,60 @@ function buildTailoredKangarooPocket(fabricMat, innerDarkMat) {
   pocketMesh.receiveShadow = true;
   grp.add(pocketMesh);
 
-  // Dark recessed angled side hand-entry pocket slits (true 3D opening depth on left & right!)
-  for (const uSide of [0.015, 0.985]) {
+  // Tonal recessed side hand-entry shadow tucked strictly behind the pocket welt (never jet-black on Off-White!)
+  for (const uSide of [0.025, 0.975]) {
     const slitPts = [];
-    for (let k = 0; k <= 8; k += 1) {
-      const v = 0.08 + (k / 8) * 0.86;
-      const p3 = evalPocketPoint(uSide, v, -0.0018);
+    for (let k = 0; k <= 10; k += 1) {
+      const v = 0.08 + (k / 10) * 0.84;
+      const p3 = evalPocketPoint(uSide, v, -0.0036);
       slitPts.push(new THREE.Vector3(p3.x, p3.y, p3.z));
     }
     const slitMesh = new THREE.Mesh(
       buildCleanTube(
         slitPts,
         [
-          { t: 0.0, r: 0.0032 },
-          { t: 0.5, r: 0.0046 },
-          { t: 1.0, r: 0.0030 },
+          { t: 0.0, r: 0.0022 },
+          { t: 0.5, r: 0.0032 },
+          { t: 1.0, r: 0.0022 },
         ],
         { lengthSegments: 10, radialSegments: 6, capStart: true, capEnd: true },
       ),
-      innerDarkMat,
+      innerLinerMat,
     );
     grp.add(slitMesh);
   }
 
   // Twin-row double-needle coverstitch along top horizontal seam & angled side entry welts!
-  for (const vRow of [0.96, 0.925]) {
+  for (const vRow of [0.965, 0.930]) {
     const topPts = [];
-    for (let k = 0; k <= 12; k += 1) {
-      const u = 0.03 + (k / 12) * 0.94;
-      const p3 = evalPocketPoint(u, vRow, 0.0012);
+    for (let k = 0; k <= 14; k += 1) {
+      const u = 0.03 + (k / 14) * 0.94;
+      const p3 = evalPocketPoint(u, vRow, 0.0011);
       topPts.push(new THREE.Vector3(p3.x, p3.y, p3.z));
     }
-    stitchBatch.push(buildStitchPipe(topPts, 0.0011, 14));
+    stitchBatch.push(buildStitchPipe(topPts, 0.0010, 16));
   }
-  for (const uWelt of [0.055, 0.085, 0.915, 0.945]) {
+  for (const uWelt of [0.045, 0.088, 0.912, 0.955]) {
     const sidePts = [];
-    for (let k = 0; k <= 10; k += 1) {
-      const v = 0.05 + (k / 10) * 0.90;
-      const p3 = evalPocketPoint(uWelt, v, 0.0013);
+    for (let k = 0; k <= 12; k += 1) {
+      const v = 0.05 + (k / 12) * 0.90;
+      const p3 = evalPocketPoint(uWelt, v, 0.0012);
       sidePts.push(new THREE.Vector3(p3.x, p3.y, p3.z));
     }
-    stitchBatch.push(buildStitchPipe(sidePts, 0.0011, 12));
+    stitchBatch.push(buildStitchPipe(sidePts, 0.0010, 14));
   }
 
   return { group: grp, stitches: stitchBatch };
 }
 
 /**
- * Builds the upgraded 440 GSM Heavyweight Streetwear Hoodie:
- *  - Natural blouson overhang & soft vertical gather folds above the elastic ribbed waistband
- *  - Thick double-lined structured hood with rolled outer lip, crossed front collar, creased back fold & center seam
- *  - Metal grommet eyelets, thick braided drawstrings & metallic aglets
- *  - Drop-shoulder sleeves with subtle elbow drape, cuff blouson stacking & thick 2x2 ribbed cuffs
- *  - Thick 2x2 ribbed waistband with seam groove & underside thickness
- *  - Tailored kangaroo pocket with recessed dark side openings & twin-row coverstitching
- *  - Merged garment construction stitching (1 draw call!)
+ * Builds the upgraded 440 GSM Heavyweight Streetwear Hoodie matching floating studio references:
+ *  - Tailored drop-shoulder torso with underarm tension creases & broad lower-flank blouson folds
+ *  - Double-lined cowl hood with pitch-black recessed cavity AND layered draped back-hood folds
+ *  - Relaxed downward-hanging drop-shoulder sleeves with stacked cushioned forearm compression folds
+ *  - Fitted 2x2 vertical ribbed cuffs & waistband with crisp seam grooves
+ *  - Sculpted kangaroo pocket with twin-needle side welts & gravity pouch drape
+ *  - Straight parallel hanging drawstrings with cylindrical aglets & merged coverstitching
  */
 export function buildHeavyweightHoodieGroup(
   fabricMat,
@@ -1794,57 +1871,72 @@ export function buildHeavyweightHoodieGroup(
   const group = new THREE.Group();
   const stitchBatch = [];
 
-  // 1. Heavyweight 440 GSM Fleece Torso with Blouson Overhang & Natural Gravity Folds
-  //    (Chest & Back embroidery panels stay mathematically clean so decals sit 100% flush!)
-  const torsoRings = [
-    { y: 0.858, rx: 0.207, rz: 0.120, cz: 0.0, p: 2.70, ao: 0.76 }, // Tucked into ribbed waistband seam
-    { y: 0.874, rx: 0.219, rz: 0.130, cz: 0.0, p: 2.70, ao: 0.88 }, // Natural heavyweight blouson overhang (+7 mm)
-    { y: 0.908, rx: 0.221, rz: 0.130, cz: 0.0, p: 2.70, ao: 0.97 },
-    { y: 0.960, rx: 0.217, rz: 0.127, cz: 0.0, p: 2.70, ao: 1.0 },
-    { y: 1.040, rx: 0.216, rz: 0.126, cz: 0.0, p: 2.70, ao: 1.0 },
-    { y: 1.150, rx: 0.216, rz: 0.126, cz: 0.0, p: 2.70, ao: 1.0 },
-    { y: 1.260, rx: 0.216, rz: 0.126, cz: 0.0, p: 2.70, ao: 1.0 },
-    { y: 1.340, rx: 0.215, rz: 0.123, cz: -0.001, p: 2.65, ao: 0.98 },
-    { y: 1.388, rx: 0.208, rz: 0.116, cz: -0.003, p: 2.52, tiltY: -0.004, ao: 0.96 },
-    { y: 1.422, rx: 0.172, rz: 0.100, cz: -0.005, p: 2.28, tiltY: -0.009, ao: 0.92 },
-    { y: 1.446, rx: 0.128, rz: 0.086, cz: -0.008, p: 2.10, tiltY: -0.013, ao: 0.84 },
-    { y: 1.460, rx: 0.094, rz: 0.080, cz: -0.010, p: 2.00, tiltY: -0.016, ao: 0.78 },
-  ];
-
+  // 1. Heavyweight 440 GSM Fleece Torso with Sculptural Underarm & Lower-Flank Drape
   const torsoMesh = new THREE.Mesh(
-    buildSmoothLoft(torsoRings, 64, {
+    buildSmoothLoft(HOODIE_TORSO_RINGS, 76, {
       uvScaleX: 2.5,
       uvScaleY: 2.5,
       vertexDeform: (_x, y, _z, theta) => {
         let dr = 0;
         let ao = 1.0;
 
-        // Protect center chest & back embroidery zone from displacement (|sin(theta)| high, y in 1.04..1.34)
-        const sideWeight = smoothstep(0.25, 0.85, Math.abs(Math.cos(theta)));
-        const lowerBlousonBand = bell(y, 0.915, 0.065);
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const absCos = Math.abs(cosT);
 
-        // Gentle vertical blouson gather folds where heavy fleece meets the elastic waistband
+        // Protect chest & upper-back embroidery zones so conformal decals sit 100% flush
+        const frontChestProtect =
+          smoothstep(0.32, 0.72, sinT) *
+          smoothstep(1.05, 1.12, y) *
+          smoothstep(1.36, 1.30, y) *
+          smoothstep(0.72, 0.42, absCos);
+        const backPrintProtect =
+          smoothstep(0.30, 0.72, -sinT) *
+          smoothstep(1.01, 1.08, y) *
+          smoothstep(1.35, 1.29, y) *
+          smoothstep(0.72, 0.44, absCos);
+        const freeMask = 1.0 - Math.max(frontChestProtect, backPrintProtect) * 0.92;
+
+        // Broad cushioned lower-flank & back waistband blouson folds (matches Reference 1 & 2!)
+        const sideFlankWeight = smoothstep(0.24, 0.88, absCos);
+        const backLowerWeight = clamp01(-sinT) * 0.75;
+        const blousonBand = bell(y, 0.915, 0.072);
         const gatherFolds =
-          (Math.sin(theta * 6.0 + 0.5) * 0.0052 + Math.cos(theta * 10.0) * 0.0024) *
-          lowerBlousonBand *
-          (0.35 + 0.65 * sideWeight);
+          (clothFoldWave(theta * 3.0 + 0.45) * 0.0062 + Math.sin(theta * 5.0 - 0.8) * 0.0028) *
+          blousonBand *
+          Math.max(sideFlankWeight, backLowerWeight) *
+          freeMask;
 
-        // Rich natural diagonal drape creases under drop-shoulder armholes (matches reference hoodie!)
-        const armpitBand = bell(y, 1.245, 0.085) * Math.pow(Math.abs(Math.cos(theta)), 2.6);
-        const armpitFold =
-          Math.sin((y - 1.24) * 32.0 + Math.abs(Math.sin(theta)) * 2.8) * 0.0046 * armpitBand;
+        // Sculptural diagonal underarm & chest-flank tension fold (signature studio hoodie shadow pocket!)
+        const armpitZone = bell(y, 1.235, 0.088) * Math.pow(absCos, 2.1);
+        const armpitCrease =
+          (clothFoldWave((y - 1.235) * 15.0 + Math.abs(sinT) * 2.2) * 0.0068 -
+            bell(y, 1.245, 0.036) * 0.0038) *
+          armpitZone *
+          freeMask;
 
-        // Soft vertical side-body drape flowing from chest down to hem
-        const bodySideDrape =
-          Math.sin(theta * 4.0 - y * 5.0) * 0.0026 * sideWeight * smoothstep(1.32, 0.94, y);
+        // Long soft vertical side-seam gravity drape flowing down the ribs
+        const ribDrape =
+          Math.sin(theta * 4.0 - y * 4.2) *
+          0.0038 *
+          sideFlankWeight *
+          smoothstep(1.30, 0.93, y) *
+          smoothstep(0.855, 0.92, y) *
+          freeMask;
 
-        dr += gatherFolds + armpitFold + bodySideDrape;
-        if (gatherFolds < 0) ao *= 1.0 + gatherFolds * 28.0;
-        if (armpitFold < 0) ao *= 1.0 + armpitFold * 26.0;
-        if (bodySideDrape < 0) ao *= 1.0 + bodySideDrape * 18.0;
-        ao *= 1.0 - armpitBand * 0.15;
+        // Soft triangular drop shadow cast onto upper back by the overhanging draped hood collar!
+        const backHoodShadow =
+          Math.pow(clamp01(-sinT), 2.2) *
+          bell(y, 1.355, 0.065) *
+          (1.0 - absCos * 0.8);
 
-        return { dr, ao: Math.max(0.68, Math.min(1.02, ao)) };
+        dr += gatherFolds + armpitCrease + ribDrape;
+        if (gatherFolds < 0) ao *= 1.0 + gatherFolds * 30.0;
+        if (armpitCrease < 0) ao *= 1.0 + armpitCrease * 32.0;
+        if (ribDrape < 0) ao *= 1.0 + ribDrape * 20.0;
+        ao *= 1.0 - armpitZone * 0.18 - backHoodShadow * 0.28;
+
+        return { dr, ao: Math.max(0.58, Math.min(1.02, ao)) };
       },
     }),
     fabricMat,
@@ -1853,25 +1945,28 @@ export function buildHeavyweightHoodieGroup(
   torsoMesh.receiveShadow = true;
   group.add(torsoMesh);
 
-  // 2. Thick 2x2 Ribbed Elastic Waistband with Seam Groove & Rolled Bottom Edge
+  // 2. Fitted 2x2 Ribbed Elastic Waistband with Crisp Seam Groove & Rolled Bottom Edge
   const hemRings = [
-    { y: 0.794, rx: 0.194, rz: 0.112, p: 2.65, ao: 0.76 }, // Rolled inner bottom lip
-    { y: 0.798, rx: 0.199, rz: 0.116, p: 2.65, ao: 0.94 },
-    { y: 0.830, rx: 0.205, rz: 0.119, p: 2.68, ao: 1.0 },
-    { y: 0.856, rx: 0.207, rz: 0.120, p: 2.70, ao: 0.88 },
-    { y: 0.863, rx: 0.204, rz: 0.118, p: 2.70, ao: 0.74 }, // Crisp seam recess under blouson
+    { y: 0.794, rx: 0.188, rz: 0.110, p: 2.65, ao: 0.74 },
+    { y: 0.799, rx: 0.193, rz: 0.114, p: 2.65, ao: 0.95 },
+    { y: 0.830, rx: 0.197, rz: 0.117, p: 2.68, ao: 1.0 },
+    { y: 0.855, rx: 0.199, rz: 0.118, p: 2.68, ao: 0.86 },
+    { y: 0.862, rx: 0.196, rz: 0.116, p: 2.68, ao: 0.70 },
   ];
-  const hemMesh = new THREE.Mesh(buildSmoothLoft(hemRings, 56, { uvScaleX: 3.0, uvScaleY: 0.8 }), ribMat);
+  const hemMesh = new THREE.Mesh(
+    buildSmoothLoft(hemRings, 60, { uvScaleX: 3.2, uvScaleY: 0.8 }),
+    ribMat,
+  );
   hemMesh.castShadow = true;
   hemMesh.receiveShadow = true;
   group.add(hemMesh);
 
-  // Recessed hollow ghost-mannequin waistband interior cavity (clean solid underside when orbiting low)
+  // Recessed hollow ghost-mannequin waistband interior cavity
   const hoodieHemInterior = new THREE.Mesh(
     buildSmoothLoft(
       [
-        { y: 0.794, rx: 0.194, rz: 0.112, p: 2.65, ao: 0.72 },
-        { y: 0.858, rx: 0.186, rz: 0.106, p: 2.60, ao: 0.40 },
+        { y: 0.794, rx: 0.188, rz: 0.110, p: 2.65, ao: 0.72 },
+        { y: 0.858, rx: 0.180, rz: 0.104, p: 2.60, ao: 0.38 },
       ],
       44,
       { capTop: true, capBottom: false },
@@ -1882,22 +1977,22 @@ export function buildHeavyweightHoodieGroup(
 
   // Coverstitch line along waistband top seam
   const wbSeamPts = [];
-  for (let i = 0; i < 40; i += 1) {
-    const th = (i / 40) * Math.PI * 2;
-    const pt = sampleSuperellipse(th, 0.214, 0.125, 2.70);
-    wbSeamPts.push(new THREE.Vector3(pt.x, 0.864, pt.z));
+  for (let i = 0; i < 44; i += 1) {
+    const th = (i / 44) * Math.PI * 2;
+    const pt = sampleSuperellipse(th, 0.204, 0.121, 2.68);
+    wbSeamPts.push(new THREE.Vector3(pt.x, 0.863, pt.z));
   }
-  stitchBatch.push(buildStitchPipe(wbSeamPts, 0.0012, 40, true));
+  stitchBatch.push(buildStitchPipe(wbSeamPts, 0.0011, 44, true));
 
-  // 3. Realistic Drop-Shoulder Sleeves with Pronounced Elbow Drape, Cuff Blouson Stacking & 2x2 Ribbed Cuffs
+  // 3. Relaxed Hanging Drop-Shoulder Sleeves with Stacked Cushioned Forearm Folds & Fitted Ribbed Cuffs
   for (const s of [-1, 1]) {
     const hoodieSleeveSpec = getHoodieSleeveSpec(s);
     const sleevePts = hoodieSleeveSpec.points;
     const sleeveRadii = hoodieSleeveSpec.radii;
 
     const sleeveGeo = buildCleanTube(sleevePts, sleeveRadii, {
-      lengthSegments: 42,
-      radialSegments: 30,
+      lengthSegments: 54,
+      radialSegments: 36,
       capStart: false,
       capEnd: false,
       squashZ: hoodieSleeveSpec.squashZ,
@@ -1907,35 +2002,43 @@ export function buildHeavyweightHoodieGroup(
         let dr = 0;
         let ao = 1.0;
 
-        // Natural inner-sleeve shadow facing torso
+        // Inner sleeve facing torso: slight natural flattening + soft contact shadow AO
         const inner = clamp01(-s * ca);
-        ao *= 1.0 - inner * 0.16;
+        dr -= inner * smoothstep(0.18, 0.45, t) * 0.0045;
+        ao *= 1.0 - inner * 0.20;
 
-        // Keep upper-outer sleeve embroidery zone (t ~ 0.25..0.50, outer face) smooth & distortion-free
-        const patchProtect = bell(t, 0.36, 0.13) * smoothstep(0.35, 0.85, s * ca);
+        // Keep upper-outer sleeve embroidery zone (t ~ 0.22..0.44, outer face) smooth & distortion-free
+        const patchProtect = bell(t, 0.33, 0.13) * smoothstep(0.30, 0.85, s * ca);
 
-        // Rich diagonal elbow drape folds (low-frequency sculptural diagonal crease instead of tight rings)
-        const elbowBand = bell(t, 0.58, 0.095) * (1 - patchProtect * 0.8);
-        const elbowWave =
-          (Math.sin((t - 0.58) * Math.PI * 2 * 5.5 + sa * 1.8 - s * ca * 1.4) * 0.0044 +
-            Math.cos((t - 0.54) * Math.PI * 2 * 3.5 + s * ca * 1.2) * 0.0020) *
-          elbowBand;
-        dr += elbowWave;
-        if (elbowWave < 0) ao *= 1.0 + elbowWave * 28.0;
+        // Upper inner-armpit diagonal drape crease near drop-shoulder join
+        const upperArmCrease =
+          clothFoldWave((t - 0.22) * 18.0 + sa * 1.4) *
+          0.0038 *
+          bell(t, 0.24, 0.08) *
+          (0.35 + 0.65 * inner) *
+          (1.0 - patchProtect);
 
-        // Soft organic cuff blouson stacking folds right above ribbed wrist cuff
-        const stackBand = bell(t, 0.87, 0.082);
-        const stackRipples =
-          Math.sin((t - 0.87) * Math.PI * 2 * 6.5 + s * ca * 1.65 + sa * 1.15) *
-          0.0042 *
-          stackBand;
-        dr += stackRipples;
-        if (stackRipples < 0) ao *= 1.0 + stackRipples * 24.0;
+        // Stacked heavy-fleece elbow & forearm compression folds (matches Reference 1 & Reference 2!)
+        const forearmEnvelope =
+          smoothstep(0.40, 0.54, t) * smoothstep(0.99, 0.90, t) * (1.0 - patchProtect);
+        const foldPhase = (t - 0.46) * Math.PI * 8.4 + s * ca * 0.90 + sa * 0.70;
+        const primaryStack = clothFoldWave(foldPhase) * 0.0108 * forearmEnvelope;
+        const secondaryAsym =
+          Math.sin((t - 0.50) * Math.PI * 5.2 - sa * 1.2) * 0.0038 * forearmEnvelope;
 
-        // Crisp seam AO shadow right where sleeve meets cuff
-        ao *= 1.0 - smoothstep(0.94, 1.0, t) * 0.24;
+        // Cushioned blouson overhang puff right above the fitted wrist cuff (t ~ 0.91..0.97)
+        const cuffBlouson = bell(t, 0.935, 0.038) * 0.0062;
 
-        return { dr, ao: Math.max(0.68, Math.min(1.02, ao)) };
+        dr += upperArmCrease + primaryStack + secondaryAsym + cuffBlouson;
+        if (upperArmCrease < 0) ao *= 1.0 + upperArmCrease * 28.0;
+        if (primaryStack + secondaryAsym < 0) {
+          ao *= 1.0 + (primaryStack + secondaryAsym) * 26.0;
+        }
+
+        // Crisp seam AO shadow where sleeve tucks into the fitted ribbed cuff
+        ao *= 1.0 - smoothstep(0.94, 1.0, t) * 0.26;
+
+        return { dr, ao: Math.max(0.58, Math.min(1.03, ao)) };
       },
     });
     const sleeveMesh = new THREE.Mesh(sleeveGeo, fabricMat);
@@ -1943,31 +2046,31 @@ export function buildHeavyweightHoodieGroup(
     sleeveMesh.receiveShadow = true;
     group.add(sleeveMesh);
 
-    // Thick 2x2 Ribbed Wrist Cuff aligned cleanly to angled sleeve end
+    // Fitted Cylindrical 2x2 Ribbed Wrist Cuff hanging nearly vertically at the wrist
     const cuffPts = [
-      new THREE.Vector3(s * 0.354, 0.924, 0.020),
-      new THREE.Vector3(s * 0.360, 0.894, 0.022),
-      new THREE.Vector3(s * 0.364, 0.868, 0.024),
+      new THREE.Vector3(s * 0.276, 0.880, 0.024),
+      new THREE.Vector3(s * 0.274, 0.848, 0.026),
+      new THREE.Vector3(s * 0.273, 0.818, 0.028),
     ];
     const cuffMesh = new THREE.Mesh(
       buildCleanTube(
         cuffPts,
         [
-          { t: 0.0, r: 0.043 },
-          { t: 0.15, r: 0.044 },
-          { t: 0.88, r: 0.038 },
-          { t: 1.0, r: 0.035 },
+          { t: 0.0, r: 0.0445 },
+          { t: 0.16, r: 0.0452 },
+          { t: 0.86, r: 0.0415 },
+          { t: 1.0, r: 0.0390 },
         ],
         {
-          lengthSegments: 10,
-          radialSegments: 26,
+          lengthSegments: 12,
+          radialSegments: 28,
           capStart: false,
           capEnd: false,
-          squashZ: 0.94,
+          squashZ: 0.95,
           uvScaleU: 1.8,
-          uvScaleV: 0.7,
+          uvScaleV: 0.75,
           vertexDeform: (t) => ({
-            ao: 1.0 - smoothstep(0.20, 0.0, t) * 0.20 - smoothstep(0.88, 1.0, t) * 0.12,
+            ao: 1.0 - smoothstep(0.20, 0.0, t) * 0.22 - smoothstep(0.86, 1.0, t) * 0.14,
           }),
         },
       ),
@@ -1981,46 +2084,46 @@ export function buildHeavyweightHoodieGroup(
     const innerCuff = new THREE.Mesh(
       buildCleanTube(
         [
-          new THREE.Vector3(s * 0.346, 0.942, 0.016),
-          new THREE.Vector3(s * 0.354, 0.920, 0.020),
-          new THREE.Vector3(s * 0.364, 0.868, 0.024),
+          new THREE.Vector3(s * 0.277, 0.900, 0.022),
+          new THREE.Vector3(s * 0.275, 0.868, 0.025),
+          new THREE.Vector3(s * 0.273, 0.819, 0.028),
         ],
         [
-          { t: 0.0, r: 0.035 },
-          { t: 0.5, r: 0.035 },
-          { t: 1.0, r: 0.032 },
+          { t: 0.0, r: 0.036 },
+          { t: 0.5, r: 0.036 },
+          { t: 1.0, r: 0.034 },
         ],
         {
           lengthSegments: 8,
           radialSegments: 20,
           capStart: true,
           capEnd: false,
-          squashZ: 0.94,
-          vertexDeform: (t) => ({ ao: 0.18 + t * 0.26 }),
+          squashZ: 0.95,
+          vertexDeform: (t) => ({ ao: 0.14 + t * 0.22 }),
         },
       ),
       innerDarkMat,
     );
     group.add(innerCuff);
 
-    // Flush drop-shoulder armhole coverstitch ring sampled directly on the sleeve surface (0 mm floating)
-    const hoodieSeamPts = sampleTubeRingPoints(sleevePts, 0.0642, 0.24, 0.94, 20);
-    stitchBatch.push(buildStitchPipe(hoodieSeamPts, 0.00095, 20, true));
+    // Flush drop-shoulder armhole coverstitch ring sampled directly on the sleeve surface
+    const hoodieSeamPts = sampleTubeRingPoints(sleevePts, 0.0718, 0.20, 0.95, 24);
+    stitchBatch.push(buildStitchPipe(hoodieSeamPts, 0.00095, 24, true));
 
     // Wrist cuff seam topstitch ring
-    const cuffRingPts = sampleTubeRingPoints(cuffPts, 0.0454, 0.08, 0.94, 16);
-    stitchBatch.push(buildStitchPipe(cuffRingPts, 0.0009, 16, true));
+    const cuffRingPts = sampleTubeRingPoints(cuffPts, 0.0462, 0.08, 0.95, 18);
+    stitchBatch.push(buildStitchPipe(cuffRingPts, 0.0009, 18, true));
   }
 
-  // 4. Tailored Kangaroo Pocket with Recessed Side Openings & Twin-Row Stitching
+  // 4. Tailored Kangaroo Pocket with Twin-Needle Side Welts & Gravity Pouch Folds
   const { group: pocketGrp, stitches: pocketStitches } = buildTailoredKangarooPocket(
     fabricMat,
-    innerDarkMat,
+    innerLinerMat,
   );
   group.add(pocketGrp);
   stitchBatch.push(...pocketStitches);
 
-  // 5. Upright Sculpted Double-Lined Ghost-Mannequin Hood (matches dark photography studio reference)
+  // 5. Sculpted Double-Lined Cowl Hood with Layered Draped Back Collar Folds
   const { group: uprightHoodGrp, stitches: hoodStitches } = buildUprightSculptedHood(
     fabricMat,
     innerDarkMat,
@@ -2028,36 +2131,45 @@ export function buildHeavyweightHoodieGroup(
   group.add(uprightHoodGrp);
   stitchBatch.push(...hoodStitches);
 
-  // 6. Metallic Grommet Eyelets + Straight Hanging Heavyweight Drawstrings + Metallic Aglets
+  // 6. Subtle Woven Neck Label inside Throat Base
+  if (neckLabelMat) {
+    const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.036, 0.019), neckLabelMat);
+    labelMesh.position.set(0, 1.430, -0.072);
+    labelMesh.rotation.x = 0.08;
+    group.add(labelMesh);
+  }
+
+  // 7. Grommet Eyelets + Straight Gravity-Hanging Braided Drawstrings + Sleek Cylindrical Aglets
   for (const s of [-1, 1]) {
-    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0017, 8, 16), metalMat);
-    grommet.position.set(s * 0.032, 1.448, 0.095);
-    grommet.rotation.y = s * 0.18;
-    grommet.rotation.x = 0.18;
+    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0050, 0.0016, 8, 16), metalMat);
+    grommet.position.set(s * 0.034, 1.440, 0.098);
+    grommet.rotation.y = s * 0.16;
+    grommet.rotation.x = 0.16;
     group.add(grommet);
 
     const cordPts = [
-      new THREE.Vector3(s * 0.032, 1.448, 0.094),
-      new THREE.Vector3(s * 0.034, 1.396, 0.118),
-      new THREE.Vector3(s * 0.035, 1.335, 0.128),
-      new THREE.Vector3(s * 0.034, 1.258, 0.129),
+      new THREE.Vector3(s * 0.034, 1.440, 0.098),
+      new THREE.Vector3(s * 0.036, 1.388, 0.124),
+      new THREE.Vector3(s * 0.036, 1.305, 0.133),
+      new THREE.Vector3(s * 0.036, 1.202, 0.134),
     ];
     const cordMesh = new THREE.Mesh(
       buildCleanTube(
         cordPts,
         [
           { t: 0.0, r: 0.0038 },
-          { t: 1.0, r: 0.0036 },
+          { t: 0.92, r: 0.0037 },
+          { t: 1.0, r: 0.0032 },
         ],
-        { lengthSegments: 16, radialSegments: 10, capStart: true, capEnd: true },
+        { lengthSegments: 18, radialSegments: 10, capStart: true, capEnd: true },
       ),
       cordMat,
     );
     cordMesh.castShadow = true;
     group.add(cordMesh);
 
-    const aglet = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0040, 0.017, 12), metalMat);
-    aglet.position.set(s * 0.034, 1.249, 0.129);
+    const aglet = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0031, 0.022, 12), metalMat);
+    aglet.position.set(s * 0.036, 1.190, 0.134);
     aglet.castShadow = true;
     group.add(aglet);
   }
@@ -2077,24 +2189,24 @@ export function buildHeavyweightHoodieGroup(
 
 const PATCH_SPECS = {
   tshirt: {
-    'left-chest': { mode: 'torso', yCenter: 1.284, widthM: 0.088, isBack: false, xCenter: 0.086 },
+    'left-chest': { mode: 'torso', yCenter: 1.284, widthM: 0.088, isBack: false, xCenter: 0.088 },
     'center-chest': { mode: 'torso', yCenter: 1.195, widthM: 0.185, isBack: false, xCenter: 0.0 },
     'back-print': { mode: 'torso', yCenter: 1.195, widthM: 0.240, isBack: true, xCenter: 0.0 },
-    'left-sleeve': { mode: 'sleeve', sideSign: 1, tCenter: 0.62, widthM: 0.074 },
-    'right-sleeve': { mode: 'sleeve', sideSign: -1, tCenter: 0.62, widthM: 0.074 },
+    'left-sleeve': { mode: 'sleeve', sideSign: 1, tCenter: 0.58, widthM: 0.074 },
+    'right-sleeve': { mode: 'sleeve', sideSign: -1, tCenter: 0.58, widthM: 0.074 },
   },
   hoodie: {
-    'left-chest': { mode: 'torso', yCenter: 1.284, widthM: 0.090, isBack: false, xCenter: 0.092 },
+    'left-chest': { mode: 'torso', yCenter: 1.284, widthM: 0.090, isBack: false, xCenter: 0.094 },
     'center-chest': { mode: 'torso', yCenter: 1.210, widthM: 0.180, isBack: false, xCenter: 0.0 },
-    'back-print': { mode: 'torso', yCenter: 1.185, widthM: 0.242, isBack: true, xCenter: 0.0 },
-    'left-sleeve': { mode: 'sleeve', sideSign: 1, tCenter: 0.38, widthM: 0.080 },
-    'right-sleeve': { mode: 'sleeve', sideSign: -1, tCenter: 0.38, widthM: 0.080 },
+    'back-print': { mode: 'torso', yCenter: 1.168, widthM: 0.242, isBack: true, xCenter: 0.0 },
+    'left-sleeve': { mode: 'sleeve', sideSign: 1, tCenter: 0.34, widthM: 0.080 },
+    'right-sleeve': { mode: 'sleeve', sideSign: -1, tCenter: 0.34, widthM: 0.080 },
   },
 };
 
 export function buildConformalPatchGeometry(garmentId, placementId, transformOrWidthMm = null) {
   const isHoodie = garmentId === 'hoodie';
-  const surf = isHoodie ? HOODIE_TORSO_SURFACE : TEE_TORSO_SURFACE;
+  const torsoRings = isHoodie ? HOODIE_TORSO_RINGS : TEE_TORSO_RINGS;
   const spec = (PATCH_SPECS[isHoodie ? 'hoodie' : 'tshirt'])[placementId];
   if (!spec) return null;
 
@@ -2190,14 +2302,15 @@ export function buildConformalPatchGeometry(garmentId, placementId, transformOrW
         const localX = dx0 * cosR - dy0 * sinR;
         const localY = dx0 * sinR + dy0 * cosR;
 
-        const y = Math.max(0.89, Math.min(1.39, centerY + localY));
+        const y = Math.max(0.89, Math.min(1.375, centerY + localY));
         const x = spec.isBack ? centerX - localX : centerX + localX;
+        const surf = interpolateTorsoRing(torsoRings, y);
 
         const xRatio = Math.max(-0.94, Math.min(0.94, x / surf.rx));
         const zAbs =
           surf.rz *
           Math.pow(Math.max(0.0001, 1.0 - Math.pow(Math.abs(xRatio), surf.p)), 1.0 / surf.p);
-        const z = spec.isBack ? -zAbs : zAbs;
+        const z = surf.cz + (spec.isBack ? -zAbs : zAbs);
 
         const dFdx = (surf.p / surf.rx) * Math.sign(xRatio) * Math.pow(Math.abs(xRatio), surf.p - 1);
         const zRatio = zAbs / surf.rz;

@@ -1,28 +1,36 @@
-# MakeIt 3D Studio Mannequin & Garment Assets
+# MakeIt 3D Studio Floating Garment Assets (`public/models/`)
 
-`makeit-studio-mannequin.glb` is loaded automatically by `src/components/FitVisualizer3D.jsx` via Three.js `GLTFLoader`.
+The MakeIt 3D Clothing Customizer (`src/components/FitVisualizer3D.jsx` + `src/utils/glbGarmentLoader.js`) supports both built-in sculpted studio garments and production cloth-simulated binary glTF 2.0 (`.glb`) garments exported from **CLO3D**, **Marvelous Designer**, or **Blender**.
 
-## Regenerating the Sculpted Studio GLB
-Run from the project root:
-```powershell
-backend\.venv\Scripts\python.exe scripts\build_studio_glb.py
+## 1. Dropping in Licensed Production `.glb` Garments
+
+Place your `.glb` garment files in `public/models/` and set their paths in `public/models/manifest.json`:
+
+```json
+{
+  "models": {
+    "hoodie": "/models/hoodie.glb",
+    "tshirt": "/models/tshirt.glb",
+    "jersey": "/models/jersey.glb"
+  }
+}
 ```
 
-## Replacing with a Custom Blender / Sketchfab `.glb`
-You can drop in any custom binary glTF 2.0 model at `public/models/makeit-studio-mannequin.glb` (aligned Y-up, floor at `y = 0`, standing height ~`1.76 m`, facing `+Z`) using these mesh names:
+You can also test any `.glb` or `.gltf` file live in the browser without editing code by clicking **Import .GLB** or dragging and dropping the `.glb` onto the 3D Studio stage.
 
-| Mesh Name | Role & Material |
-| :--- | :--- |
-| `Mannequin_Body` | Matte clay / studio-resin mannequin head, neck, torso core, arms & hands |
-| `Pants` | Relaxed streetwear trousers (heavyweight matte twill) |
-| `Sneakers_Sole` | Contoured vulcanized rubber outsole |
-| `Sneakers_Upper` | Matte tumbled-leather sneaker upper |
-| `Oversized_Tee` | 280 GSM oversized boxy T-shirt (receives projected embroidery decals) |
-| `Tee_Collar` | Heavyweight ribbed crewneck collar |
-| `Heavyweight_Hoodie` | 440 GSM draped hoodie body, sleeves & hood (receives projected embroidery decals) |
-| `Hoodie_Pocket` | Curved kangaroo pocket |
-| `Hoodie_Rib` | Ribbed waist hem & sleeve cuffs |
-| `Hoodie_Drawstrings` | Braided cotton drawstrings |
-| `Hoodie_Aglets` | Brushed metallic drawstring aglets |
+## 2. Authoring Specification for External `.glb` Garments
 
-Embroidery placements (`left-chest`, `center-chest`, `back-print`) are projected directly onto `Oversized_Tee` and `Heavyweight_Hoodie` using `DecalGeometry`, so custom replacement meshes receive crisp raised-thread embroidery automatically.
+- **Scale & Orientation:** Export in **meters**, **Y-up**, facing **+Z** (floating ghost-mannequin pose, no human mannequin limbs). The loader auto-normalizes pivot and scale (`~0.90 m` height for hoodies, `~0.68 m` for tees/jerseys).
+- **Geometry Budget:** `25,000` to `75,000` triangles per garment (`< 3 MB` compressed with Draco or Meshopt) for fast 60 FPS mobile WebGL performance.
+- **UV Mapping:** Clean, non-overlapping `TEXCOORD_0` (`0..1`) islands across Front Torso, Back Torso, Left Sleeve, Right Sleeve, Hood, and Kangaroo Pocket, with baked normal/AO maps (`<= 2048x2048` WebP or KTX2).
+- **Material Name Contract:** Name materials clearly so live colorway dyeing and PBR cotton/rib textures bind automatically:
+  - `Fabric` (or `Body`, `Fleece`, `Cotton`, `Hoodie`, `TShirt`, `Jersey`) — primary garment body, hood, sleeves, pocket
+  - `Ribbing` (or `Rib`, `Cuff`, `Waistband`, `Collar`) — 2x2 ribbed cuffs, hem, and collar
+  - `Drawstring` (or `Cord`, `Lace`) — hoodie cords
+  - `Hardware` (or `Metal`, `Grommet`, `Aglet`) — eyelets and cord tips
+  - `Inner` (or `Lining`, `Interior`) — recessed hood/neck interior
+- **Variants (Optional):** `KHR_materials_variants` is detected automatically and surfaced as variant buttons below the 3D viewport.
+- **Optimization Command:** Keep configurable material slots distinct when optimizing:
+  ```bash
+  gltf-transform optimize input.glb output.glb --compress meshopt --palette false --join false
+  ```
