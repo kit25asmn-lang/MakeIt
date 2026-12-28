@@ -19,6 +19,7 @@ import {
 } from '../data/garments';
 import { PLACEMENT_LAYOUT } from './GarmentPreview';
 import { EmbroideryArtwork } from './EmbroideryArtwork';
+import { VisualDesignPicker } from './VisualDesignPicker';
 
 const GARMENT_OPTIONS = [
   { id: 'hoodie', label: 'Heavyweight Hoodie' },
@@ -68,13 +69,6 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
   const fileInputRef = useRef(null);
   const formPanelRef = useRef(null);
 
-  const designOptions = useMemo(() => {
-    return manageableDesigns.map((d) => ({
-      id: d.id,
-      label: `${d.name} (${d.category}, ${d.id})`,
-    }));
-  }, [manageableDesigns]);
-
   const hoodieCount = useMemo(
     () => allPremadeProducts.filter((p) => p.garmentId === 'hoodie').length,
     [allPremadeProducts],
@@ -83,12 +77,17 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
     () => allPremadeProducts.filter((p) => p.garmentId === 'tshirt').length,
     [allPremadeProducts],
   );
+  const jerseyCount = useMemo(
+    () => allPremadeProducts.filter((p) => p.garmentId === 'jersey').length,
+    [allPremadeProducts],
+  );
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allPremadeProducts.filter((p) => {
       if (filterScope === 'hoodie' && p.garmentId !== 'hoodie') return false;
       if (filterScope === 'tshirt' && p.garmentId !== 'tshirt') return false;
+      if (filterScope === 'jersey' && p.garmentId !== 'jersey') return false;
       if (filterScope === 'custom' && !p.isCustom) return false;
       if (!q) return true;
       return (
@@ -518,63 +517,45 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
               />
             </div>
 
-            {/* 3 Embroidery Slot Pickers */}
-            <div className="p-3.5 rounded-md bg-[#F7F7F5] border border-[#D4D7D1] space-y-2.5">
-              <p className="text-xs font-bold text-black">Stitched embroidery placements</p>
-              <div>
-                <label htmlFor="pm-left" className="block text-[11px] font-semibold text-[#4B4F56] mb-1">
-                  Left chest
-                </label>
-                <select
-                  id="pm-left"
-                  value={leftChestId}
-                  onChange={(e) => setLeftChestId(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded border border-[#D4D7D1] bg-white text-xs text-black"
-                >
-                  <option value="">None (empty)</option>
-                  {designOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+            {/* 3 Visual Embroidery Slot Pickers with Thumbnails & Search */}
+            <div className="p-3.5 rounded-md bg-[#F7F7F5] border border-[#D4D7D1] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-black">Stitched embroidery placements</p>
+                <span className="text-[10px] text-[#4B4F56]">Search & preview thumbnails</span>
               </div>
-              <div>
-                <label htmlFor="pm-center" className="block text-[11px] font-semibold text-[#4B4F56] mb-1">
-                  Center chest
-                </label>
-                <select
-                  id="pm-center"
-                  value={centerChestId}
-                  onChange={(e) => setCenterChestId(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded border border-[#D4D7D1] bg-white text-xs text-black"
-                >
-                  <option value="">None (empty)</option>
-                  {designOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="pm-back" className="block text-[11px] font-semibold text-[#4B4F56] mb-1">
-                  Back print
-                </label>
-                <select
-                  id="pm-back"
-                  value={backPrintId}
-                  onChange={(e) => setBackPrintId(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded border border-[#D4D7D1] bg-white text-xs text-black"
-                >
-                  <option value="">None (empty)</option>
-                  {designOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+
+              <VisualDesignPicker
+                id="pm-left"
+                label="Left chest"
+                designs={manageableDesigns}
+                value={leftChestId}
+                onChange={(nextId) => {
+                  setLeftChestId(nextId);
+                  if (nextId) setPreviewSide('front');
+                }}
+              />
+
+              <VisualDesignPicker
+                id="pm-center"
+                label="Center chest"
+                designs={manageableDesigns}
+                value={centerChestId}
+                onChange={(nextId) => {
+                  setCenterChestId(nextId);
+                  if (nextId) setPreviewSide('front');
+                }}
+              />
+
+              <VisualDesignPicker
+                id="pm-back"
+                label="Back print"
+                designs={manageableDesigns}
+                value={backPrintId}
+                onChange={(nextId) => {
+                  setBackPrintId(nextId);
+                  if (nextId) setPreviewSide('back');
+                }}
+              />
             </div>
 
             {/* Optional Custom Product Photo */}
@@ -684,6 +665,7 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                 { id: 'all', label: `All (${allPremadeProducts.length})` },
                 { id: 'hoodie', label: `Hoodies (${hoodieCount})` },
                 { id: 'tshirt', label: `T-shirts (${tshirtCount})` },
+                { id: 'jersey', label: `Jerseys (${jerseyCount})` },
                 { id: 'custom', label: `Added by you (${customPremadeProducts.length})` },
               ].map((tab) => (
                 <button
@@ -712,9 +694,21 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                   product.priceOverrideNpr != null && Number(product.priceOverrideNpr) > 0
                     ? Math.round(Number(product.priceOverrideNpr))
                     : computeMultiSlotPrice(product.garmentId, product.slotDesigns, storeSettings);
-                const activeSlotCount = ['left-chest', 'center-chest', 'back-print'].filter((k) =>
-                  Boolean(product.slotDesigns?.[k]),
-                ).length;
+                const activeDesignList = ['left-chest', 'center-chest', 'back-print']
+                  .map((k) => {
+                    const idVal = product.slotDesigns?.[k];
+                    if (!idVal) return null;
+                    const resolved = resolveDesign(idVal);
+                    return resolved ? { slotKey: k, design: resolved } : null;
+                  })
+                  .filter(Boolean);
+                const activeSlotCount = activeDesignList.length;
+                const garmentLabel =
+                  product.garmentId === 'hoodie'
+                    ? 'Hoodie'
+                    : product.garmentId === 'jersey'
+                    ? 'Jersey'
+                    : 'T-Shirt';
 
                 return (
                   <li
@@ -757,11 +751,26 @@ export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#4B4F56] tnum mt-0.5">
-                          {product.garmentId === 'hoodie' ? 'Hoodie' : 'T-Shirt'} · {c.name} ·{' '}
-                          <span className="font-semibold text-black">{formatNPR(price)}</span> ·{' '}
-                          {activeSlotCount} {activeSlotCount === 1 ? 'stitch' : 'stitches'}
-                        </p>
+                        <div className="flex items-center flex-wrap gap-2 mt-1">
+                          <p className="text-xs text-[#4B4F56] tnum">
+                            {garmentLabel} · {c.name} ·{' '}
+                            <span className="font-semibold text-black">{formatNPR(price)}</span> ·{' '}
+                            {activeSlotCount} {activeSlotCount === 1 ? 'stitch' : 'stitches'}
+                          </p>
+                          {activeDesignList.length > 0 && (
+                            <div className="flex items-center gap-1">
+                              {activeDesignList.map(({ slotKey, design: d }) => (
+                                <span
+                                  key={slotKey}
+                                  title={`${slotKey.replace('-', ' ')}: ${d.name}`}
+                                  className="w-6 h-6 rounded-xs bg-[#14171F] border border-black/20 p-0.5 inline-flex items-center justify-center shrink-0 overflow-hidden"
+                                >
+                                  <EmbroideryArtwork design={d} withRelief={false} />
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
 

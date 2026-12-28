@@ -259,3 +259,29 @@ input[type="range"].fit-slider::-moz-range-thumb {
   color: #F5F5F2;
   border-color: #2D323E;
 }
+
+/* Viewport-aware popover styling for VisualDesignPicker (progressive Anchor Positioning) */
+[popover].visual-design-popover {
+  padding: 0;
+  width: min(92vw, 26rem);
+  max-height: min(75vh, 28rem);
+}
+
+[popover].visual-design-popover::backdrop {
+  background: rgba(11, 12, 14, 0.35);
+}
+
+@supports (position-area: block-end) {
+  [popover].visual-design-popover {
+    inset: auto;
+    margin: 6px 0;
+    width: max(anchor-size(width), 19rem);
+    max-width: min(94vw, 28rem);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  [popover].visual-design-popover::backdrop {
+    background: transparent;
+  }
+}

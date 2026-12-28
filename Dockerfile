@@ -58,13 +58,13 @@ COPY tools/lilo/engine/tsconfig.json ./tools/lilo/engine/tsconfig.json
 COPY backend ./backend
 COPY --from=frontend-builder /build/dist ./dist
 
-# Pre-compile @lilo/engine bundle and pre-cache lightweight u2netp (~4.7 MB) outside volume mount
+# Pre-compile @lilo/engine bundle and pre-cache free high-accuracy silueta (~43 MB) outside volume mount
 ENV REMBG_HOME=/opt/rembg_models \
-    REMBG_MODEL=u2netp \
+    REMBG_MODEL=silueta \
     MAX_REMBG_EDGE=1024
 RUN mkdir -p /opt/rembg_models \
     && node backend/workers/lilo_bridge.mjs --list-threads > /dev/null \
-    && python -c "import rembg; rembg.new_session('u2netp')"
+    && python -c "import rembg; rembg.new_session('silueta')"
 
 # Prepare private storage directories (mount a persistent volume at /app/backend/storage on Railway/Render)
 RUN mkdir -p \

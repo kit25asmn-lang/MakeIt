@@ -558,6 +558,7 @@ function EmbroideryArtworkComponent({
       <img
         src={design.assetUrl}
         alt={design.name}
+        loading="lazy"
         decoding="async"
         className={`${className} object-contain ${withRelief ? 'embroidery-relief' : ''}`}
       />

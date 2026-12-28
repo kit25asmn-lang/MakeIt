@@ -55,6 +55,7 @@ export function AiEmbroideryStudio() {
   const [errorMsg, setErrorMsg] = useState('');
 
   // Background removal refinement options
+  const [bgMode, setBgMode] = useState('auto'); // 'auto' | 'solid' | 'ai'
   const [alphaMatting, setAlphaMatting] = useState(false);
   const [edgeCleanup, setEdgeCleanup] = useState(true);
   const [trimMargins, setTrimMargins] = useState(true);
@@ -69,14 +70,14 @@ export function AiEmbroideryStudio() {
   const hoopsMap = backendHoops || DEFAULT_HOOPS;
   const activeHoop = hoopsMap[activeSlot] || DEFAULT_HOOPS['left-chest'];
   const [widthMm, setWidthMm] = useState(activeHoop.default_width_mm);
-  const [maxColors, setMaxColors] = useState(6);
-  const [engineChoice, setEngineChoice] = useState('lilo');
+  const [maxColors, setMaxColors] = useState(8);
+  const [engineChoice, setEngineChoice] = useState('pro');
   const inkstitchAvailable = Boolean(backendTools?.inkstitch_bin);
 
-  // If server does not have Ink/Stitch binary (e.g. Linux cloud deployment), keep Lilo active
+  // If server does not have Ink/Stitch binary (e.g. Linux cloud deployment), keep Pro AI active
   useEffect(() => {
     if (!inkstitchAvailable && engineChoice === 'inkstitch') {
-      setEngineChoice('lilo');
+      setEngineChoice('pro');
     }
   }, [inkstitchAvailable, engineChoice]);
 
@@ -161,15 +162,16 @@ export function AiEmbroideryStudio() {
       setPreviewVer(ver);
       syncAiDesignToSlot(uploaded, { targetSlot: activeSlot, previewStage: 'original', version: ver });
 
-      // Automatically run rembg for non-transparent raster images; skip cleanly if SVG or already transparent
+      // Automatically run Smart Hybrid BG removal (solid flood-fill or silueta AI); skip cleanly if SVG or already transparent
       const shouldSkip = Boolean(uploaded.is_svg || uploaded.quality_report?.can_skip_bg_removal);
       setBusyStage(
         shouldSkip
           ? 'Preparing transparent artwork...'
-          : 'Removing background with AI (rembg)...',
+          : 'Removing background (Smart Auto: flood-fill + silueta AI)...',
       );
       const bgStart = await startBackgroundRemoval(uploaded.id, {
         skip: shouldSkip,
+        bg_mode: bgMode,
         alpha_matting: alphaMatting,
         edge_cleanup: edgeCleanup,
         trim_margins: trimMargins,
@@ -212,6 +214,7 @@ export function AiEmbroideryStudio() {
     try {
       const start = await startBackgroundRemoval(design.id, {
         skip: skipOverride,
+        bg_mode: bgMode,
         alpha_matting: alphaMatting,
         edge_cleanup: edgeCleanup,
         trim_margins: trimMargins,
@@ -564,6 +567,38 @@ export function AiEmbroideryStudio() {
               {/* Background Removal Refinement & Crop Panel */}
               {showEditTools && !design.is_svg && (
                 <div className="mt-3 p-3 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#D4D7D1] dark:border-[#282C36] space-y-3 text-xs text-black dark:text-[#F5F6F3]">
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-semibold text-[#4B4F56] dark:text-[#A0A6B2] block">
+                      Background removal mode
+                    </span>
+                    <div
+                      className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-white dark:bg-[#191C23] text-[11px] font-semibold"
+                      role="group"
+                      aria-label="Background removal mode"
+                    >
+                      {[
+                        { id: 'auto', label: 'Smart Auto' },
+                        { id: 'solid', label: 'Solid BG' },
+                        { id: 'ai', label: 'Photo AI (silueta)' },
+                      ].map((m, idx) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setBgMode(m.id)}
+                          className={`px-2.5 py-1 cursor-pointer ${
+                            idx > 0 ? 'border-l border-[#DFDFDC] dark:border-[#242730]' : ''
+                          } ${
+                            bgMode === m.id
+                              ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                              : 'text-[#52565E] dark:text-[#9DA1AA]'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="flex flex-wrap gap-3">
                     <label className="inline-flex items-center gap-1.5 cursor-pointer">
                       <input
@@ -602,7 +637,7 @@ export function AiEmbroideryStudio() {
                       className="px-3 py-1.5 rounded bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] font-semibold hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-white disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                      <span>Re-run rembg</span>
+                      <span>Re-run BG cutout</span>
                     </button>
                     <button
                       type="button"
@@ -722,7 +757,7 @@ export function AiEmbroideryStudio() {
                   id="ai-max-colors"
                   type="range"
                   min={2}
-                  max={10}
+                  max={12}
                   step={1}
                   value={maxColors}
                   onChange={(e) => setMaxColors(Number(e.target.value))}
@@ -730,26 +765,37 @@ export function AiEmbroideryStudio() {
                 />
                 <div className="flex justify-between text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
                   <span>2</span>
-                  <span>6</span>
-                  <span>10</span>
+                  <span>8</span>
+                  <span>12</span>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              {inkstitchAvailable ? (
-                <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setEngineChoice('lilo')}
-                    className={`px-2.5 py-1.5 cursor-pointer ${
-                      engineChoice === 'lilo'
-                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                        : 'text-[#52565E] dark:text-[#9DA1AA]'
-                    }`}
-                  >
-                    Lilo engine (Auto)
-                  </button>
+              <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setEngineChoice('pro')}
+                  className={`px-2.5 py-1.5 cursor-pointer ${
+                    engineChoice === 'pro'
+                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                      : 'text-[#52565E] dark:text-[#9DA1AA]'
+                  }`}
+                >
+                  Pro Stitch AI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEngineChoice('lilo')}
+                  className={`px-2.5 py-1.5 cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
+                    engineChoice === 'lilo'
+                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                      : 'text-[#52565E] dark:text-[#9DA1AA]'
+                  }`}
+                >
+                  Lilo Vector
+                </button>
+                {inkstitchAvailable && (
                   <button
                     type="button"
                     onClick={() => setEngineChoice('inkstitch')}
@@ -759,14 +805,10 @@ export function AiEmbroideryStudio() {
                         : 'text-[#52565E] dark:text-[#9DA1AA]'
                     }`}
                   >
-                    Ink/Stitch (SVG)
+                    Ink/Stitch
                   </button>
-                </div>
-              ) : (
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52565E] dark:text-[#9DA1AA]">
-                  Engine: Lilo Auto-Digitizer (PES, DST, JEF, EXP)
-                </span>
-              )}
+                )}
+              </div>
 
               <button
                 type="button"
@@ -798,7 +840,12 @@ export function AiEmbroideryStudio() {
                   </span>
                 </div>
                 <span className="text-[11px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
-                  Engine: {stitchMeta.engine === 'inkstitch' ? 'Ink/Stitch' : 'Lilo'}
+                  Engine:{' '}
+                  {stitchMeta.engine === 'pro'
+                    ? 'Pro Stitch AI'
+                    : stitchMeta.engine === 'inkstitch'
+                    ? 'Ink/Stitch'
+                    : 'Lilo Vector'}
                 </span>
               </div>
 
@@ -897,7 +944,7 @@ export function AiEmbroideryStudio() {
                               };
                               setThreadOverrides(next);
                               setPickingThreadIdx(null);
-                              if (engineChoice === 'lilo') {
+                              if (engineChoice === 'pro' || engineChoice === 'lilo') {
                                 handleDigitize(next);
                               }
                             }}

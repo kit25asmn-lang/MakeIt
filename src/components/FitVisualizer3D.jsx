@@ -1677,10 +1677,11 @@ export function FitVisualizer3D() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {allLivePlacements.map((p) => {
                       const assignedId = slotDesigns[p.id];
                       const enabled = Boolean(assignedId);
+                      const assignedDesign = enabled ? resolveDesign(assignedId) : null;
                       const focused = activeZoneMeta.id === p.id;
                       return (
                         <div
@@ -1697,13 +1698,28 @@ export function FitVisualizer3D() {
                             type="button"
                             onClick={() => handleSelectZone(p.id)}
                             aria-pressed={focused}
-                            className="flex-1 px-2.5 py-2 text-left cursor-pointer min-w-0"
+                            className="flex-1 px-2.5 py-2 text-left cursor-pointer min-w-0 flex items-center gap-2.5"
                           >
-                            <span className="block text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
-                              {p.name}
+                            <span
+                              className={`w-8 h-8 shrink-0 flex items-center justify-center p-1 border overflow-hidden ${
+                                assignedDesign
+                                  ? 'bg-[#14171F] border-black/15 dark:border-white/15'
+                                  : 'bg-[#F2F2EF] dark:bg-[#181B22] border-[#DFDFDC] dark:border-[#242730] text-[#767B85]'
+                              }`}
+                            >
+                              {assignedDesign ? (
+                                <EmbroideryArtwork design={assignedDesign} withRelief={false} />
+                              ) : (
+                                <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                              )}
                             </span>
-                            <span className="block text-[10px] text-[#52565E] dark:text-[#9DA1AA] truncate">
-                              {enabled ? resolveDesign(assignedId)?.name || 'Active' : 'Empty'}
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
+                                {p.name}
+                              </span>
+                              <span className="block text-[10px] text-[#52565E] dark:text-[#9DA1AA] truncate">
+                                {assignedDesign ? assignedDesign.name : 'Empty'}
+                              </span>
                             </span>
                           </button>
                           <button

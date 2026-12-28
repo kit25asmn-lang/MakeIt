@@ -51,6 +51,7 @@ from config import (
     PLACEMENT_HOOPS,
     PREMADE_DIR,
     PUBLIC_APP_URL,
+    REMBG_MODEL,
     STARTER_PACK_DIR,
     SUPPORTED_EXPORT_FORMATS,
 )
@@ -95,6 +96,7 @@ from services.inkstitch_adapter import (
 )
 from services.mailer import send_admin_verification_email
 from services.pricing import calculate_dynamic_price
+from services.pro_digitizer import digitize_artwork_pro
 from services.quality import ArtworkValidationError, validate_and_analyze_upload
 from services.validator import validate_machine_file
 
@@ -389,7 +391,16 @@ def _run_lilo_worker(
 
 def _bg_remove_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -> None:
     try:
-        update_job(job_id, "processing", "Removing background with rembg...")
+        bg_mode = str(options.get("bg_mode") or "auto").lower()
+        if bg_mode not in ("auto", "solid", "ai"):
+            bg_mode = "auto"
+        update_job(
+            job_id,
+            "processing",
+            "Removing background (Smart Auto: flood-fill + silueta AI)..."
+            if bg_mode == "auto"
+            else ("Removing solid background..." if bg_mode == "solid" else f"Removing photo background with {REMBG_MODEL} AI..."),
+        )
         design = get_design(design_id)
         if not design:
             raise RuntimeError("Design record not found.")
@@ -421,6 +432,7 @@ def _bg_remove_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) 
             edge_cleanup=bool(options.get("edge_cleanup", True)),
             trim_margins=bool(options.get("trim_margins", True)),
             skip_removal=bool(options.get("skip", False)),
+            bg_mode=bg_mode,
         )
 
         # Reset edited copy when background is re-processed
@@ -475,15 +487,18 @@ def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -
             max(15.0, min(hoop["max_height_mm"], float(raw_h))) if raw_h is not None else hoop["max_height_mm"]
         )
         max_colors = max(2, min(12, int(options.get("max_colors", 8))))
-        engine_choice = (options.get("engine") or "lilo").lower()
-        if engine_choice not in ("lilo", "inkstitch"):
-            engine_choice = "lilo"
+        engine_choice = (options.get("engine") or "pro").lower()
+        if engine_choice not in ("pro", "lilo", "inkstitch"):
+            engine_choice = "pro"
         inkstitch_fallback_note: Optional[str] = None
         if engine_choice == "inkstitch" and not INKSTITCH_BIN.exists():
-            engine_choice = "lilo"
+            engine_choice = "lilo" if design["is_svg"] else "pro"
             inkstitch_fallback_note = (
-                "Ink/Stitch CLI is not installed on this server; digitized cleanly via Lilo engine."
+                "Ink/Stitch CLI is not installed on this server; digitized cleanly via Pro Embroidery AI."
             )
+        # Native SVG vector uploads route through Lilo vector curves when Pro is selected
+        if engine_choice == "pro" and design["is_svg"]:
+            engine_choice = "lilo"
         thread_overrides = options.get("thread_overrides") or {}
         garment_type = options.get("garment_type") or "tshirt"
         formats = [
@@ -503,17 +518,40 @@ def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -
             cand = design.get("edited_path") or design.get("transparent_path") or design["original_path"]
             source_path = Path(cand)
 
+        engine_label = (
+            "Pro Embroidery AI"
+            if engine_choice == "pro"
+            else ("Lilo Vector" if engine_choice == "lilo" else "Ink/Stitch")
+        )
         update_job(
             job_id,
             "processing",
-            f"Digitizing artwork via {'Lilo' if engine_choice == 'lilo' else 'Ink/Stitch'} ({int(round(width_mm))} mm)...",
+            f"Digitizing artwork via {engine_label} ({int(round(width_mm))} mm)...",
         )
 
         engine_warnings: List[Dict[str, str]] = []
         threads_meta: List[Dict[str, Any]] = []
         est_minutes = 0.0
 
-        if engine_choice == "inkstitch":
+        if engine_choice == "pro":
+            pro_res = digitize_artwork_pro(
+                source_path=source_path,
+                output_dir=out_dir,
+                placement=placement,
+                width_mm=width_mm,
+                height_mm=height_mm,
+                max_colors=max_colors,
+                thread_overrides=thread_overrides,
+                formats=formats,
+            )
+            machine_files = pro_res["files"]
+            preview_png_path = pro_res["previewPngPath"]
+            engine_warnings = list(pro_res.get("warnings", []))
+            if inkstitch_fallback_note:
+                engine_warnings.insert(0, {"code": "inkstitch-fallback", "message": inkstitch_fallback_note})
+            threads_meta = pro_res.get("threads", [])
+            est_minutes = float(pro_res["stats"].get("estimatedMinutes", 0.0))
+        elif engine_choice == "inkstitch":
             if design["is_svg"]:
                 svg_for_ink = source_path
             else:
@@ -690,6 +728,7 @@ class RemoveBgRequest(BaseModel):
     erode_size: int = Field(default=10, ge=0, le=40)
     edge_cleanup: bool = True
     trim_margins: bool = True
+    bg_mode: str = "auto"
 
 
 class EditArtworkRequest(BaseModel):
@@ -703,8 +742,8 @@ class DigitizeRequest(BaseModel):
     placement: str = "left-chest"
     width_mm: float = Field(default=85.0, ge=20.0, le=280.0)
     height_mm: Optional[float] = Field(default=None, ge=20.0, le=280.0)
-    max_colors: int = Field(default=6, ge=2, le=12)
-    engine: str = "lilo"
+    max_colors: int = Field(default=8, ge=2, le=12)
+    engine: str = "pro"
     garment_type: str = "tshirt"
     thread_overrides: Dict[str, Any] = Field(default_factory=dict)
     formats: List[str] = Field(default_factory=lambda: ["pes", "dst", "jef", "exp"])
@@ -762,6 +801,8 @@ def health_check():
         "ok": True,
         "frontend_built": (DIST_DIR / "index.html").is_file(),
         "tools": {
+            "pro_digitizer": True,
+            "bg_model": REMBG_MODEL,
             "lilo_bridge": LILO_BRIDGE_SCRIPT.exists(),
             "inkstitch_bin": INKSTITCH_BIN.exists(),
         },
@@ -781,6 +822,8 @@ def get_public_pricing():
         "rules": get_pricing_rules(),
         "hoops": PLACEMENT_HOOPS,
         "tools": {
+            "pro_digitizer": True,
+            "bg_model": REMBG_MODEL,
             "lilo_bridge": LILO_BRIDGE_SCRIPT.exists(),
             "inkstitch_bin": INKSTITCH_BIN.exists(),
         },
@@ -1493,8 +1536,8 @@ def _save_catalog_embroidery_file(raw: bytes, filename: str, design_id: str) -> 
 
 def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str, Any]) -> None:
     """
-    Background worker for Admin Photo -> Remove Background (rembg u2netp) ->
-    Digitize (@lilo/engine PES/DST/JEF/EXP) -> Validate (pyembroidery) -> Publish to Vault.
+    Background worker for Admin Photo -> Smart Hybrid BG Removal (flood-fill / silueta AI) ->
+    Pro Embroidery AI Digitization (PES/DST/JEF/EXP) -> Validate (pyembroidery) -> Publish to Vault.
     Runs asynchronously so Railway never hits an HTTP timeout.
     """
     safe_base = "".join(ch for ch in design_id if ch.isalnum() or ch in ("-", "_"))
@@ -1506,9 +1549,9 @@ def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str
         target_width_mm = float(params.get("target_width_mm", 90.0))
         max_colors = int(params.get("max_colors", 8))
 
-        source_for_lilo = orig_path
+        source_for_digitize = orig_path
         if do_remove_bg:
-            update_job(job_id, "processing", "Removing photo background with AI (u2netp)...")
+            update_job(job_id, "processing", "Removing background (Smart Auto: flood-fill + silueta AI)...")
             clean_png = bundle_dir / "transparent.png"
             remove_background_file(
                 orig_path,
@@ -1517,35 +1560,48 @@ def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str
                 edge_cleanup=True,
                 trim_margins=True,
                 skip_removal=False,
+                bg_mode="auto",
             )
-            source_for_lilo = clean_png
+            source_for_digitize = clean_png
         else:
             update_job(job_id, "processing", "Preparing clean artwork for stitch digitization...")
 
         update_job(
             job_id,
             "processing",
-            "Digitizing into embroidery files (PES, DST, JEF, EXP)...",
+            "Digitizing with Pro Embroidery AI (PES, DST, JEF, EXP)...",
         )
         out_dir = bundle_dir / "stitches"
         out_dir.mkdir(parents=True, exist_ok=True)
         placement_for_hoop = "back-print" if target_width_mm > 100.0 else "left-chest"
 
-        lilo_res = _run_lilo_worker(
-            source_path=source_for_lilo,
-            is_svg=is_svg,
-            output_dir=out_dir,
-            placement=placement_for_hoop,
-            width_mm=target_width_mm,
-            height_mm=None,
-            max_colors=max_colors,
-            thread_overrides={},
-            formats=list(SUPPORTED_EXPORT_FORMATS),
-        )
-        machine_files = lilo_res["files"]
-        preview_src = Path(lilo_res["previewPngPath"])
-        threads_meta = lilo_res.get("threads", [])
-        engine_warnings = lilo_res.get("warnings", [])
+        if is_svg:
+            dig_res = _run_lilo_worker(
+                source_path=source_for_digitize,
+                is_svg=True,
+                output_dir=out_dir,
+                placement=placement_for_hoop,
+                width_mm=target_width_mm,
+                height_mm=None,
+                max_colors=max_colors,
+                thread_overrides={},
+                formats=list(SUPPORTED_EXPORT_FORMATS),
+            )
+        else:
+            dig_res = digitize_artwork_pro(
+                source_path=source_for_digitize,
+                output_dir=out_dir,
+                placement=placement_for_hoop,
+                width_mm=target_width_mm,
+                height_mm=None,
+                max_colors=max_colors,
+                thread_overrides={},
+                formats=list(SUPPORTED_EXPORT_FORMATS),
+            )
+        machine_files = dig_res["files"]
+        preview_src = Path(dig_res["previewPngPath"])
+        threads_meta = dig_res.get("threads", [])
+        engine_warnings = dig_res.get("warnings", [])
 
         update_job(job_id, "validating", "Validating generated machine files with pyembroidery...")
         per_format_reports: Dict[str, Any] = {}
@@ -1634,6 +1690,8 @@ def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str
             "Photo-to-embroidery conversion failed.",
             error={"code": "CATALOG_DIGITIZE_FAILED", "message": str(exc), "retryable": True},
         )
+    finally:
+        gc.collect()
 
 
 @app.post("/api/admin/catalog/designs/from-photo")
@@ -1687,7 +1745,7 @@ async def admin_upload_catalog_photo_and_digitize(
     orig_path.write_bytes(checked["sanitized_bytes"])
 
     clamped_w = max(35.0, min(260.0, float(target_width_mm or 90.0)))
-    clamped_colors = max(2, min(10, int(max_colors or 6)))
+    clamped_colors = max(2, min(12, int(max_colors or 8)))
 
     job_id = f"job-{uuid.uuid4().hex[:12]}"
     job = create_job(

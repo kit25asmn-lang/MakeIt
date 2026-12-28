@@ -297,17 +297,28 @@ async function main() {
     heightMm: Number(job.hoopHeightMm || 280),
   };
 
-  const maxColors = Math.max(2, Math.min(12, Math.round(Number(job.maxColors || 6))));
+  const maxColors = Math.max(2, Math.min(12, Math.round(Number(job.maxColors || 8))));
+  const targetW = job.widthMm ? Number(job.widthMm) : 95;
+  // Preserve fine anime/streetwear outlines, eyes, and white borders instead of dropping them as specks
+  const minRegionMm2 =
+    job.minRegionMm2 != null
+      ? Number(job.minRegionMm2)
+      : targetW <= 125
+      ? 0.55
+      : 0.90;
+  const simplifyMm = job.simplifyMm != null ? Number(job.simplifyMm) : 0.12;
+
   const digitizeOptions = {
     colors: maxColors,
     catalogueId: "brother-embroidery",
     widthMm: job.widthMm ? Number(job.widthMm) : undefined,
     heightMm: job.heightMm ? Number(job.heightMm) : undefined,
-    minRegionMm2: 2.5,
-    simplifyMm: 0.25,
+    minRegionMm2,
+    simplifyMm,
+    minSatinWidthMm: 0.85,
     removeBackground: Boolean(job.removeBackground ?? false),
     hoop,
-    quality: "standard",
+    quality: "premium",
     fabric: "knit",
   };
 
@@ -389,9 +400,9 @@ async function main() {
 
   const primaryExport = { plan: placedPlan, warnings, stats };
 
-  // Render transparent realistic stitch simulation PNG directly from the real StitchPlan
+  // Render crisp transparent realistic stitch simulation PNG directly from the real StitchPlan
   const previewPngPath = path.join(outputDir, "stitch_preview.png");
-  const previewBytes = renderTransparentStitchPreview(primaryExport.plan, 760);
+  const previewBytes = renderTransparentStitchPreview(primaryExport.plan, 900);
   writeFileSync(previewPngPath, previewBytes);
 
   // Also save traced SVG if available (useful for Ink/Stitch cross-export)

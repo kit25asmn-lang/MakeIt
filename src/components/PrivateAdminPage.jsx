@@ -152,7 +152,7 @@ export function PrivateAdminPage() {
   const [category, setCategory] = useState('Chinese');
   const [stitchCount, setStitchCount] = useState('12500');
   const [targetWidthMm, setTargetWidthMm] = useState('90');
-  const [maxColors, setMaxColors] = useState('6');
+  const [maxColors, setMaxColors] = useState('8');
   const [tagsText, setTagsText] = useState('');
   const [assetUrlInput, setAssetUrlInput] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -368,7 +368,7 @@ export function PrivateAdminPage() {
     setCategory('Chinese');
     setStitchCount('12500');
     setTargetWidthMm('90');
-    setMaxColors('6');
+    setMaxColors('8');
     setTagsText('');
     setRemoveBg(true);
     setDigitizeStageText('');
@@ -1387,7 +1387,7 @@ export function PrivateAdminPage() {
                           {selectedFile ? selectedFile.name : 'Click or drop photo (PNG, JPG, WebP, SVG)'}
                         </p>
                         <p className="mt-0.5 text-xs text-[#4B4F56]">
-                          Removes background automatically and converts into validated PES, DST, JEF & EXP stitch files
+                          Smart background removal + Pro Embroidery AI converts into validated PES, DST, JEF & EXP stitch files
                         </p>
                       </div>
 
@@ -1399,7 +1399,7 @@ export function PrivateAdminPage() {
                             onChange={(e) => setRemoveBg(e.target.checked)}
                             className="accent-[#1F4BFF] w-3.5 h-3.5"
                           />
-                          <span>Remove background automatically with AI (u2netp)</span>
+                          <span>Smart background removal (Solid flood-fill + silueta AI)</span>
                         </label>
 
                         <div className="grid grid-cols-2 gap-2.5">
@@ -1433,7 +1433,7 @@ export function PrivateAdminPage() {
                               onChange={(e) => setMaxColors(e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded border border-[#D4D7D1] bg-white text-xs text-black tnum"
                             >
-                              {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => (
+                              {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((c) => (
                                 <option key={c} value={c}>
                                   {c} colors
                                 </option>
