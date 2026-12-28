@@ -2,8 +2,11 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo } 
 import {
   DEFAULT_STORE_SETTINGS,
   MAX_EMBROIDERY_SLOTS,
+  COLORS,
+  SIZES,
   buildLiveGarments,
   buildLivePlacements,
+  buildAllLivePlacements,
   getColorById,
   computeMultiSlotPrice,
 } from '../data/garments';
@@ -62,7 +65,32 @@ const INITIAL_SLOT_DESIGNS = {
   'left-chest': 'MI-KR-01',
   'center-chest': null,
   'back-print': 'MI-CN-01',
+  'left-sleeve': null,
+  'right-sleeve': null,
 };
+
+export const DEFAULT_SLOT_TRANSFORM = {
+  scale: 1.0,
+  offsetX: 0.0,
+  offsetY: 0.0,
+  rotation: 0,
+};
+
+function getInitialUrlConfig() {
+  if (typeof window === 'undefined') return { garment: 'hoodie', color: 'black', size: 'L' };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const g = params.get('garment');
+    const c = params.get('color');
+    const s = params.get('size');
+    const validGarment = g === 'tshirt' || g === 'hoodie' || g === 'jersey' ? g : 'hoodie';
+    const validColor = COLORS.some((item) => item.id === c) ? c : 'black';
+    const validSize = SIZES.includes(s) ? s : 'L';
+    return { garment: validGarment, color: validColor, size: validSize };
+  } catch {
+    return { garment: 'hoodie', color: 'black', size: 'L' };
+  }
+}
 
 function loadJson(key, fallback) {
   try {
@@ -101,12 +129,48 @@ export function StoreProvider({ children }) {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Shared live garment configuration (0 to 3 simultaneous embroidery slots)
-  const [garmentId, setGarmentId] = useState('hoodie');
-  const [colorId, setColorId] = useState('black');
-  const [size, setSize] = useState('L');
+  // Shared live garment configuration (front, back, and 3D sleeve embroidery slots + live transforms)
+  const initialUrlCfg = useMemo(() => getInitialUrlConfig(), []);
+  const [garmentId, setGarmentId] = useState(initialUrlCfg.garment);
+  const [colorId, setColorId] = useState(initialUrlCfg.color);
+  const [size, setSize] = useState(initialUrlCfg.size);
   const [slotDesigns, setSlotDesigns] = useState(INITIAL_SLOT_DESIGNS);
+  const [slotTransforms, setSlotTransforms] = useState({});
   const [activeSlot, setActiveSlot] = useState('left-chest');
+
+  // Keep URL query parameters synced cleanly for shareable configurations (3 JS.md pattern)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname.startsWith('/studio-')) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('garment', garmentId);
+      url.searchParams.set('color', colorId);
+      url.searchParams.set('size', size);
+      window.history.replaceState(null, '', `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [garmentId, colorId, size]);
+
+  const updateSlotTransform = useCallback((slotId, patch) => {
+    setSlotTransforms((prev) => ({
+      ...prev,
+      [slotId]: {
+        ...DEFAULT_SLOT_TRANSFORM,
+        ...(prev[slotId] || {}),
+        ...patch,
+      },
+    }));
+  }, []);
+
+  const resetSlotTransform = useCallback((slotId) => {
+    setSlotTransforms((prev) => {
+      const next = { ...prev };
+      delete next[slotId];
+      return next;
+    });
+  }, []);
 
   // Admin-managed persistent catalog CRUD & store settings
   const [customDesigns, setCustomDesigns] = useState(() => {
@@ -143,6 +207,7 @@ export function StoreProvider({ children }) {
   // Backend dynamic pricing rules, HttpOnly cookie Admin session & AI-digitized custom designs
   const [backendPricingRules, setBackendPricingRules] = useState(null);
   const [backendHoops, setBackendHoops] = useState(null);
+  const [backendTools, setBackendTools] = useState({ lilo_bridge: true, inkstitch_bin: false });
   const [backendCatalogSynced, setBackendCatalogSynced] = useState(false);
   const [aiDesigns, setAiDesigns] = useState([]);
   const [adminUser, setAdminUser] = useState('');
@@ -183,10 +248,12 @@ export function StoreProvider({ children }) {
         if (!active || !data?.rules) return;
         setBackendPricingRules(data.rules);
         if (data.hoops) setBackendHoops(data.hoops);
+        if (data.tools) setBackendTools(data.tools);
         setStoreSettings((prev) => ({
           ...prev,
           tshirtPrice: Number(data.rules.tshirt_base_price ?? prev.tshirtPrice),
           hoodiePrice: Number(data.rules.hoodie_base_price ?? prev.hoodiePrice),
+          jerseyPrice: Number(data.rules.jersey_base_price ?? prev.jerseyPrice),
           deliveryFee: Number(data.rules.delivery_fee ?? prev.deliveryFee),
           freeDeliveryThreshold: Number(
             data.rules.free_delivery_threshold ?? prev.freeDeliveryThreshold,
@@ -362,6 +429,7 @@ export function StoreProvider({ children }) {
     [liveGarments],
   );
   const livePlacements = useMemo(() => buildLivePlacements(storeSettings), [storeSettings]);
+  const allLivePlacements = useMemo(() => buildAllLivePlacements(storeSettings), [storeSettings]);
 
   const [collectionFilter, setCollectionFilter] = useState('all'); // 'all' | 'jersey' | 'hoodie' | 'tshirt'
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -478,7 +546,7 @@ export function StoreProvider({ children }) {
     setSlotDesigns((prev) => {
       let changed = false;
       const next = { ...prev };
-      for (const slot of livePlacements) {
+      for (const slot of allLivePlacements) {
         if (next[slot.id] && !validIds.has(next[slot.id])) {
           next[slot.id] = allDesigns[0].id;
           changed = true;
@@ -486,11 +554,11 @@ export function StoreProvider({ children }) {
       }
       return changed ? next : prev;
     });
-  }, [allDesigns, livePlacements]);
+  }, [allDesigns, allLivePlacements]);
 
   const getLivePlacementById = useCallback(
-    (id) => livePlacements.find((p) => p.id === id) || livePlacements[0],
-    [livePlacements],
+    (id) => allLivePlacements.find((p) => p.id === id) || allLivePlacements[0],
+    [allLivePlacements],
   );
 
   // Focus a placement slot (enables it with a default design if currently empty)
@@ -500,24 +568,27 @@ export function StoreProvider({ children }) {
       setActiveSlot(slotMeta.id);
       setSlotDesigns((prev) => {
         if (prev[slotMeta.id]) return prev;
-        const activeCount = Object.values(prev).filter(Boolean).length;
-        if (activeCount >= MAX_EMBROIDERY_SLOTS) return prev;
+        const isSleeve = slotMeta.id === 'left-sleeve' || slotMeta.id === 'right-sleeve';
+        const coreActiveCount = livePlacements.filter((p) => Boolean(prev[p.id])).length;
+        if (!isSleeve && coreActiveCount >= MAX_EMBROIDERY_SLOTS) return prev;
         const fallbackId = allDesigns.some((d) => d.id === slotMeta.defaultDesignId)
           ? slotMeta.defaultDesignId
           : allDesigns[0]?.id || 'MI-KR-01';
         return { ...prev, [slotMeta.id]: fallbackId };
       });
     },
-    [allDesigns, getLivePlacementById],
+    [allDesigns, livePlacements, getLivePlacementById],
   );
 
-  // Freely toggle ANY embroidery placement ON or OFF (0 to 3 max)
+  // Freely toggle ANY embroidery placement ON or OFF (3 core + 2 optional 3D sleeve zones)
   const togglePlacementSlot = useCallback(
     (slotId) => {
       const slotMeta = getLivePlacementById(slotId);
       setSlotDesigns((prev) => {
         const isCurrentlyOn = Boolean(prev[slotMeta.id]);
-        const activeIds = livePlacements.map((p) => p.id).filter((id) => Boolean(prev[id]));
+        const isSleeve = slotMeta.id === 'left-sleeve' || slotMeta.id === 'right-sleeve';
+        const activeIds = allLivePlacements.map((p) => p.id).filter((id) => Boolean(prev[id]));
+        const coreActiveCount = livePlacements.filter((p) => Boolean(prev[p.id])).length;
 
         if (isCurrentlyOn) {
           const next = { ...prev, [slotMeta.id]: null };
@@ -528,8 +599,8 @@ export function StoreProvider({ children }) {
           return next;
         }
 
-        if (activeIds.length >= MAX_EMBROIDERY_SLOTS) {
-          showToast(`Maximum ${MAX_EMBROIDERY_SLOTS} embroidery placements per garment.`);
+        if (!isSleeve && coreActiveCount >= MAX_EMBROIDERY_SLOTS) {
+          showToast(`Maximum ${MAX_EMBROIDERY_SLOTS} chest/back embroidery placements per garment.`);
           return prev;
         }
 
@@ -541,7 +612,7 @@ export function StoreProvider({ children }) {
         return { ...prev, [slotMeta.id]: fallbackId };
       });
     },
-    [activeSlot, allDesigns, livePlacements, getLivePlacementById, showToast],
+    [activeSlot, allDesigns, livePlacements, allLivePlacements, getLivePlacementById, showToast],
   );
 
   // Assign a chosen design ID to the currently focused placement slot
@@ -1046,18 +1117,22 @@ export function StoreProvider({ children }) {
     );
   }, []);
 
-  // Derived active embroidery slots (0 to 3 items)
+  // Derived active embroidery slots (front, back, and optional 3D sleeve placements)
   const activeEmbroiderySlots = useMemo(() => {
-    return livePlacements
+    return allLivePlacements
       .map((p) => {
         const dId = slotDesigns[p.id];
         if (!dId) return null;
         const design = resolveDesign(dId);
         if (!design) return null;
-        return { placement: p, design };
+        return {
+          placement: p,
+          design,
+          transform: { ...DEFAULT_SLOT_TRANSFORM, ...(slotTransforms[p.id] || {}) },
+        };
       })
       .filter(Boolean);
-  }, [livePlacements, slotDesigns, resolveDesign]);
+  }, [allLivePlacements, slotDesigns, slotTransforms, resolveDesign]);
 
   const currentGarment = liveGarments[garmentId] || liveGarments.hoodie;
   const currentColor = getColorById(colorId);
@@ -1123,6 +1198,7 @@ export function StoreProvider({ children }) {
       widthMm: s.design.widthMm || null,
       heightMm: s.design.heightMm || null,
       threads: s.design.threads || null,
+      transform: s.transform || DEFAULT_SLOT_TRANSFORM,
       approved: s.design.isAiDigitized ? Boolean(s.design.approved) : true,
     }));
 
@@ -1337,10 +1413,12 @@ export function StoreProvider({ children }) {
       liveGarments,
       liveGarmentList,
       livePlacements,
+      allLivePlacements,
       storeSettings,
       backendPricingRules,
       setBackendPricingRules,
       backendHoops,
+      backendTools,
       backendCatalogSynced,
       adminUser,
       adminAuthReady,
@@ -1359,6 +1437,9 @@ export function StoreProvider({ children }) {
       updateStoreSettings,
       resetStoreSettings,
       slotDesigns,
+      slotTransforms,
+      updateSlotTransform,
+      resetSlotTransform,
       activeSlot,
       placementId: activeSlot,
       setPlacementId: selectPlacementSlot,
@@ -1435,9 +1516,11 @@ export function StoreProvider({ children }) {
       liveGarments,
       liveGarmentList,
       livePlacements,
+      allLivePlacements,
       storeSettings,
       backendPricingRules,
       backendHoops,
+      backendTools,
       backendCatalogSynced,
       adminUser,
       adminAuthReady,
@@ -1456,6 +1539,9 @@ export function StoreProvider({ children }) {
       updateStoreSettings,
       resetStoreSettings,
       slotDesigns,
+      slotTransforms,
+      updateSlotTransform,
+      resetSlotTransform,
       activeSlot,
       selectPlacementSlot,
       togglePlacementSlot,

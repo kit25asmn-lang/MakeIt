@@ -36,6 +36,7 @@ export function AiEmbroideryStudio() {
     currentPlacement,
     currentColor,
     backendHoops,
+    backendTools,
     syncAiDesignToSlot,
     showToast,
   } = useStore();
@@ -70,6 +71,14 @@ export function AiEmbroideryStudio() {
   const [widthMm, setWidthMm] = useState(activeHoop.default_width_mm);
   const [maxColors, setMaxColors] = useState(6);
   const [engineChoice, setEngineChoice] = useState('lilo');
+  const inkstitchAvailable = Boolean(backendTools?.inkstitch_bin);
+
+  // If server does not have Ink/Stitch binary (e.g. Linux cloud deployment), keep Lilo active
+  useEffect(() => {
+    if (!inkstitchAvailable && engineChoice === 'inkstitch') {
+      setEngineChoice('lilo');
+    }
+  }, [inkstitchAvailable, engineChoice]);
 
   // Real Brother Embroidery thread palette from backend
   const [threadCatalogue, setThreadCatalogue] = useState([]);
@@ -728,38 +737,44 @@ export function AiEmbroideryStudio() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded bg-[#EAECE8] dark:bg-[#12141A] p-0.5 text-[11px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setEngineChoice('lilo')}
-                  className={`px-2.5 py-1 rounded-xs cursor-pointer ${
-                    engineChoice === 'lilo'
-                      ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                      : 'text-[#4B4F56] dark:text-[#A0A6B2]'
-                  }`}
-                >
-                  Lilo engine (Auto)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEngineChoice('inkstitch')}
-                  className={`px-2.5 py-1 rounded-xs cursor-pointer ${
-                    engineChoice === 'inkstitch'
-                      ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                      : 'text-[#4B4F56] dark:text-[#A0A6B2]'
-                  }`}
-                >
-                  Ink/Stitch (SVG)
-                </button>
-              </div>
+              {inkstitchAvailable ? (
+                <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setEngineChoice('lilo')}
+                    className={`px-2.5 py-1.5 cursor-pointer ${
+                      engineChoice === 'lilo'
+                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                        : 'text-[#52565E] dark:text-[#9DA1AA]'
+                    }`}
+                  >
+                    Lilo engine (Auto)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEngineChoice('inkstitch')}
+                    className={`px-2.5 py-1.5 cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
+                      engineChoice === 'inkstitch'
+                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                        : 'text-[#52565E] dark:text-[#9DA1AA]'
+                    }`}
+                  >
+                    Ink/Stitch (SVG)
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52565E] dark:text-[#9DA1AA]">
+                  Engine: Lilo Auto-Digitizer (PES, DST, JEF, EXP)
+                </span>
+              )}
 
               <button
                 type="button"
                 disabled={Boolean(busyStage)}
                 onClick={() => handleDigitize()}
-                className="px-4 py-2 rounded-full bg-[#1F4BFF] text-white text-xs font-semibold hover:bg-[#1438CC] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                className="btn-press px-4 py-2 bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1438CC] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{stitchMeta ? 'Re-digitize stitches' : 'Generate stitch preview'}</span>
               </button>
             </div>

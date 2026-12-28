@@ -124,6 +124,33 @@ export const PLACEMENTS = [
   },
 ];
 
+export const SLEEVE_PLACEMENTS = [
+  {
+    id: 'left-sleeve',
+    name: 'Left sleeve',
+    roleLabel: 'Sleeve crest',
+    sizeSpec: '8 x 8 cm',
+    description: 'Outer left sleeve streetwear badge or calligraphy stitch',
+    view: 'left-sleeve',
+    extraPrice: 200,
+    addonPrice: 200,
+    defaultDesignId: 'MI-TY-01',
+  },
+  {
+    id: 'right-sleeve',
+    name: 'Right sleeve',
+    roleLabel: 'Sleeve crest',
+    sizeSpec: '8 x 8 cm',
+    description: 'Outer right sleeve streetwear badge or calligraphy stitch',
+    view: 'right-sleeve',
+    extraPrice: 200,
+    addonPrice: 200,
+    defaultDesignId: 'MI-TY-03',
+  },
+];
+
+export const ALL_PLACEMENTS = [...PLACEMENTS, ...SLEEVE_PLACEMENTS];
+
 export const PAYMENT_METHODS = [
   {
     id: 'esewa',
@@ -151,7 +178,7 @@ export function getColorById(id) {
 }
 
 export function getPlacementById(id) {
-  return PLACEMENTS.find((p) => p.id === id) || PLACEMENTS[0];
+  return ALL_PLACEMENTS.find((p) => p.id === id) || PLACEMENTS[0];
 }
 
 export const DEFAULT_STORE_SETTINGS = {
@@ -202,36 +229,42 @@ export function buildLivePlacements(settings = DEFAULT_STORE_SETTINGS) {
   });
 }
 
+export function buildAllLivePlacements(settings = DEFAULT_STORE_SETTINGS) {
+  return [...buildLivePlacements(settings), ...SLEEVE_PLACEMENTS];
+}
+
 export function computeItemPrice(garmentId, placementId, settings = DEFAULT_STORE_SETTINGS) {
   const garments = buildLiveGarments(settings);
-  const placements = buildLivePlacements(settings);
+  const placements = buildAllLivePlacements(settings);
   const garment = garments[garmentId] || garments.hoodie;
   const placement = placements.find((p) => p.id === placementId) || placements[0];
   return garment.price + (placement.extraPrice || 0);
 }
 
 /**
- * Computes total garment price in NPR for 0 to 3 active embroidery placements.
+ * Computes total garment price in NPR for active front, back, and optional sleeve placements.
  */
 export function computeMultiSlotPrice(garmentId, slotDesigns, settings = DEFAULT_STORE_SETTINGS) {
   const garments = buildLiveGarments(settings);
   const garment = garments[garmentId] || garments.hoodie;
-  const activeIds = PLACEMENTS.map((p) => p.id).filter((id) => Boolean(slotDesigns?.[id]));
+  const activeCoreIds = PLACEMENTS.map((p) => p.id).filter((id) => Boolean(slotDesigns?.[id]));
+  const activeSleeveIds = SLEEVE_PLACEMENTS.map((p) => p.id).filter((id) => Boolean(slotDesigns?.[id]));
+  const sleeveTotal = activeSleeveIds.length * 200;
 
-  if (activeIds.length === 0) return garment.price;
-  if (activeIds.length === 1) {
-    return computeItemPrice(garmentId, activeIds[0], settings);
+  if (activeCoreIds.length === 0) return garment.price + sleeveTotal;
+  if (activeCoreIds.length === 1) {
+    return computeItemPrice(garmentId, activeCoreIds[0], settings) + sleeveTotal;
   }
 
-  let total = garment.price;
-  const hasFront = activeIds.includes('left-chest') || activeIds.includes('center-chest');
+  let total = garment.price + sleeveTotal;
+  const hasFront = activeCoreIds.includes('left-chest') || activeCoreIds.includes('center-chest');
   const frontCount =
-    (activeIds.includes('left-chest') ? 1 : 0) + (activeIds.includes('center-chest') ? 1 : 0);
+    (activeCoreIds.includes('left-chest') ? 1 : 0) + (activeCoreIds.includes('center-chest') ? 1 : 0);
 
   if (frontCount === 2) {
     total += Number(settings.extraChestPrice ?? 250);
   }
-  if (activeIds.includes('back-print')) {
+  if (activeCoreIds.includes('back-print')) {
     total += hasFront
       ? Number(settings.backAddonPrice ?? 350)
       : Number(settings.backSoloPrice ?? 200);

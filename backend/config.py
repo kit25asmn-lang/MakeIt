@@ -91,7 +91,7 @@ INKSTITCH_BIN = (
     else PROJECT_ROOT / _inkstitch_env
 )
 
-REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2netp").strip() or "u2netp"
+REMBG_MODEL = os.environ.get("REMBG_MODEL", "silueta").strip() or "silueta"
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 25_000_000        # Decompression-bomb guard (~5000x5000)
@@ -128,6 +128,7 @@ PLACEMENT_HOOPS = {
 DEFAULT_PRICING_RULES = {
     "tshirt_base_price": 1499.0,
     "hoodie_base_price": 2899.0,
+    "jersey_base_price": 2199.0,
     "per_1000_stitches_rate": 55.0,
     "per_thread_color_fee": 60.0,
     "setup_customization_fee": 150.0,

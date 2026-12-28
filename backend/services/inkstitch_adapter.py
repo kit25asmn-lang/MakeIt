@@ -76,20 +76,39 @@ def raster_png_to_svg_vtracer(png_path: Path, out_svg_path: Path, max_colors: in
         quant_rgba.save(temp_png, format="PNG")
 
     try:
-        vtracer.convert_image_to_svg_py(
-            str(temp_png),
-            str(out_svg_path),
-            colormode="color",
-            hierarchical="stacked",
-            mode="polygon",
-            filter_speckle=16,
-            color_precision=6,
-            layer_difference=16,
-            corner_threshold=60,
-            length_threshold=4.0,
-            splice_threshold=45,
-            path_precision=2,
-        )
+        # vtracer >= 1.0.0 uses Config(...) + convert_file(input, output, config)
+        if hasattr(vtracer, "Config") and hasattr(vtracer, "convert_file"):
+            cfg = vtracer.Config(
+                clustering="color-cluster",
+                hierarchical="stacked",
+                mode="polygon",
+                filter_speckle=16,
+                color_precision=6,
+                layer_difference=16,
+                corner_threshold=60,
+                length_threshold=4.0,
+                splice_threshold=45,
+                path_precision=2,
+                max_colors=max(2, min(10, int(max_colors))),
+            )
+            vtracer.convert_file(str(temp_png), str(out_svg_path), cfg)
+        elif hasattr(vtracer, "convert_image_to_svg_py"):
+            vtracer.convert_image_to_svg_py(
+                str(temp_png),
+                str(out_svg_path),
+                colormode="color",
+                hierarchical="stacked",
+                mode="polygon",
+                filter_speckle=16,
+                color_precision=6,
+                layer_difference=16,
+                corner_threshold=60,
+                length_threshold=4.0,
+                splice_threshold=45,
+                path_precision=2,
+            )
+        else:
+            raise RuntimeError("Installed vtracer package does not expose convert_file or convert_image_to_svg_py.")
     finally:
         if temp_png.exists():
             temp_png.unlink(missing_ok=True)

@@ -376,3 +376,126 @@ export function createWovenNeckLabelTexture() {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Generates dark photography studio topographic wave floor textures
+ * matching the MakeIt studio reference: fine undulating contour lines with
+ * smooth organic gloss/matte pools catching the overhead circular softbox.
+ */
+export function createStudioWaveFloorTextures(maxAnisotropy = 8) {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const cCtx = colorCanvas.getContext('2d');
+  const cImg = cCtx ? cCtx.createImageData(size, size) : null;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+  const rImg = rCtx ? rCtx.createImageData(size, size) : null;
+
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y += 1) {
+    const ny = (y / size) * Math.PI * 2;
+    for (let x = 0; x < size; x += 1) {
+      const nx = (x / size) * Math.PI * 2;
+      // Smooth tileable topographic field (strictly periodic in 2*PI so tiling is seamless!)
+      const field =
+        Math.sin(nx * 1.0 + Math.cos(ny * 1.0) * 1.45) * 0.55 +
+        Math.cos(ny * 2.0 - Math.sin(nx * 2.0) * 0.85) * 0.30 +
+        Math.sin((nx + ny) * 1.0) * 0.25;
+
+      // Crisp fine editorial contour lines across matte charcoal floor + smooth dark obsidian pools
+      const poolMask = Math.max(0, Math.min(1, (field + 0.30) * 1.55));
+      const contourPhase = Math.sin(field * 68.0 + ny * 6.0);
+      const ridge = (contourPhase * 0.5 + 0.5) * poolMask;
+
+      const idx = y * size + x;
+      height[idx] = 0.45 + ridge * 0.28;
+
+      const p4 = idx * 4;
+      if (cImg) {
+        // Subtle matte dark charcoal floor matching reference image (never distracting from garment)
+        const baseLum = 15 + ridge * 17 + (1 - poolMask) * 4;
+        cImg.data[p4] = Math.round(baseLum * 0.96);
+        cImg.data[p4 + 1] = Math.round(baseLum * 0.98);
+        cImg.data[p4 + 2] = Math.round(baseLum * 1.03);
+        cImg.data[p4 + 3] = 255;
+      }
+
+      if (rImg) {
+        const roughVal = 0.34 + poolMask * 0.48 + (1 - ridge) * 0.06;
+        const rb = Math.max(82, Math.min(234, Math.round(roughVal * 255)));
+        rImg.data[p4] = rb;
+        rImg.data[p4 + 1] = rb;
+        rImg.data[p4 + 2] = rb;
+        rImg.data[p4 + 3] = 255;
+      }
+    }
+  }
+
+  if (cCtx && cImg) cCtx.putImageData(cImg, 0, 0);
+  if (rCtx && rImg) rCtx.putImageData(rImg, 0, 0);
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 1.35);
+
+  return {
+    map: configureSeamlessTexture(colorCanvas, 2.2, 2.2, maxAnisotropy, true),
+    roughnessMap: configureSeamlessTexture(roughCanvas, 2.2, 2.2, maxAnisotropy, false),
+    normalMap: configureSeamlessTexture(normalCanvas, 2.2, 2.2, maxAnisotropy, false),
+  };
+}
+
+/**
+ * Generates a softly feathered luminous circular overhead photography softbox light texture.
+ */
+export function createOverheadSoftboxTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  const g = ctx.createRadialGradient(256, 256, 12, 256, 256, 248);
+  g.addColorStop(0.0, 'rgba(252, 253, 255, 1.0)');
+  g.addColorStop(0.68, 'rgba(235, 240, 248, 0.96)');
+  g.addColorStop(0.84, 'rgba(195, 204, 218, 0.58)');
+  g.addColorStop(0.94, 'rgba(110, 120, 138, 0.14)');
+  g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Smooth dark cyclorama studio backdrop gradient (subtle overhead light falloff down to obsidian floor).
+ */
+export function createCycBackdropTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#101217');
+  g.addColorStop(0.24, '#20242c');
+  g.addColorStop(0.55, '#191c23');
+  g.addColorStop(0.85, '#101217');
+  g.addColorStop(1.0, '#090a0d');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 512);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}

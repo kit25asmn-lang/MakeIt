@@ -27,6 +27,59 @@ export function setStoredAdminKey(key) {
   }
 }
 
+const RETRYABLE_HTTP_STATUS = new Set([502, 503, 504, 520, 521, 522, 524]);
+
+function isTransientFetchError(err) {
+  if (!err) return false;
+  if (err.status && RETRYABLE_HTTP_STATUS.has(Number(err.status))) return true;
+  if (err.name === 'AbortError' || err.name === 'TypeError') return true;
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('network request failed') ||
+    msg.includes('load failed')
+  );
+}
+
+/**
+ * Wraps fetch with per-request timeout and automatic exponential backoff on transient
+ * network blips or 502/503/504 gateway hiccups (common during cloud container cold starts).
+ */
+async function resilientFetch(url, options = {}, { retries = 2, timeoutMs = 45000 } = {}) {
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        ...options,
+        signal: controller ? controller.signal : options.signal,
+      });
+      if (timer) window.clearTimeout(timer);
+      if (RETRYABLE_HTTP_STATUS.has(res.status) && attempt < retries) {
+        await new Promise((r) => window.setTimeout(r, 700 * (attempt + 1)));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (timer) window.clearTimeout(timer);
+      lastErr = err;
+      if (attempt < retries && isTransientFetchError(err)) {
+        await new Promise((r) => window.setTimeout(r, 700 * (attempt + 1)));
+        continue;
+      }
+      break;
+    }
+  }
+  const friendly = new Error(
+    'Could not reach the studio server right now (temporary connection drop). Wait a few seconds and try again.',
+  );
+  friendly.code = 'NETWORK_ERROR';
+  friendly.cause = lastErr;
+  throw friendly;
+}
+
 async function parseApiResponse(res) {
   let payload = null;
   try {
@@ -49,26 +102,30 @@ async function parseApiResponse(res) {
 }
 
 export async function checkBackendHealth() {
-  const res = await fetch('/api/health');
+  const res = await resilientFetch('/api/health', {}, { retries: 2, timeoutMs: 12000 });
   return parseApiResponse(res);
 }
 
 export async function fetchThreadPalette() {
-  const res = await fetch('/api/threads');
+  const res = await resilientFetch('/api/threads', {}, { retries: 2, timeoutMs: 15000 });
   return parseApiResponse(res);
 }
 
 export async function fetchBackendPricing() {
-  const res = await fetch('/api/pricing');
+  const res = await resilientFetch('/api/pricing', {}, { retries: 2, timeoutMs: 15000 });
   return parseApiResponse(res);
 }
 
 export async function estimateDynamicPrice(payload) {
-  const res = await fetch('/api/pricing/estimate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  const res = await resilientFetch(
+    '/api/pricing/estimate',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    { retries: 2, timeoutMs: 15000 },
+  );
   return parseApiResponse(res);
 }
 
@@ -77,55 +134,92 @@ export async function uploadArtworkFile(file, placement = 'left-chest', targetWi
   form.append('file', file);
   form.append('placement', placement);
   form.append('target_width_mm', String(targetWidthMm));
-  const res = await fetch('/api/designs/upload', {
-    method: 'POST',
-    body: form,
-  });
+  const res = await resilientFetch(
+    '/api/designs/upload',
+    {
+      method: 'POST',
+      body: form,
+    },
+    { retries: 2, timeoutMs: 60000 },
+  );
   return parseApiResponse(res);
 }
 
 export async function startBackgroundRemoval(designId, options = {}) {
-  const res = await fetch(`/api/designs/${encodeURIComponent(designId)}/remove-bg`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(options),
-  });
+  const res = await resilientFetch(
+    `/api/designs/${encodeURIComponent(designId)}/remove-bg`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+    },
+    { retries: 2, timeoutMs: 30000 },
+  );
   return parseApiResponse(res);
 }
 
 export async function editArtwork(designId, options = {}) {
-  const res = await fetch(`/api/designs/${encodeURIComponent(designId)}/edit`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(options),
-  });
+  const res = await resilientFetch(
+    `/api/designs/${encodeURIComponent(designId)}/edit`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+    },
+    { retries: 2, timeoutMs: 35000 },
+  );
   return parseApiResponse(res);
 }
 
 export async function startDigitization(designId, options = {}) {
-  const res = await fetch(`/api/designs/${encodeURIComponent(designId)}/digitize`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(options),
-  });
+  const res = await resilientFetch(
+    `/api/designs/${encodeURIComponent(designId)}/digitize`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+    },
+    { retries: 2, timeoutMs: 30000 },
+  );
   return parseApiResponse(res);
 }
 
 export async function fetchJob(jobId) {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+  const res = await resilientFetch(`/api/jobs/${encodeURIComponent(jobId)}`, {}, { retries: 1, timeoutMs: 15000 });
   return parseApiResponse(res);
 }
 
-export async function pollJob(jobId, onUpdate, { intervalMs = 650, maxAttempts = 160 } = {}) {
+export async function pollJob(jobId, onUpdate, { intervalMs = 800, maxAttempts = 180 } = {}) {
+  let consecutiveNetErrors = 0;
   for (let i = 0; i < maxAttempts; i += 1) {
-    const data = await fetchJob(jobId);
-    const job = data.job;
-    if (onUpdate) onUpdate(job);
-    if (job.status === 'completed') return job;
-    if (job.status === 'failed') {
-      const err = new Error(job.error?.message || job.stage_message || 'Background job failed.');
-      err.job = job;
-      throw err;
+    try {
+      const data = await fetchJob(jobId);
+      consecutiveNetErrors = 0;
+      const job = data.job;
+      if (onUpdate) onUpdate(job);
+      if (job.status === 'completed') return job;
+      if (job.status === 'failed') {
+        const err = new Error(job.error?.message || job.stage_message || 'Background job failed.');
+        err.job = job;
+        throw err;
+      }
+    } catch (err) {
+      if (err.job) throw err;
+      if (err.status === 404) {
+        throw new Error('The studio job expired or the server restarted. Please tap Generate stitch preview again.');
+      }
+      consecutiveNetErrors += 1;
+      if (consecutiveNetErrors > 8 || (!isTransientFetchError(err) && err.code !== 'NETWORK_ERROR')) {
+        throw err;
+      }
+      if (onUpdate) {
+        onUpdate({
+          status: 'processing',
+          stage_message: 'Reconnecting to studio server...',
+        });
+      }
+      await new Promise((r) => window.setTimeout(r, Math.min(3500, 900 * consecutiveNetErrors)));
+      continue;
     }
     await new Promise((r) => window.setTimeout(r, intervalMs));
   }
@@ -133,18 +227,26 @@ export async function pollJob(jobId, onUpdate, { intervalMs = 650, maxAttempts =
 }
 
 export async function approveAiDesign(designId) {
-  const res = await fetch(`/api/designs/${encodeURIComponent(designId)}/approve`, {
-    method: 'POST',
-  });
+  const res = await resilientFetch(
+    `/api/designs/${encodeURIComponent(designId)}/approve`,
+    {
+      method: 'POST',
+    },
+    { retries: 2, timeoutMs: 20000 },
+  );
   return parseApiResponse(res);
 }
 
 export async function submitBackendOrder(orderPayload) {
-  const res = await fetch('/api/orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(orderPayload),
-  });
+  const res = await resilientFetch(
+    '/api/orders',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderPayload),
+    },
+    { retries: 2, timeoutMs: 25000 },
+  );
   return parseApiResponse(res);
 }
 

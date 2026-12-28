@@ -11,6 +11,7 @@ Integrates:
 
 import asyncio
 import base64
+import gc
 import hashlib
 import hmac
 import json
@@ -86,7 +87,7 @@ from database import (
     upsert_premade_product,
     utc_now_iso,
 )
-from services.bg_removal import apply_artwork_edits, remove_background_file
+from services.bg_removal import apply_artwork_edits, prepare_for_digitization, remove_background_file
 from services.inkstitch_adapter import (
     export_with_inkstitch,
     raster_png_to_svg_vtracer,
@@ -113,8 +114,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Background thread pool so rembg, Lilo, and Ink/Stitch never block the event loop
-EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="makeit-worker")
+# Serialized worker queue so heavy ONNX (rembg) and Node (Lilo) jobs never overlap and OOM cloud containers
+EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="makeit-worker")
 
 _THREADS_CACHE: Optional[Dict[str, Any]] = None
 _THREADS_LOCK = threading.Lock()
@@ -348,12 +349,9 @@ def _run_lilo_worker(
         payload["inputPath"] = str(source_path)
     else:
         with Image.open(source_path) as img:
-            rgba = img.convert("RGBA")
-            # 640px max edge gives crisp needle resolution (~150+ DPI at 100mm) while keeping Lilo vtracer/jsts fast (<10s)
-            if max(rgba.size) > 640:
-                rgba.thumbnail((640, 640), Image.Resampling.LANCZOS)
-            # Keep removeBackground=True so Lilo prep() respects transparent pixels (alpha < 128 -> fg=0)
-            # while preserving opaque interior white shapes when transparency is present.
+            # Edge-preserving 860px pre-conditioning flattens JPEG/mockup texture noise
+            # while keeping crisp black outlines, white rims, and sharp transparency
+            rgba = prepare_for_digitization(img, max_edge=860)
             payload["removeBackground"] = True
             temp_rgba_path = output_dir / "input.rgba"
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -364,12 +362,12 @@ def _run_lilo_worker(
 
     try:
         proc = subprocess.run(
-            ["node", str(LILO_BRIDGE_SCRIPT)],
+            ["node", "--max-old-space-size=384", str(LILO_BRIDGE_SCRIPT)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
             shell=False,
-            timeout=90,
+            timeout=120,
         )
     finally:
         if temp_rgba_path and temp_rgba_path.exists():
@@ -453,6 +451,8 @@ def _bg_remove_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) 
             "Background removal failed.",
             error={"code": "BG_REMOVAL_FAILED", "message": str(exc), "retryable": True},
         )
+    finally:
+        gc.collect()
 
 
 def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -> None:
@@ -474,10 +474,16 @@ def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -
         height_mm = (
             max(15.0, min(hoop["max_height_mm"], float(raw_h))) if raw_h is not None else hoop["max_height_mm"]
         )
-        max_colors = max(2, min(12, int(options.get("max_colors", 6))))
+        max_colors = max(2, min(12, int(options.get("max_colors", 8))))
         engine_choice = (options.get("engine") or "lilo").lower()
         if engine_choice not in ("lilo", "inkstitch"):
             engine_choice = "lilo"
+        inkstitch_fallback_note: Optional[str] = None
+        if engine_choice == "inkstitch" and not INKSTITCH_BIN.exists():
+            engine_choice = "lilo"
+            inkstitch_fallback_note = (
+                "Ink/Stitch CLI is not installed on this server; digitized cleanly via Lilo engine."
+            )
         thread_overrides = options.get("thread_overrides") or {}
         garment_type = options.get("garment_type") or "tshirt"
         formats = [
@@ -538,7 +544,9 @@ def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -
             )
             machine_files = lilo_res["files"]
             preview_png_path = lilo_res["previewPngPath"]
-            engine_warnings = lilo_res.get("warnings", [])
+            engine_warnings = list(lilo_res.get("warnings", []))
+            if inkstitch_fallback_note:
+                engine_warnings.insert(0, {"code": "inkstitch-fallback", "message": inkstitch_fallback_note})
             threads_meta = lilo_res.get("threads", [])
             est_minutes = float(lilo_res["stats"].get("estimatedMinutes", 0.0))
 
@@ -668,6 +676,8 @@ def _digitize_job_runner(job_id: str, design_id: str, options: Dict[str, Any]) -
             "Digitization failed.",
             error={"code": "DIGITIZATION_FAILED", "message": str(exc), "retryable": True},
         )
+    finally:
+        gc.collect()
 
 
 # ================= Request Models =================
@@ -731,6 +741,7 @@ class OrderStatusRequest(BaseModel):
 class PricingRulesUpdateRequest(BaseModel):
     tshirt_base_price: Optional[float] = None
     hoodie_base_price: Optional[float] = None
+    jersey_base_price: Optional[float] = None
     per_1000_stitches_rate: Optional[float] = None
     per_thread_color_fee: Optional[float] = None
     setup_customization_fee: Optional[float] = None
@@ -765,7 +776,15 @@ def get_threads():
 
 @app.get("/api/pricing")
 def get_public_pricing():
-    return {"currency": "NPR", "rules": get_pricing_rules(), "hoops": PLACEMENT_HOOPS}
+    return {
+        "currency": "NPR",
+        "rules": get_pricing_rules(),
+        "hoops": PLACEMENT_HOOPS,
+        "tools": {
+            "lilo_bridge": LILO_BRIDGE_SCRIPT.exists(),
+            "inkstitch_bin": INKSTITCH_BIN.exists(),
+        },
+    }
 
 
 @app.post("/api/pricing/estimate")
@@ -1485,7 +1504,7 @@ def _catalog_photo_digitize_runner(job_id: str, design_id: str, params: Dict[str
         is_svg = bool(params["is_svg"])
         do_remove_bg = bool(params.get("remove_bg", True)) and not is_svg
         target_width_mm = float(params.get("target_width_mm", 90.0))
-        max_colors = int(params.get("max_colors", 6))
+        max_colors = int(params.get("max_colors", 8))
 
         source_for_lilo = orig_path
         if do_remove_bg:
@@ -1623,7 +1642,7 @@ async def admin_upload_catalog_photo_and_digitize(
     category: str = Form(default="Street"),
     tags: str = Form(default=""),
     target_width_mm: float = Form(default=90.0),
-    max_colors: int = Form(default=6),
+    max_colors: int = Form(default=8),
     remove_bg: bool = Form(default=True),
     design_id_override: str = Form(default=""),
     file: UploadFile = File(...),

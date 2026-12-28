@@ -16,12 +16,20 @@ def calculate_dynamic_price(
     rules: Dict[str, float],
     include_base_garment: bool = True,
 ) -> Dict[str, Any]:
-    garment_key = "hoodie" if garment_type == "hoodie" else "tshirt"
-    base_garment_npr = (
-        float(rules["hoodie_base_price"])
-        if garment_key == "hoodie"
-        else float(rules["tshirt_base_price"])
-    ) if include_base_garment else 0.0
+    if garment_type == "hoodie":
+        garment_key = "hoodie"
+        raw_base = float(rules.get("hoodie_base_price", 2899.0))
+        blank_label = "Heavyweight Hoodie blank"
+    elif garment_type == "jersey":
+        garment_key = "jersey"
+        raw_base = float(rules.get("jersey_base_price", 2199.0))
+        blank_label = "Matchday Football Jersey blank"
+    else:
+        garment_key = "tshirt"
+        raw_base = float(rules.get("tshirt_base_price", 1499.0))
+        blank_label = "Oversized T-shirt blank"
+
+    base_garment_npr = raw_base if include_base_garment else 0.0
 
     stitches = max(0, int(stitch_count))
     colors = max(1, int(thread_count))
@@ -48,7 +56,7 @@ def calculate_dynamic_price(
     if include_base_garment:
         breakdown.append(
             {
-                "label": "Heavyweight Hoodie blank" if garment_key == "hoodie" else "Oversized T-shirt blank",
+                "label": blank_label,
                 "amount_npr": round(base_garment_npr),
             }
         )
