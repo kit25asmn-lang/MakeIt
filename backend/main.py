@@ -71,6 +71,7 @@ from database import (
     get_order,
     get_premade_product,
     get_pricing_rules,
+    get_user_profile,
     increment_admin_challenge_attempts,
     init_db,
     list_catalog_state,
@@ -86,6 +87,7 @@ from database import (
     update_order_status,
     upsert_catalog_design,
     upsert_premade_product,
+    upsert_user_profile,
     utc_now_iso,
 )
 from services.bg_removal import apply_artwork_edits, prepare_for_digitization, remove_background_file
@@ -2086,6 +2088,47 @@ def track_customer_orders(
         "orders": [_format_customer_tracking_order(o) for o in matched],
         "checked_at": utc_now_iso(),
     }
+
+
+# ================= Customer Profile & Saved Designs Sync =================
+
+class UserProfileUpdateRequest(BaseModel):
+    email: str
+    display_name: str = ""
+    preferred_size: str = "L"
+    saved_builds: List[Dict[str, Any]] = Field(default_factory=list)
+    saved_stitches: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+def _validate_profile_email(raw_email: str) -> str:
+    clean_email = (raw_email or "").strip().lower()
+    if (
+        not clean_email
+        or len(clean_email) > 160
+        or "@" not in clean_email
+        or "." not in clean_email.split("@")[-1]
+    ):
+        raise HTTPException(status_code=400, detail="Enter a valid email address.")
+    return clean_email
+
+
+@app.get("/api/profile")
+def fetch_customer_profile(email: str):
+    clean_email = _validate_profile_email(email)
+    return {"profile": get_user_profile(clean_email)}
+
+
+@app.put("/api/profile")
+def update_customer_profile(req: UserProfileUpdateRequest):
+    clean_email = _validate_profile_email(req.email)
+    saved = upsert_user_profile(
+        email=clean_email,
+        display_name=req.display_name,
+        preferred_size=req.preferred_size,
+        saved_builds=req.saved_builds,
+        saved_stitches=req.saved_stitches,
+    )
+    return {"profile": saved}
 
 
 # ================= Storefront Pre-Made / Ready-Made Clothes CRUD =================

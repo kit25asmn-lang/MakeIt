@@ -156,6 +156,16 @@ def init_db() -> None:
                 requested_ip TEXT,
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS user_profiles (
+                email TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL DEFAULT '',
+                preferred_size TEXT NOT NULL DEFAULT 'L',
+                saved_builds_json TEXT NOT NULL DEFAULT '[]',
+                saved_stitches_json TEXT NOT NULL DEFAULT '[]',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             """
         )
 
@@ -968,3 +978,71 @@ def mark_admin_challenge_used(challenge_id: str) -> None:
             "UPDATE admin_email_challenges SET used = 1 WHERE id = ?",
             (challenge_id,),
         )
+
+
+def get_user_profile(email: str) -> Dict[str, Any]:
+    clean_email = email.strip().lower()
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM user_profiles WHERE email = ?",
+            (clean_email,),
+        ).fetchone()
+    if not row:
+        return {
+            "email": clean_email,
+            "display_name": "",
+            "preferred_size": "L",
+            "saved_builds": [],
+            "saved_stitches": [],
+            "updated_at": None,
+        }
+    return {
+        "email": row["email"],
+        "display_name": row["display_name"] or "",
+        "preferred_size": row["preferred_size"] or "L",
+        "saved_builds": _decode_json(row["saved_builds_json"], []),
+        "saved_stitches": _decode_json(row["saved_stitches_json"], []),
+        "updated_at": row["updated_at"],
+    }
+
+
+def upsert_user_profile(
+    email: str,
+    display_name: str,
+    preferred_size: str,
+    saved_builds: List[Dict[str, Any]],
+    saved_stitches: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    clean_email = email.strip().lower()
+    clean_name = (display_name or "").strip()[:60]
+    clean_size = (preferred_size or "L").strip().upper()
+    if clean_size not in ("S", "M", "L", "XL"):
+        clean_size = "L"
+    clean_builds = [b for b in (saved_builds or []) if isinstance(b, dict)][:50]
+    clean_stitches = [s for s in (saved_stitches or []) if isinstance(s, dict)][:60]
+    now = utc_now_iso()
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO user_profiles (
+                email, display_name, preferred_size,
+                saved_builds_json, saved_stitches_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET
+                display_name = excluded.display_name,
+                preferred_size = excluded.preferred_size,
+                saved_builds_json = excluded.saved_builds_json,
+                saved_stitches_json = excluded.saved_stitches_json,
+                updated_at = excluded.updated_at
+            """,
+            (
+                clean_email,
+                clean_name,
+                clean_size,
+                json.dumps(clean_builds),
+                json.dumps(clean_stitches),
+                now,
+                now,
+            ),
+        )
+    return get_user_profile(clean_email)

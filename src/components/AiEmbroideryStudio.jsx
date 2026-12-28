@@ -9,6 +9,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Palette,
+  Bookmark,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatNPR } from '../data/garments';
@@ -38,6 +39,11 @@ export function AiEmbroideryStudio() {
     backendHoops,
     backendTools,
     syncAiDesignToSlot,
+    resolveDesign,
+    saveStitchToProfile,
+    savedStitches,
+    setProfileOpen,
+    setProfileTab,
     showToast,
   } = useStore();
 
@@ -994,36 +1000,68 @@ export function AiEmbroideryStudio() {
 
               {/* Explicit Customer Production Approval Gate */}
               {valReport.valid && (
-                <label
-                  className={`flex items-start gap-2.5 p-3 rounded border cursor-pointer transition-colors ${
-                    design.approved
-                      ? 'bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border-[#0D7A4F] dark:border-[#10B981]'
-                      : 'bg-[#F7F7F5] dark:bg-[#12141A] border-[#D4D7D1] dark:border-[#2D323E] hover:border-black dark:hover:border-[#F5F6F3]'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={Boolean(design.approved)}
-                    onChange={(e) => handleApproveToggle(e.target.checked)}
-                    className="mt-0.5 accent-[#0D7A4F] w-4 h-4 shrink-0"
-                  />
-                  <span className="leading-snug">
-                    <span className="font-bold text-black dark:text-[#F5F6F3] block">
-                      {design.approved ? (
-                        <span className="inline-flex items-center gap-1 text-[#0D7A4F] dark:text-[#10B981]">
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          Stitch simulation approved for production
+                <div className="space-y-2.5">
+                  <label
+                    className={`flex items-start gap-2.5 p-3 rounded border cursor-pointer transition-colors ${
+                      design.approved
+                        ? 'bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border-[#0D7A4F] dark:border-[#10B981]'
+                        : 'bg-[#F7F7F5] dark:bg-[#12141A] border-[#D4D7D1] dark:border-[#2D323E] hover:border-black dark:hover:border-[#F5F6F3]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(design.approved)}
+                      onChange={(e) => handleApproveToggle(e.target.checked)}
+                      className="mt-0.5 accent-[#0D7A4F] w-4 h-4 shrink-0"
+                    />
+                    <span className="leading-snug">
+                      <span className="font-bold text-black dark:text-[#F5F6F3] block">
+                        {design.approved ? (
+                          <span className="inline-flex items-center gap-1 text-[#0D7A4F] dark:text-[#10B981]">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Stitch simulation approved for production
+                          </span>
+                        ) : (
+                          'Approve this stitch preview before adding to bag'
+                        )}
+                      </span>
+                      <span className="text-[11px] text-[#4B4F56] dark:text-[#A0A6B2] block mt-0.5">
+                        I confirm the stitch simulation, thread colors, and physical size (
+                        {stitchMeta.width_mm} x {stitchMeta.height_mm} mm) for {currentPlacement.name.toLowerCase()}.
+                      </span>
+                    </span>
+                  </label>
+
+                  {(() => {
+                    const isAlreadySaved = savedStitches.some((s) => s.id === design.id);
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isAlreadySaved) {
+                            setProfileTab('stitches');
+                            setProfileOpen(true);
+                          } else {
+                            const mapped = resolveDesign(design.id) || syncAiDesignToSlot(design, {
+                              targetSlot: activeSlot,
+                              previewStage: 'stitch',
+                              version: previewVer,
+                            });
+                            if (mapped) saveStitchToProfile(mapped);
+                          }
+                        }}
+                        className="w-full min-h-[38px] px-3 py-2 border border-[#D4D7D1] dark:border-[#2D323E] bg-[#F7F7F5] dark:bg-[#12141A] hover:border-black dark:hover:border-[#F5F6F3] text-black dark:text-[#F5F6F3] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Bookmark className="w-3.5 h-3.5 text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
+                        <span>
+                          {isAlreadySaved
+                            ? 'Saved in your profile stitches (view)'
+                            : 'Save stitch to profile for reuse'}
                         </span>
-                      ) : (
-                        'Approve this stitch preview before adding to bag'
-                      )}
-                    </span>
-                    <span className="text-[11px] text-[#4B4F56] dark:text-[#A0A6B2] block mt-0.5">
-                      I confirm the stitch simulation, thread colors, and physical size (
-                      {stitchMeta.width_mm} x {stitchMeta.height_mm} mm) for {currentPlacement.name.toLowerCase()}.
-                    </span>
-                  </span>
-                </label>
+                      </button>
+                    );
+                  })()}
+                </div>
               )}
             </div>
           )}

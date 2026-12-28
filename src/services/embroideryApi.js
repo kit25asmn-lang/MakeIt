@@ -600,3 +600,28 @@ export async function restoreAdminPremadeProducts(adminKey = '', productId = nul
   });
   return parseApiResponse(res);
 }
+
+/* ================= Customer Profile & Saved Designs Sync ================= */
+
+export async function fetchUserProfile(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  const res = await resilientFetch(
+    `/api/profile?email=${encodeURIComponent(clean)}`,
+    {},
+    { retries: 2, timeoutMs: 15000 },
+  );
+  return parseApiResponse(res);
+}
+
+export async function saveUserProfile(payload) {
+  const res = await resilientFetch(
+    '/api/profile',
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    { retries: 2, timeoutMs: 20000 },
+  );
+  return parseApiResponse(res);
+}

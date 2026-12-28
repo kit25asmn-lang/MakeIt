@@ -30,6 +30,8 @@ import {
   updateAdminPremadeProduct,
   deleteAdminPremadeProduct,
   restoreAdminPremadeProducts,
+  fetchUserProfile,
+  saveUserProfile,
 } from '../services/embroideryApi';
 
 const StoreContext = createContext(null);
@@ -43,6 +45,7 @@ const PREMADE_EDITS_KEY = 'makeit_premade_edits_v1';
 const REMOVED_PREMADE_KEY = 'makeit_removed_premade_ids_v1';
 const STORE_SETTINGS_KEY = 'makeit_store_settings_v1';
 const USER_EMAIL_KEY = 'makeit_user_email_v1';
+const PROFILE_STORAGE_KEY = 'makeit_profile_v1';
 const ORDERS_STORAGE_KEY = 'makeit_orders_v1';
 const TRACKED_NUMBERS_KEY = 'makeit_tracked_order_numbers_v1';
 const THEME_STORAGE_KEY = 'makeit_theme_v1';
@@ -90,6 +93,50 @@ function getInitialUrlConfig() {
   } catch {
     return { garment: 'hoodie', color: 'black', size: 'L' };
   }
+}
+
+function extractAiSnapshotsFromProfile(profileData) {
+  const byId = new Map();
+  const stitches = Array.isArray(profileData?.savedStitches) ? profileData.savedStitches : [];
+  for (const s of stitches) {
+    if (s && s.id && s.isAiDigitized) {
+      byId.set(s.id, s);
+    }
+  }
+  const builds = Array.isArray(profileData?.savedBuilds) ? profileData.savedBuilds : [];
+  for (const b of builds) {
+    const snaps = b?.aiDesignSnapshots && typeof b.aiDesignSnapshots === 'object'
+      ? Object.values(b.aiDesignSnapshots)
+      : [];
+    for (const s of snaps) {
+      if (s && s.id && s.isAiDigitized && !byId.has(s.id)) {
+        byId.set(s.id, s);
+      }
+    }
+  }
+  return Array.from(byId.values());
+}
+
+function mergeByIdNewest(localList = [], remoteList = []) {
+  const byId = new Map();
+  for (const item of [...remoteList, ...localList]) {
+    if (!item || !item.id) continue;
+    const prev = byId.get(item.id);
+    if (!prev) {
+      byId.set(item.id, item);
+    } else {
+      const prevTime = Date.parse(prev.updatedAt || prev.savedAt || prev.createdAt || 0) || 0;
+      const nextTime = Date.parse(item.updatedAt || item.savedAt || item.createdAt || 0) || 0;
+      if (nextTime >= prevTime) {
+        byId.set(item.id, item);
+      }
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => {
+    const ta = Date.parse(a.updatedAt || a.savedAt || a.createdAt || 0) || 0;
+    const tb = Date.parse(b.updatedAt || b.savedAt || b.createdAt || 0) || 0;
+    return tb - ta;
+  });
 }
 
 function loadJson(key, fallback) {
@@ -209,7 +256,10 @@ export function StoreProvider({ children }) {
   const [backendHoops, setBackendHoops] = useState(null);
   const [backendTools, setBackendTools] = useState({ lilo_bridge: true, inkstitch_bin: false });
   const [backendCatalogSynced, setBackendCatalogSynced] = useState(false);
-  const [aiDesigns, setAiDesigns] = useState([]);
+  const [aiDesigns, setAiDesigns] = useState(() => {
+    const prof = loadJson(PROFILE_STORAGE_KEY, {});
+    return extractAiSnapshotsFromProfile(prof);
+  });
   const [adminUser, setAdminUser] = useState('');
   const [adminAuthReady, setAdminAuthReady] = useState(false);
   const [adminAuthChecked, setAdminAuthChecked] = useState(false);
@@ -302,6 +352,21 @@ export function StoreProvider({ children }) {
     return Array.isArray(data) ? data : [];
   });
   const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState('builds'); // 'builds' | 'stitches' | 'orders'
+  const [profileName, setProfileName] = useState(() => {
+    const prof = loadJson(PROFILE_STORAGE_KEY, {});
+    return typeof prof?.displayName === 'string' ? prof.displayName : '';
+  });
+  const [savedBuilds, setSavedBuilds] = useState(() => {
+    const prof = loadJson(PROFILE_STORAGE_KEY, {});
+    return Array.isArray(prof?.savedBuilds) ? prof.savedBuilds : [];
+  });
+  const [savedStitches, setSavedStitches] = useState(() => {
+    const prof = loadJson(PROFILE_STORAGE_KEY, {});
+    return Array.isArray(prof?.savedStitches) ? prof.savedStitches : [];
+  });
+  const [profileSyncing, setProfileSyncing] = useState(false);
   const [orderTrackerOpen, setOrderTrackerOpen] = useState(false);
   const [trackedOrders, setTrackedOrders] = useState([]);
   const [trackingLoading, setTrackingLoading] = useState(false);
@@ -394,6 +459,22 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     try {
+      window.localStorage.setItem(
+        PROFILE_STORAGE_KEY,
+        JSON.stringify({
+          displayName: profileName,
+          preferredSize: size,
+          savedBuilds,
+          savedStitches,
+        }),
+      );
+    } catch {
+      // ignore storage quota
+    }
+  }, [profileName, size, savedBuilds, savedStitches]);
+
+  useEffect(() => {
+    try {
       window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
     } catch {
       // ignore
@@ -448,14 +529,18 @@ export function StoreProvider({ children }) {
   const allDesigns = useMemo(() => {
     const removedSet = new Set(removedDesignIds);
     const customIds = new Set(customDesigns.map((d) => d.id));
+    const aiIds = new Set(aiDesigns.map((d) => d.id));
+    const savedAi = extractAiSnapshotsFromProfile({ savedBuilds, savedStitches }).filter(
+      (d) => !aiIds.has(d.id),
+    );
     const activeBuiltIns = DESIGNS.filter(
       (d) => !removedSet.has(d.id) && !customIds.has(d.id),
     ).map((d) => {
       const patch = designEdits[d.id];
       return patch ? { ...d, ...patch } : d;
     });
-    return [...aiDesigns, ...customDesigns, ...activeBuiltIns];
-  }, [aiDesigns, customDesigns, designEdits, removedDesignIds]);
+    return [...aiDesigns, ...savedAi, ...customDesigns, ...activeBuiltIns];
+  }, [aiDesigns, savedBuilds, savedStitches, customDesigns, designEdits, removedDesignIds]);
 
   const resolveDesign = useCallback(
     (id) => {
@@ -1097,6 +1182,85 @@ export function StoreProvider({ children }) {
     showToast('Signed out');
   }, [showToast]);
 
+  // User Profile backend sync (loads remote saved designs on email sign-in and pushes updates)
+  const pushProfileToBackend = useCallback(
+    async ({
+      displayName = profileName,
+      preferredSize = size,
+      nextBuilds = savedBuilds,
+      nextStitches = savedStitches,
+      targetEmail = userEmail,
+    } = {}) => {
+      const clean = String(targetEmail || '').trim().toLowerCase();
+      if (!clean) return null;
+      try {
+        const res = await saveUserProfile({
+          email: clean,
+          display_name: displayName,
+          preferred_size: preferredSize,
+          saved_builds: nextBuilds,
+          saved_stitches: nextStitches,
+        });
+        return res?.profile || null;
+      } catch {
+        return null;
+      }
+    },
+    [profileName, size, savedBuilds, savedStitches, userEmail],
+  );
+
+  useEffect(() => {
+    const clean = String(userEmail || '').trim().toLowerCase();
+    if (!clean) return undefined;
+    let active = true;
+    setProfileSyncing(true);
+    fetchUserProfile(clean)
+      .then((res) => {
+        if (!active || !res?.profile) return;
+        const remote = res.profile;
+        const remoteBuilds = Array.isArray(remote.saved_builds) ? remote.saved_builds : [];
+        const remoteStitches = Array.isArray(remote.saved_stitches) ? remote.saved_stitches : [];
+
+        const mergedBuilds = mergeByIdNewest(savedBuilds, remoteBuilds).slice(0, 50);
+        const mergedStitches = mergeByIdNewest(savedStitches, remoteStitches).slice(0, 60);
+        const mergedName = profileName || remote.display_name || '';
+
+        const remoteAi = extractAiSnapshotsFromProfile({
+          savedBuilds: mergedBuilds,
+          savedStitches: mergedStitches,
+        });
+        if (remoteAi.length > 0) {
+          setAiDesigns((prev) => mergeByIdNewest(prev, remoteAi));
+        }
+
+        setSavedBuilds(mergedBuilds);
+        setSavedStitches(mergedStitches);
+        if (remote.display_name && !profileName) {
+          setProfileName(remote.display_name);
+        }
+
+        if (
+          mergedBuilds.length > remoteBuilds.length ||
+          mergedStitches.length > remoteStitches.length
+        ) {
+          saveUserProfile({
+            email: clean,
+            display_name: mergedName,
+            preferred_size: remote.preferred_size || size,
+            saved_builds: mergedBuilds,
+            saved_stitches: mergedStitches,
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setProfileSyncing(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userEmail]);
+
   // Record placed batch orders so studio owner can email customers to confirm
   const recordOrder = useCallback((orderRecord) => {
     setOrders((prev) => [
@@ -1369,6 +1533,332 @@ export function StoreProvider({ children }) {
     [showToast],
   );
 
+  // USER PROFILE ACTIONS: Save, rename, delete, and reuse custom garment builds & stitches
+  const saveStitchToProfile = useCallback(
+    (designObj, { silent = false } = {}) => {
+      if (!designObj?.id) return null;
+      const snapshot = {
+        ...designObj,
+        savedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      if (snapshot.isAiDigitized) {
+        setAiDesigns((prev) => {
+          const exists = prev.some((d) => d.id === snapshot.id);
+          return exists
+            ? prev.map((d) => (d.id === snapshot.id ? snapshot : d))
+            : [snapshot, ...prev];
+        });
+      }
+      const nextStitches = [
+        snapshot,
+        ...savedStitches.filter((item) => item.id !== snapshot.id),
+      ].slice(0, 60);
+      setSavedStitches(nextStitches);
+      pushProfileToBackend({ nextStitches });
+      if (!silent) {
+        showToast(`Saved "${snapshot.name}" to your stitches`, {
+          label: 'Open profile',
+          onClick: () => {
+            setProfileTab('stitches');
+            setProfileOpen(true);
+          },
+        });
+      }
+      return snapshot;
+    },
+    [savedStitches, pushProfileToBackend, showToast],
+  );
+
+  const removeSavedStitch = useCallback(
+    (stitchId) => {
+      const target = savedStitches.find((s) => s.id === stitchId);
+      const nextStitches = savedStitches.filter((s) => s.id !== stitchId);
+      setSavedStitches(nextStitches);
+      pushProfileToBackend({ nextStitches });
+      if (target) {
+        showToast(`Removed "${target.name}" from saved stitches`);
+      }
+    },
+    [savedStitches, pushProfileToBackend, showToast],
+  );
+
+  const applySavedStitchToActiveSlot = useCallback(
+    (designObj, targetSection = 'customize') => {
+      if (!designObj?.id) return;
+      if (designObj.isAiDigitized) {
+        setAiDesigns((prev) => {
+          const exists = prev.some((d) => d.id === designObj.id);
+          return exists
+            ? prev.map((d) => (d.id === designObj.id ? designObj : d))
+            : [designObj, ...prev];
+        });
+      }
+      setSlotDesigns((prev) => ({
+        ...prev,
+        [activeSlot]: designObj.id,
+      }));
+      setProfileOpen(false);
+      showToast(`Applied "${designObj.name}" to ${currentPlacement.name.toLowerCase()}`);
+      const el = document.getElementById(
+        targetSection === '3d' ? 'fit-visualizer' : 'customize',
+      );
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [activeSlot, currentPlacement.name, showToast],
+  );
+
+  const saveCurrentBuildToProfile = useCallback(
+    (customName = '') => {
+      const cleanName = String(customName || '').trim();
+      const firstDesign = activeEmbroiderySlots[0]?.design?.name;
+      const autoName = firstDesign
+        ? `${currentColor.name} ${currentGarment.shortName} (${firstDesign})`
+        : `${currentColor.name} ${currentGarment.shortName}`;
+
+      const aiSnapshots = {};
+      const newAiStitches = [];
+      for (const slot of activeEmbroiderySlots) {
+        if (slot.design?.isAiDigitized) {
+          const snap = {
+            ...slot.design,
+            savedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          aiSnapshots[snap.id] = snap;
+          newAiStitches.push(snap);
+        }
+      }
+
+      const now = new Date().toISOString();
+      const buildRecord = {
+        id: `bld-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName || autoName,
+        garmentId,
+        colorId,
+        size,
+        slotDesigns: { ...slotDesigns },
+        slotTransforms: { ...slotTransforms },
+        unitPrice: currentPrice,
+        aiDesignSnapshots: aiSnapshots,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const nextBuilds = [buildRecord, ...savedBuilds].slice(0, 50);
+      let nextStitches = savedStitches;
+      if (newAiStitches.length > 0) {
+        nextStitches = mergeByIdNewest(newAiStitches, savedStitches).slice(0, 60);
+        setSavedStitches(nextStitches);
+      }
+      setSavedBuilds(nextBuilds);
+      pushProfileToBackend({ nextBuilds, nextStitches });
+      showToast(`Saved "${buildRecord.name}" to your profile`, {
+        label: 'View saved',
+        onClick: () => {
+          setProfileTab('builds');
+          setProfileOpen(true);
+        },
+      });
+      return buildRecord;
+    },
+    [
+      activeEmbroiderySlots,
+      currentColor.name,
+      currentGarment.shortName,
+      garmentId,
+      colorId,
+      size,
+      slotDesigns,
+      slotTransforms,
+      currentPrice,
+      savedBuilds,
+      savedStitches,
+      pushProfileToBackend,
+      showToast,
+    ],
+  );
+
+  const loadSavedBuild = useCallback(
+    (build, targetSection = 'customize') => {
+      if (!build) return;
+      const snaps =
+        build.aiDesignSnapshots && typeof build.aiDesignSnapshots === 'object'
+          ? Object.values(build.aiDesignSnapshots)
+          : [];
+      if (snaps.length > 0) {
+        setAiDesigns((prev) => mergeByIdNewest(prev, snaps));
+      }
+
+      const nextSlots = {
+        'left-chest': null,
+        'center-chest': null,
+        'back-print': null,
+        'left-sleeve': null,
+        'right-sleeve': null,
+        ...(build.slotDesigns || {}),
+      };
+      setGarmentId(build.garmentId || 'hoodie');
+      setColorId(build.colorId || 'black');
+      setSize(build.size || 'L');
+      setSlotDesigns(nextSlots);
+      setSlotTransforms(build.slotTransforms || {});
+
+      const firstSlot =
+        ['left-chest', 'center-chest', 'back-print', 'left-sleeve', 'right-sleeve'].find(
+          (k) => Boolean(nextSlots[k]),
+        ) || 'left-chest';
+      setActiveSlot(firstSlot);
+      setProfileOpen(false);
+      showToast(`Loaded "${build.name}" into studio`);
+      const el = document.getElementById(
+        targetSection === '3d' ? 'fit-visualizer' : 'customize',
+      );
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [showToast],
+  );
+
+  const deleteSavedBuild = useCallback(
+    (buildId) => {
+      const target = savedBuilds.find((b) => b.id === buildId);
+      const nextBuilds = savedBuilds.filter((b) => b.id !== buildId);
+      setSavedBuilds(nextBuilds);
+      pushProfileToBackend({ nextBuilds });
+      if (target) {
+        showToast(`Deleted "${target.name}" from saved builds`);
+      }
+    },
+    [savedBuilds, pushProfileToBackend, showToast],
+  );
+
+  const renameSavedBuild = useCallback(
+    (buildId, newName) => {
+      const clean = String(newName || '').trim();
+      if (!clean) return;
+      const nextBuilds = savedBuilds.map((b) =>
+        b.id === buildId ? { ...b, name: clean, updatedAt: new Date().toISOString() } : b,
+      );
+      setSavedBuilds(nextBuilds);
+      pushProfileToBackend({ nextBuilds });
+      showToast(`Renamed build to "${clean}"`);
+    },
+    [savedBuilds, pushProfileToBackend, showToast],
+  );
+
+  const addSavedBuildToCart = useCallback(
+    (build) => {
+      if (!build) return;
+      const snaps =
+        build.aiDesignSnapshots && typeof build.aiDesignSnapshots === 'object'
+          ? build.aiDesignSnapshots
+          : {};
+      const slotsList = allLivePlacements
+        .map((p) => {
+          const dId = build.slotDesigns?.[p.id];
+          if (!dId) return null;
+          const design = snaps[dId] || resolveDesign(dId);
+          if (!design) return null;
+          return {
+            placement: p,
+            design,
+            transform: {
+              ...DEFAULT_SLOT_TRANSFORM,
+              ...(build.slotTransforms?.[p.id] || {}),
+            },
+          };
+        })
+        .filter(Boolean);
+
+      const unapproved = slotsList.find(
+        (s) => s.design?.isAiDigitized && (!s.design.validationReport?.valid || !s.design.approved),
+      );
+      if (unapproved) {
+        loadSavedBuild(build, 'customize');
+        showToast(`Review and approve "${unapproved.design.name}" before adding to bag.`);
+        return;
+      }
+
+      const bGarment = liveGarments[build.garmentId] || liveGarments.hoodie;
+      const bColor = getColorById(build.colorId || 'black');
+      const bSize = build.size || 'L';
+      const slotSignature =
+        slotsList.length > 0
+          ? slotsList.map((s) => `${s.placement.id}:${s.design.id}`).join('|')
+          : 'plain-blank';
+      const cartKey = `${build.garmentId}__${bColor.id}__${bSize}__${slotSignature}`;
+
+      const embroiderySlotsPayload = slotsList.map((s) => ({
+        placementId: s.placement.id,
+        placementName: s.placement.name,
+        designId: s.design.id,
+        aiDesignId: s.design.isAiDigitized ? s.design.aiDesignId || s.design.id : null,
+        designName: s.design.name,
+        designCategory: s.design.category,
+        stitchCount: s.design.stitchCount || null,
+        widthMm: s.design.widthMm || null,
+        heightMm: s.design.heightMm || null,
+        threads: s.design.threads || null,
+        transform: s.transform,
+        approved: true,
+      }));
+      const primary = embroiderySlotsPayload[0];
+      const itemPayload = {
+        cartKey,
+        garmentId: build.garmentId,
+        garmentName: bGarment.name,
+        colorId: bColor.id,
+        colorName: bColor.name,
+        colorHex: bColor.hex,
+        isDarkFabric: bColor.isDark,
+        size: bSize,
+        placementId: primary ? primary.placementId : 'plain-blank',
+        placementName:
+          slotsList.length > 0
+            ? slotsList.map((s) => s.placement.name).join(' + ')
+            : 'Plain blank (no embroidery)',
+        designId: primary ? primary.designId : null,
+        designName:
+          embroiderySlotsPayload.length === 0
+            ? 'Plain blank'
+            : embroiderySlotsPayload.length === 1
+            ? primary.designName
+            : `${embroiderySlotsPayload.length} custom stitches`,
+        embroiderySlots: embroiderySlotsPayload,
+        unitPrice: Number(build.unitPrice || bGarment.price),
+        quantity: 1,
+      };
+
+      setCart((prev) => {
+        const existing = prev.find((i) => i.cartKey === cartKey);
+        if (existing) {
+          return prev.map((i) =>
+            i.cartKey === cartKey ? { ...i, quantity: i.quantity + 1 } : i,
+          );
+        }
+        return [itemPayload, ...prev];
+      });
+      setProfileOpen(false);
+      setCartOpen(true);
+      showToast(`Added "${build.name}" to bag`);
+    },
+    [allLivePlacements, resolveDesign, liveGarments, loadSavedBuild, showToast],
+  );
+
+  const updateProfileMeta = useCallback(
+    ({ displayName, preferredSize } = {}) => {
+      const nextName =
+        displayName !== undefined ? String(displayName).trim().slice(0, 60) : profileName;
+      const nextSize =
+        preferredSize && SIZES.includes(preferredSize) ? preferredSize : size;
+      if (displayName !== undefined) setProfileName(nextName);
+      if (preferredSize && SIZES.includes(preferredSize)) setSize(nextSize);
+      pushProfileToBackend({ displayName: nextName, preferredSize: nextSize });
+      showToast('Updated profile preferences');
+    },
+    [profileName, size, pushProfileToBackend, showToast],
+  );
+
   const updateQuantity = useCallback((cartKey, delta) => {
     setCart((prev) =>
       prev
@@ -1472,6 +1962,23 @@ export function StoreProvider({ children }) {
       userEmail,
       emailModalOpen,
       setEmailModalOpen,
+      profileOpen,
+      setProfileOpen,
+      profileTab,
+      setProfileTab,
+      profileName,
+      savedBuilds,
+      savedStitches,
+      profileSyncing,
+      saveCurrentBuildToProfile,
+      loadSavedBuild,
+      deleteSavedBuild,
+      renameSavedBuild,
+      addSavedBuildToCart,
+      saveStitchToProfile,
+      removeSavedStitch,
+      applySavedStitchToActiveSlot,
+      updateProfileMeta,
       signInWithEmail,
       signOutEmail,
       orders,
@@ -1569,6 +2076,21 @@ export function StoreProvider({ children }) {
       adminOpen,
       userEmail,
       emailModalOpen,
+      profileOpen,
+      profileTab,
+      profileName,
+      savedBuilds,
+      savedStitches,
+      profileSyncing,
+      saveCurrentBuildToProfile,
+      loadSavedBuild,
+      deleteSavedBuild,
+      renameSavedBuild,
+      addSavedBuildToCart,
+      saveStitchToProfile,
+      removeSavedStitch,
+      applySavedStitchToActiveSlot,
+      updateProfileMeta,
       signInWithEmail,
       signOutEmail,
       orders,

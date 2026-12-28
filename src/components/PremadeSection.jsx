@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { ShoppingBag, ArrowUpRight, RotateCw } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   COLORS,
@@ -32,7 +32,11 @@ function CollectionCard({ product }) {
     setSelectedProduct,
   } = useStore();
 
-  const [hovered, setHovered] = useState(false);
+  const [viewSide, setViewSide] = useState(() => product.defaultView || 'front');
+
+  useEffect(() => {
+    setViewSide(product.defaultView || 'front');
+  }, [product.id, product.defaultView]);
 
   const garment = liveGarments[product.garmentId] || liveGarments.hoodie;
   const color = getColorById(product.colorId);
@@ -56,60 +60,76 @@ function CollectionCard({ product }) {
   }, [product.slotDesigns, resolveDesign, layoutMap]);
 
   const primarySide = product.defaultView || 'front';
-  const altSide = primarySide === 'front' ? 'back' : 'front';
-  const hasAltStitch = activeSlots.some((s) => s.box.view === altSide);
-  const activeSide = hovered && !product.photoUrl && hasAltStitch ? altSide : primarySide;
+  const activeSide = !product.photoUrl ? viewSide : primarySide;
 
   const visibleOnSide = activeSlots.filter((s) => s.box.view === activeSide);
   const photoSrc = `/garments/${product.garmentId}-${activeSide}-${color.id}.webp`;
 
   return (
-    <article
-      className="collection-card-shell group flex flex-col bg-transparent min-w-0"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Large Unobstructed Editorial Studio Garment Frame (compact square on mobile, 4:5 on desktop) */}
-      <button
-        type="button"
-        onClick={() => setSelectedProduct(product)}
-        aria-label={`View ${product.name} product details`}
-        className="relative w-full aspect-square sm:aspect-[4/5] bg-[#F2F2EF] dark:bg-[#14161C] border border-[#DFDFDC] dark:border-[#242730] group-hover:border-[#0B0C0E] dark:group-hover:border-[#F5F5F2] transition-colors flex items-center justify-center p-4 sm:p-8 overflow-hidden cursor-pointer"
-      >
-        {product.photoUrl ? (
-          <img
-            src={product.photoUrl}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-            draggable="false"
-          />
-        ) : (
-          <div className="relative w-full max-w-[330px] aspect-square transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+    <article className="collection-card-shell group flex flex-col bg-transparent min-w-0">
+      {/* Large Unobstructed Editorial Studio Garment Frame (explicit Front/Back button — never flips on hover) */}
+      <div className="relative w-full aspect-square sm:aspect-[4/5] bg-[#F2F2EF] dark:bg-[#14161C] border border-[#DFDFDC] dark:border-[#242730] group-hover:border-[#0B0C0E] dark:group-hover:border-[#F5F5F2] transition-colors overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setSelectedProduct(product)}
+          aria-label={`View ${product.name} product details`}
+          className="w-full h-full flex items-center justify-center p-4 sm:p-8 cursor-pointer"
+        >
+          {product.photoUrl ? (
             <img
-              src={photoSrc}
-              alt={`${product.name} ${activeSide} view in ${color.name}`}
+              src={product.photoUrl}
+              alt={product.name}
               loading="lazy"
-              className="w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(11,12,14,0.16)]"
+              className="w-full h-full object-contain"
               draggable="false"
             />
-            {visibleOnSide.map(({ slotId, design, box }) => (
-              <div
-                key={slotId}
-                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-                style={{
-                  top: box.top,
-                  left: box.left,
-                  width: box.width,
-                  aspectRatio: '1 / 1',
-                }}
-              >
-                <EmbroideryArtwork design={design} onLightFabric={!color.isDark} />
-              </div>
-            ))}
-          </div>
+          ) : (
+            <div className="relative w-full max-w-[330px] aspect-square">
+              <img
+                src={photoSrc}
+                alt={`${product.name} ${activeSide} view in ${color.name}`}
+                loading="lazy"
+                className="w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(11,12,14,0.16)]"
+                draggable="false"
+              />
+              {visibleOnSide.map(({ slotId, design, box }) => (
+                <div
+                  key={slotId}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                  style={{
+                    top: box.top,
+                    left: box.left,
+                    width: box.width,
+                    aspectRatio: '1 / 1',
+                  }}
+                >
+                  <EmbroideryArtwork design={design} onLightFabric={!color.isDark} />
+                </div>
+              ))}
+            </div>
+          )}
+        </button>
+
+        {!product.photoUrl && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setViewSide((prev) => (prev === 'front' ? 'back' : 'front'));
+            }}
+            aria-label={
+              activeSide === 'front'
+                ? `Turn ${product.name} to back view`
+                : `Turn ${product.name} to front view`
+            }
+            aria-pressed={activeSide === 'back'}
+            className="btn-press absolute top-2.5 right-2.5 z-10 min-h-[38px] sm:min-h-[32px] px-2.5 py-1 bg-[#FAFAFA]/92 dark:bg-[#0B0C0E]/90 border border-[#DFDFDC] dark:border-[#242730] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] text-[11px] font-semibold uppercase tracking-[0.06em] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCw className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{activeSide === 'front' ? 'Back view' : 'Front view'}</span>
+          </button>
         )}
-      </button>
+      </div>
 
       {/* Clean Editorial Typography & Actions Below Photography */}
       <div className="pt-4 flex-1 flex flex-col justify-between gap-3">

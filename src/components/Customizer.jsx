@@ -12,6 +12,8 @@ import {
   Sparkles,
   ArrowDown,
   ArrowUp,
+  Bookmark,
+  User,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -53,6 +55,12 @@ export function Customizer() {
     currentPrice,
     unapprovedAiSlot,
     addCurrentToCart,
+    savedBuilds,
+    savedStitches,
+    saveCurrentBuildToProfile,
+    saveStitchToProfile,
+    setProfileOpen,
+    setProfileTab,
     showToast,
   } = useStore();
 
@@ -784,15 +792,26 @@ export function Customizer() {
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleConfirmAndViewPreview}
-                        className="btn-press w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                      >
-                        <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                        <span>Confirm & view</span>
-                        <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={() => saveStitchToProfile(activeSlotDesign)}
+                          title="Save this stitch to your profile"
+                          className="btn-press min-h-[44px] px-3 py-2.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Bookmark className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Save stitch</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleConfirmAndViewPreview}
+                          className="btn-press flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] hover:bg-[#1438CC] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                          <span>Confirm & view</span>
+                          <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </>
@@ -834,6 +853,28 @@ export function Customizer() {
                   {unapprovedAiSlot ? 'Approve stitch preview above first' : 'Add custom piece to bag'}
                 </span>
               </button>
+
+              <div className="grid grid-cols-2 gap-2 mt-2.5">
+                <button
+                  type="button"
+                  onClick={() => saveCurrentBuildToProfile()}
+                  className="btn-press min-h-[42px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Bookmark className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Save to profile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileTab('builds');
+                    setProfileOpen(true);
+                  }}
+                  className="btn-press min-h-[42px] py-2.5 px-3 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer tnum"
+                >
+                  <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Saved ({savedBuilds.length + savedStitches.length})</span>
+                </button>
+              </div>
 
               <p className="mt-3 text-xs text-[#52565E] dark:text-[#9DA1AA] text-center">
                 {currentGarment.shortName}, {currentColor.name}, Size {size}.{' '}

@@ -10,6 +10,7 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { EmailAuthModal } from './components/EmailAuthModal';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
+import { UserProfileDrawer } from './components/UserProfileDrawer';
 import { PrivateAdminPage } from './components/PrivateAdminPage';
 import { Toast } from './components/Toast';
 
@@ -58,6 +59,7 @@ export default function App() {
         <CartDrawer />
         <EmailAuthModal />
         <OrderTrackerModal />
+        <UserProfileDrawer />
         <Toast />
       </div>
     </StoreProvider>

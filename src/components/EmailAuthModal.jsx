@@ -13,6 +13,7 @@ export function EmailAuthModal() {
     userEmail,
     emailModalOpen,
     setEmailModalOpen,
+    setProfileOpen,
     signInWithEmail,
     signOutEmail,
     refreshAdminSession,
@@ -234,20 +235,32 @@ export function EmailAuthModal() {
                 </p>
 
                 {userEmail && (
-                  <div className="mt-4 p-3 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border border-[#0D7A4F]/30 dark:border-[#10B981]/35 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Check className="w-4 h-4 text-[#0D7A4F] dark:text-[#34D399] shrink-0" strokeWidth={2} aria-hidden="true" />
-                      <span className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
-                        Signed in as {userEmail}
-                      </span>
+                  <div className="mt-4 p-3 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border border-[#0D7A4F]/30 dark:border-[#10B981]/35 space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Check className="w-4 h-4 text-[#0D7A4F] dark:text-[#34D399] shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <span className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
+                          Signed in as {userEmail}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={signOutEmail}
+                        className="inline-flex items-center gap-1 text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] font-semibold shrink-0 cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Sign out</span>
+                      </button>
                     </div>
                     <button
                       type="button"
-                      onClick={signOutEmail}
-                      className="inline-flex items-center gap-1 text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] font-semibold shrink-0 cursor-pointer"
+                      onClick={() => {
+                        setEmailModalOpen(false);
+                        setProfileOpen(true);
+                      }}
+                      className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline cursor-pointer"
                     >
-                      <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Sign out</span>
+                      Open saved designs profile
                     </button>
                   </div>
                 )}

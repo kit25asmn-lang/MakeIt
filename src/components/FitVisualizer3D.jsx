@@ -16,6 +16,8 @@ import {
   Box,
   SlidersHorizontal,
   Ruler,
+  Bookmark,
+  User,
 } from 'lucide-react';
 import { useStore, DEFAULT_SLOT_TRANSFORM } from '../context/StoreContext';
 import { COLORS, GARMENT_LIST, SIZES, formatNPR } from '../data/garments';
@@ -1133,6 +1135,11 @@ export function FitVisualizer3D() {
     currentPrice,
     unapprovedAiSlot,
     addCurrentToCart,
+    savedBuilds,
+    savedStitches,
+    saveCurrentBuildToProfile,
+    setProfileOpen,
+    setProfileTab,
     setCartOpen,
     showToast,
   } = useStore();
@@ -1972,6 +1979,28 @@ export function FitVisualizer3D() {
                         : `Add custom ${activeGarmentTitle.split(' ').pop().toLowerCase()} to bag`}
                     </span>
                   </button>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveCurrentBuildToProfile()}
+                      className="btn-press min-h-[42px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Bookmark className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Save 3D build</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileTab('builds');
+                        setProfileOpen(true);
+                      }}
+                      className="btn-press min-h-[42px] py-2.5 px-3 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer tnum"
+                    >
+                      <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Saved ({savedBuilds.length + savedStitches.length})</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (

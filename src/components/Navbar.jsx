@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Menu, X, Mail, Sun, Moon, Package, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Menu, X, Mail, Sun, Moon, Package, ArrowRight, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getBatchStatus } from '../utils/batchSchedule';
 
@@ -20,6 +20,10 @@ export function Navbar() {
     storeSettings,
     userEmail,
     setEmailModalOpen,
+    setProfileOpen,
+    profileName,
+    savedBuilds,
+    savedStitches,
     setOrderTrackerOpen,
     activeTrackedOrder,
     setCollectionFilter,
@@ -29,6 +33,7 @@ export function Navbar() {
   const mobileDialogRef = useRef(null);
 
   const isDark = theme === 'dark';
+  const savedTotal = savedBuilds.length + savedStitches.length;
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -93,7 +98,7 @@ export function Navbar() {
           </a>
 
           {/* Single-Line Desktop Navigation (compact gap at 1024px lg, generous at xl+) */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-8 min-w-0">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-7 min-w-0">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
@@ -114,7 +119,7 @@ export function Navbar() {
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="btn-press inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 border border-[#DFDFDC] dark:border-[#242730] bg-transparent text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer shrink-0"
+              className="btn-press inline-flex items-center justify-center w-9 h-11 min-[360px]:w-11 sm:w-9 sm:h-9 border border-[#DFDFDC] dark:border-[#242730] bg-transparent text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -147,20 +152,36 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => setEmailModalOpen(true)}
-              aria-label={userEmail ? `Signed in as ${userEmail}` : 'Sign in with email'}
-              title={userEmail || 'Sign in with email'}
-              className="btn-press hidden md:inline-flex items-center justify-center gap-1.5 h-9 w-9 xl:w-auto xl:px-3 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer xl:max-w-[160px] shrink-0"
+              onClick={() => setProfileOpen(true)}
+              aria-label={
+                userEmail
+                  ? `Open profile (${profileName || userEmail}, ${savedTotal} saved)`
+                  : `Open profile (${savedTotal} saved designs)`
+              }
+              title={userEmail || 'Your profile & saved designs'}
+              className="btn-press relative inline-flex items-center justify-center gap-1.5 h-11 w-10 min-[360px]:w-11 sm:h-9 sm:w-auto sm:px-2.5 xl:px-3 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer sm:max-w-[160px] xl:max-w-[190px] shrink-0"
             >
-              <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden xl:inline truncate">{userEmail || 'Sign in'}</span>
+              <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden sm:inline truncate max-w-[100px] xl:max-w-[140px]">
+                {profileName || 'Profile'}
+              </span>
+              {savedTotal > 0 && (
+                <span className="sm:hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#1F4BFF] text-white text-[9px] font-bold inline-flex items-center justify-center tnum">
+                  {savedTotal}
+                </span>
+              )}
+              {savedTotal > 0 && (
+                <span className="hidden sm:inline px-1.5 py-0.5 bg-[#1F4BFF] text-white text-[10px] font-bold tnum shrink-0">
+                  {savedTotal}
+                </span>
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`Open shopping bag with ${itemCount} items`}
-              className="btn-press inline-flex items-center gap-1 min-[380px]:gap-1.5 h-11 sm:h-9 px-2.5 min-[380px]:px-3.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] cursor-pointer whitespace-nowrap shrink-0"
+              className="btn-press inline-flex items-center gap-1 min-[380px]:gap-1.5 h-11 sm:h-9 px-2 min-[380px]:px-3.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] cursor-pointer whitespace-nowrap shrink-0"
             >
               <ShoppingBag className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden min-[380px]:inline">Bag</span>
@@ -173,7 +194,7 @@ export function Navbar() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label="Open navigation menu"
-              className="btn-press lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer shrink-0"
+              className="btn-press lg:hidden inline-flex items-center justify-center w-10 h-11 min-[360px]:w-11 border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -227,6 +248,20 @@ export function Navbar() {
           </div>
 
           <div className="p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-[#DFDFDC] dark:border-[#242730] space-y-2.5 bg-[#F2F2EF] dark:bg-[#121419]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setProfileOpen(true);
+              }}
+              className="w-full min-h-[44px] py-3 px-4 border border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-left text-xs font-semibold uppercase tracking-[0.06em] flex items-center justify-between gap-2 cursor-pointer"
+            >
+              <span className="truncate">
+                Profile & saved ({savedTotal})
+              </span>
+              <User className="w-4 h-4 text-[#1F4BFF] dark:text-[#5E86FF] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+
             <button
               type="button"
               onClick={() => {
