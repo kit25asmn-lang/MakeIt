@@ -6,6 +6,7 @@ import { Customizer } from './components/Customizer';
 import { FitVisualizer3D } from './components/FitVisualizer3D';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
+import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { EmailAuthModal } from './components/EmailAuthModal';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
@@ -34,7 +35,7 @@ export default function App() {
 
   return (
     <StoreProvider>
-      <div className="min-h-screen flex flex-col bg-[#F7F7F5] dark:bg-[#0A0B0E] text-black dark:text-[#F5F6F3] transition-colors duration-200">
+      <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] transition-colors duration-200">
         <a
           href="#customize"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:bg-[#1F4BFF] focus:text-white focus:text-sm focus:font-semibold"
@@ -53,6 +54,7 @@ export default function App() {
         </main>
 
         <Footer />
+        <ProductDetailModal />
         <CartDrawer />
         <EmailAuthModal />
         <OrderTrackerModal />

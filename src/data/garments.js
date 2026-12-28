@@ -27,9 +27,23 @@ export const GARMENTS = {
       XL: { chestCm: 68, lengthCm: 76, shoulderCm: 64 },
     },
   },
+  jersey: {
+    id: 'jersey',
+    name: 'Matchday Football Jersey',
+    shortName: 'Football Jersey',
+    price: 2199,
+    fabric: '230 GSM jacquard mesh',
+    fitNote: 'Boxy pitch silhouette, striped ribbed V-neck collar, drop shoulder',
+    sizeChart: {
+      S: { chestCm: 55, lengthCm: 70, shoulderCm: 50 },
+      M: { chestCm: 58, lengthCm: 73, shoulderCm: 53 },
+      L: { chestCm: 61, lengthCm: 76, shoulderCm: 56 },
+      XL: { chestCm: 65, lengthCm: 79, shoulderCm: 59 },
+    },
+  },
 };
 
-export const GARMENT_LIST = [GARMENTS.tshirt, GARMENTS.hoodie];
+export const GARMENT_LIST = [GARMENTS.tshirt, GARMENTS.hoodie, GARMENTS.jersey];
 
 export const COLORS = [
   {
@@ -145,6 +159,8 @@ export const DEFAULT_STORE_SETTINGS = {
   tshirtFabric: '280 GSM combed cotton',
   hoodiePrice: 2899,
   hoodieFabric: '440 GSM loopback fleece',
+  jerseyPrice: 2199,
+  jerseyFabric: '230 GSM jacquard mesh',
   extraChestPrice: 250,
   backSoloPrice: 200,
   backAddonPrice: 350,
@@ -164,6 +180,11 @@ export function buildLiveGarments(settings = DEFAULT_STORE_SETTINGS) {
       ...GARMENTS.hoodie,
       price: Number(settings.hoodiePrice) || GARMENTS.hoodie.price,
       fabric: settings.hoodieFabric?.trim() || GARMENTS.hoodie.fabric,
+    },
+    jersey: {
+      ...GARMENTS.jersey,
+      price: Number(settings.jerseyPrice) || GARMENTS.jersey.price,
+      fabric: settings.jerseyFabric?.trim() || GARMENTS.jersey.fabric,
     },
   };
 }

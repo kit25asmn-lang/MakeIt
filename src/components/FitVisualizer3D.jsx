@@ -953,10 +953,10 @@ function ThreeFitStage({
       />
 
       {hoveredPatch && (
-        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/85 border border-white/25 text-xs text-white inline-flex items-center gap-1.5 shadow-lg">
-          <ZoomIn className="w-3.5 h-3.5 text-white/80 shrink-0" aria-hidden="true" />
+        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-[#0B0C0E]/90 border border-white/25 text-xs text-[#F5F5F2] inline-flex items-center gap-1.5">
+          <ZoomIn className="w-3.5 h-3.5 text-white/80 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span className="font-semibold">{hoveredPatch.placementName}:</span>
-          <span className="text-[#D4D7D1]">{hoveredPatch.designName}</span>
+          <span className="text-[#D6D8DD]">{hoveredPatch.designName}</span>
           <span className="text-white/70">(click to zoom)</span>
         </div>
       )}
@@ -970,9 +970,9 @@ function ThreeFitStage({
             animateCameraTo(VIEW_PRESETS[1]);
             if (onResetFullView) onResetFullView();
           }}
-          className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-[#1F4BFF] hover:text-white transition-colors inline-flex items-center gap-1.5 shadow-md cursor-pointer"
+          className="btn-press absolute top-3 right-3 px-3.5 py-1.5 bg-[#F5F5F2] text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1F4BFF] hover:text-[#F5F5F2] inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           <span>Full garment view</span>
         </button>
       )}
@@ -1034,34 +1034,40 @@ export function FitVisualizer3D() {
     });
   };
 
+  const activeGarmentTitle =
+    garmentId === 'hoodie'
+      ? 'Heavyweight Hoodie'
+      : garmentId === 'jersey'
+      ? 'Matchday Football Jersey'
+      : 'Oversized T-Shirt';
+
   return (
     <section
       id="fit-visualizer"
       aria-labelledby="fit-heading"
-      className="bg-black dark:bg-[#050608] text-[#F7F7F5] border-b border-white/15 dark:border-[#282C36]"
+      className="bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 lg:py-22">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-[#DFDFDC] dark:border-[#242730]">
           <div>
             <h2
               id="fit-heading"
-              className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white"
+              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
             >
-              3D height and weight fit visualizer
+              3D height and weight fit guide
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#B8BDC5] max-w-[60ch]">
-              Slide your height and weight to watch our 3D heavyweight T-shirt or hoodie grow and
-              proportion live to your build. Drag to orbit 360°, scroll to zoom, or click any
-              embroidery patch to inspect it up close.
+            <p className="mt-2.5 text-sm sm:text-base text-[#52565E] dark:text-[#9DA1AA] max-w-[60ch]">
+              Dial in your height and weight to scale our heavyweight silhouette live. Drag to orbit
+              360°, scroll to zoom, or click an embroidery patch to inspect stitches up close.
             </p>
           </div>
 
           <div
-            className="inline-flex self-start md:self-auto rounded bg-white/10 border border-white/15 p-1"
+            className="inline-flex self-start md:self-auto border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
             role="group"
             aria-label="Visualizer garment toggle"
           >
-            {GARMENT_LIST.map((g) => {
+            {GARMENT_LIST.map((g, idx) => {
               const active = g.id === garmentId;
               return (
                 <button
@@ -1069,8 +1075,12 @@ export function FitVisualizer3D() {
                   type="button"
                   onClick={() => setGarmentId(g.id)}
                   aria-pressed={active}
-                  className={`px-4 py-1.5 rounded-xs text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    active ? 'bg-white text-black' : 'text-[#D4D7D1] hover:text-white'
+                  className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
+                    idx > 0 ? 'border-l border-[#DFDFDC] dark:border-[#242730]' : ''
+                  } ${
+                    active
+                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                      : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
                   }`}
                 >
                   {g.shortName}
@@ -1080,14 +1090,15 @@ export function FitVisualizer3D() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 rounded-md border border-white/15 bg-[radial-gradient(circle_at_50%_40%,#1B1E25_0%,#111318_60%,#0B0C10_100%)] relative flex flex-col justify-between overflow-hidden">
-            <div className="px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs z-10 bg-[#101217]/85 backdrop-blur-xs">
-              <div className="flex items-center gap-2 text-[#D4D7D1]">
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Dark 3D Photographic Studio Chamber */}
+          <div className="lg:col-span-7 border border-[#DFDFDC] dark:border-[#242730] bg-[radial-gradient(circle_at_50%_40%,#1C1F26_0%,#111318_60%,#0B0C0E_100%)] text-[#F5F5F2] relative flex flex-col justify-between overflow-hidden">
+            <div className="px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs z-10 bg-[#0B0C0E]/90">
+              <div className="flex items-center gap-2 text-[#D6D8DD]">
                 <span>Drag to orbit, click stitch to inspect</span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {VIEW_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -1098,10 +1109,10 @@ export function FitVisualizer3D() {
                       setPresetTrigger((n) => n + 1);
                     }}
                     aria-pressed={!autoSpin && viewPresetId === preset.id}
-                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                       !autoSpin && viewPresetId === preset.id
-                        ? 'bg-[#1F4BFF] text-white'
-                        : 'bg-white/10 text-[#D4D7D1] hover:bg-white/20'
+                        ? 'bg-[#1F4BFF] text-[#F5F5F2]'
+                        : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
                     }`}
                   >
                     {preset.label}
@@ -1112,13 +1123,13 @@ export function FitVisualizer3D() {
                   onClick={() => setAutoSpin((s) => !s)}
                   aria-pressed={autoSpin}
                   aria-label="Toggle automatic 3D rotation"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     autoSpin
-                      ? 'bg-white text-black'
-                      : 'bg-white/10 text-[#D4D7D1] hover:bg-white/20'
+                      ? 'bg-[#F5F5F2] text-[#0B0C0E]'
+                      : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
                   }`}
                 >
-                  <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Spin</span>
                 </button>
               </div>
@@ -1140,43 +1151,49 @@ export function FitVisualizer3D() {
               />
 
               <div
-                className="pointer-events-none absolute left-4 bottom-4 px-3 py-2 rounded bg-black/75 border border-white/15 text-xs tnum"
+                className="pointer-events-none absolute left-4 bottom-4 px-3 py-2 bg-[#0B0C0E]/85 border border-white/15 text-xs tnum"
                 aria-live="polite"
               >
-                <span className="text-[#B8BDC5] block">Your build</span>
-                <span className="font-semibold text-white">
+                <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em]">
+                  Your build
+                </span>
+                <span className="font-semibold text-[#F5F5F2]">
                   {heightCm} cm ({cmToFeetInches(heightCm)}) / {weightKg} kg
                 </span>
               </div>
 
-              <div className="pointer-events-none absolute right-4 bottom-4 px-3 py-2 rounded bg-black/75 border border-white/15 text-xs text-right">
-                <span className="text-[#B8BDC5] block">
-                  {garmentId === 'hoodie' ? 'Heavyweight Hoodie' : 'Oversized T-Shirt'}
+              <div className="pointer-events-none absolute right-4 bottom-4 px-3 py-2 bg-[#0B0C0E]/85 border border-white/15 text-xs text-right">
+                <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em]">
+                  {activeGarmentTitle}
                 </span>
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-[#F5F5F2]">
                   Size {fit.activeSize} ({fit.fitLabel})
                 </span>
               </div>
             </div>
           </div>
 
+          {/* Right 5 Cols: Page-Theme Controls & Size Breakdown */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
-            <div className="rounded-md border border-white/15 bg-[#12141A] p-5 space-y-6">
+            <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-6 space-y-6">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <label htmlFor="fit-height" className="text-sm font-semibold text-white">
+                  <label
+                    htmlFor="fit-height"
+                    className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]"
+                  >
                     Height
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-xl font-bold text-white tnum">
+                    <span className="font-display text-xl font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
                       {unit === 'cm' ? `${heightCm} cm` : cmToFeetInches(heightCm)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setUnit((u) => (u === 'cm' ? 'ft' : 'cm'))}
-                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-medium text-[#D4D7D1] cursor-pointer"
+                      className="px-2 py-0.5 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] cursor-pointer"
                     >
-                      {unit === 'cm' ? 'Switch to ft/in' : 'Switch to cm'}
+                      {unit === 'cm' ? 'ft / in' : 'cm'}
                     </button>
                   </div>
                 </div>
@@ -1189,7 +1206,7 @@ export function FitVisualizer3D() {
                   onChange={(e) => handleHeightChange(e.target.value)}
                   className="fit-slider"
                 />
-                <div className="flex justify-between text-[11px] text-[#8E95A0] mt-1.5 tnum">
+                <div className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mt-2 tnum">
                   <span>150 cm (4' 11")</span>
                   <span>174 cm (5' 9")</span>
                   <span>198 cm (6' 6")</span>
@@ -1198,10 +1215,13 @@ export function FitVisualizer3D() {
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <label htmlFor="fit-weight" className="text-sm font-semibold text-white">
+                  <label
+                    htmlFor="fit-weight"
+                    className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]"
+                  >
                     Weight
                   </label>
-                  <span className="font-display text-xl font-bold text-white tnum">
+                  <span className="font-display text-xl font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
                     {weightKg} kg
                   </span>
                 </div>
@@ -1214,7 +1234,7 @@ export function FitVisualizer3D() {
                   onChange={(e) => handleWeightChange(e.target.value)}
                   className="fit-slider"
                 />
-                <div className="flex justify-between text-[11px] text-[#8E95A0] mt-1.5 tnum">
+                <div className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mt-2 tnum">
                   <span>42 kg</span>
                   <span>78 kg</span>
                   <span>115 kg</span>
@@ -1222,48 +1242,54 @@ export function FitVisualizer3D() {
               </div>
             </div>
 
-            <div className="rounded-md border border-white/15 bg-[#12141A] p-5 flex-1 flex flex-col justify-between">
+            <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-6 flex-1 flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs text-[#B8BDC5]">
+                    <p className="text-xs text-[#52565E] dark:text-[#9DA1AA]">
                       {manualSize && manualSize !== fit.recommendedSize
                         ? `Comparing Size ${fit.activeSize} (Recommended: ${fit.recommendedSize})`
                         : 'Recommended size for your build'}
                     </p>
                     <div className="mt-1 flex items-baseline gap-3">
-                      <span className="font-display text-4xl font-extrabold text-white">
+                      <span className="font-display text-4xl font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2]">
                         Size {fit.activeSize}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0D7A4F] text-white text-xs font-semibold">
+                      <span className="px-2.5 py-0.5 bg-[#0D7A4F] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em]">
                         {fit.fitLabel}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <p className="mt-3 text-sm text-[#D4D7D1] leading-relaxed">
+                <p className="mt-3 text-sm text-[#52565E] dark:text-[#9DA1AA] leading-relaxed">
                   {fit.fitSummary} {fit.hemNote}.
                 </p>
 
-                <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 gap-3 text-xs tnum">
+                <div className="mt-5 pt-4 border-t border-[#DFDFDC] dark:border-[#242730] grid grid-cols-3 gap-3 text-xs tnum">
                   <div>
-                    <span className="text-[#8E95A0] block">Half chest</span>
-                    <span className="text-sm font-semibold text-white">{fit.specs.chestCm} cm</span>
+                    <span className="text-[#52565E] dark:text-[#9DA1AA] block">Half chest</span>
+                    <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
+                      {fit.specs.chestCm} cm
+                    </span>
                   </div>
                   <div>
-                    <span className="text-[#8E95A0] block">Body length</span>
-                    <span className="text-sm font-semibold text-white">{fit.specs.lengthCm} cm</span>
+                    <span className="text-[#52565E] dark:text-[#9DA1AA] block">Body length</span>
+                    <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
+                      {fit.specs.lengthCm} cm
+                    </span>
                   </div>
                   <div>
-                    <span className="text-[#8E95A0] block">Shoulder</span>
-                    <span className="text-sm font-semibold text-white">{fit.specs.shoulderCm} cm</span>
+                    <span className="text-[#52565E] dark:text-[#9DA1AA] block">Shoulder</span>
+                    <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
+                      {fit.specs.shoulderCm} cm
+                    </span>
                   </div>
                 </div>
 
                 <div className="mt-5">
-                  <p className="text-xs text-[#B8BDC5] mb-2">
-                    Tap a size to preview the garment scale in 3D
+                  <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] mb-2">
+                    Tap a size to preview scale in 3D
                   </p>
                   <div className="grid grid-cols-4 gap-2">
                     {fit.sizeMatrix.map((item) => {
@@ -1274,18 +1300,22 @@ export function FitVisualizer3D() {
                           type="button"
                           onClick={() => setManualSize(item.size)}
                           aria-pressed={isViewing}
-                          className={`p-2 rounded border text-center transition-colors cursor-pointer ${
+                          className={`p-2 border text-center transition-colors cursor-pointer ${
                             isViewing
-                              ? 'border-[#1F4BFF] bg-[#1F4BFF] text-white'
-                              : 'border-white/15 bg-black/40 text-white hover:border-white/50'
+                              ? 'border-[#1F4BFF] bg-[#1F4BFF] text-[#F5F5F2]'
+                              : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
                           }`}
                         >
                           <span className="block text-sm font-bold">{item.size}</span>
-                          <span className="block text-[10px] opacity-85 truncate">
+                          <span className="block text-[10px] opacity-80 truncate">
                             {item.fitLabel.split(' ')[0]}
                           </span>
                           {item.isRecommended && (
-                            <span className="block text-[9px] font-semibold mt-0.5 text-[#6EE7B7]">
+                            <span
+                              className={`block text-[9px] font-bold mt-0.5 uppercase tracking-[0.06em] ${
+                                isViewing ? 'text-[#F5F5F2]' : 'text-[#0D7A4F] dark:text-[#34D399]'
+                              }`}
+                            >
                               Best fit
                             </span>
                           )}
@@ -1299,10 +1329,10 @@ export function FitVisualizer3D() {
               <button
                 type="button"
                 onClick={handleApplyToCustomizer}
-                className="mt-5 w-full py-3.5 px-5 rounded-full bg-white text-black font-semibold text-sm sm:text-base hover:bg-[#1F4BFF] hover:text-white transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-press mt-6 w-full py-3.5 px-5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] font-semibold text-xs sm:text-sm uppercase tracking-[0.08em] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Check className="w-4 h-4" aria-hidden="true" />
-                <span>Use Size {fit.activeSize} in customizer</span>
+                <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                <span>Use Size {fit.activeSize} in studio</span>
               </button>
             </div>
           </div>

@@ -1922,7 +1922,7 @@ _ORDER_TRACK_META = {
     "completed": {
         "step": 2,
         "label": "Completed & ready",
-        "message": "Embroidery is completed and quality-checked — packed for weekend delivery.",
+        "message": "Embroidery is completed and quality-checked, packed for weekend delivery.",
     },
     "delivered": {
         "step": 3,
@@ -2013,7 +2013,7 @@ def track_customer_orders(
 
 # ================= Storefront Pre-Made / Ready-Made Clothes CRUD =================
 
-PREMADE_GARMENTS = {"hoodie", "tshirt"}
+PREMADE_GARMENTS = {"hoodie", "tshirt", "jersey"}
 PREMADE_COLORS = {"black", "off-white", "charcoal", "forest"}
 PREMADE_VIEWS = {"front", "back"}
 

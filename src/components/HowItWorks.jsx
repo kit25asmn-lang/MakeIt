@@ -1,38 +1,38 @@
 import { useMemo } from 'react';
 import { getBatchStatus } from '../utils/batchSchedule';
 
-const BATCH_STEPS = [
+const BATCH_WORKFLOW = [
   {
-    number: '1',
-    timing: 'Monday to Friday',
+    index: '01',
+    timing: 'Mon to Fri',
     title: 'Pick and customize',
     description:
-      'Choose your heavyweight tee or hoodie blank, pick up to three placements, dial in your size on the 3D fit model, and select from our Chinese, Korean & Anime embroidery vault (or upload your own artwork) before Friday 6 PM.',
+      'Choose a football jersey, heavyweight hoodie, or oversized tee, dial in your proportions on the 3D fit guide, and pair up to three stitched designs before Friday 6 PM.',
   },
   {
-    number: '2',
+    index: '02',
     timing: 'Friday night studio run',
-    title: 'We stitch in batches',
+    title: 'Stitch in one run',
     description:
-      'Every order from the week enters a single high-density embroidery run in our Kathmandu studio. Stitching to order eliminates deadstock waste and keeps garment quality consistent.',
+      'Every weekly order enters a single high-density embroidery run in our Lalitpur studio. Stitching strictly to order keeps thread tension uniform and avoids deadstock piles.',
   },
   {
-    number: '3',
+    index: '03',
     timing: 'Saturday and Sunday',
-    title: 'Weekend drop delivery',
+    title: 'Deliver on the weekend',
     description:
-      'Finished pieces are trimmed, steamed, quality-checked, and dispatched straight to your door over the weekend across Kathmandu Valley, Pokhara, and major Nepal cities.',
+      'Finished pieces are trimmed, steamed, inspected, and dispatched straight to your door over the weekend across Kathmandu Valley, Pokhara, and major Nepal cities.',
   },
 ];
 
 const WEEK_DAYS = [
-  { day: 'Mon', phase: 'Order' },
-  { day: 'Tue', phase: 'Order' },
-  { day: 'Wed', phase: 'Order' },
-  { day: 'Thu', phase: 'Order' },
-  { day: 'Fri', phase: 'Cutoff 6 PM' },
-  { day: 'Sat', phase: 'Deliver' },
-  { day: 'Sun', phase: 'Deliver' },
+  { day: 'Mon', phase: 'Open' },
+  { day: 'Tue', phase: 'Open' },
+  { day: 'Wed', phase: 'Open' },
+  { day: 'Thu', phase: 'Open' },
+  { day: 'Fri', phase: '6 PM' },
+  { day: 'Sat', phase: 'Drop' },
+  { day: 'Sun', phase: 'Drop' },
 ];
 
 export function HowItWorks() {
@@ -42,93 +42,97 @@ export function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-heading"
-      className="bg-[#F7F7F5] dark:bg-[#0A0B0E] border-b border-[#D4D7D1] dark:border-[#282C36] transition-colors duration-200"
+      className="bg-[#FAFAFA] dark:bg-[#0B0C0E] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 lg:py-22">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-          <div>
-            <h2
-              id="how-heading"
-              className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-black dark:text-[#F5F6F3]"
-            >
-              How the weekly batch works
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#4B4F56] dark:text-[#A0A6B2] max-w-[58ch]">
-              No mass-printed warehouse piles. We stitch every custom garment to order in one
-              weekly studio batch so your piece arrives fresh on the weekend.
-            </p>
-          </div>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* LEFT 5 COLS: Editorial Overview & 7-Day Schedule Strip */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <h2
+                id="how-heading"
+                className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
+              >
+                Weekly batch production
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#52565E] dark:text-[#9DA1AA] leading-relaxed max-w-[46ch]">
+                No mass-printed warehouse stock. Every custom garment is embroidered in one
+                dedicated weekly studio run so it arrives fresh over the weekend.
+              </p>
+            </div>
 
-          <div className="self-start md:self-auto px-4 py-2.5 rounded border border-[#D4D7D1] dark:border-[#282C36] bg-[#EAECE8] dark:bg-[#14161B] text-xs sm:text-sm">
-            <span className="text-[#4B4F56] dark:text-[#A0A6B2]">Next weekend delivery: </span>
-            <span className="font-semibold text-black dark:text-[#F5F6F3] tnum">{batch.deliveryWindow}</span>
-          </div>
-        </div>
+            <div className="p-4 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#52565E] dark:text-[#9DA1AA]">
+                Next weekend delivery window
+              </p>
+              <p className="font-display text-lg font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
+                Batch {batch.batchNumber}: {batch.deliveryWindow}
+              </p>
+            </div>
 
-        {/* 3 Sequential Steps */}
-        <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {BATCH_STEPS.map((step) => (
-            <li
-              key={step.number}
-              className="pt-6 border-t-2 border-black dark:border-[#F5F6F3]/80 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-baseline justify-between gap-2 mb-4">
-                  <span className="font-display text-4xl font-extrabold text-[#1F4BFF] dark:text-[#608CFF] tnum">
-                    {step.number}
-                  </span>
-                  <span className="text-xs font-semibold text-[#4B4F56] dark:text-[#A0A6B2]">
-                    {step.timing}
-                  </span>
-                </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-black dark:text-[#F5F6F3]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 text-sm sm:text-[15px] text-[#4B4F56] dark:text-[#A0A6B2] leading-relaxed max-w-[44ch]">
-                  {step.description}
-                </p>
+            {/* Compact Monochrome 7-Day Rhythm */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#52565E] dark:text-[#9DA1AA] mb-2.5">
+                Weekly schedule
+              </p>
+              <div className="grid grid-cols-7 border-t border-l border-[#DFDFDC] dark:border-[#242730]">
+                {WEEK_DAYS.map((item, idx) => {
+                  const isWeekend = idx >= 5;
+                  const isCutoff = idx === 4;
+                  return (
+                    <div
+                      key={item.day}
+                      className={`py-2.5 px-1 text-center border-r border-b border-[#DFDFDC] dark:border-[#242730] ${
+                        isCutoff
+                          ? 'bg-[#1F4BFF] text-[#F5F5F2]'
+                          : isWeekend
+                          ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                          : 'bg-[#FAFAFA] dark:bg-[#121419] text-[#0B0C0E] dark:text-[#F5F5F2]'
+                      }`}
+                    >
+                      <span className="block text-xs font-bold">{item.day}</span>
+                      <span
+                        className={`block text-[10px] mt-0.5 ${
+                          isCutoff || isWeekend
+                            ? 'opacity-85'
+                            : 'text-[#52565E] dark:text-[#9DA1AA]'
+                        }`}
+                      >
+                        {item.phase}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-            </li>
-          ))}
-        </ol>
-
-        {/* Compact Weekly Rhythm Bar */}
-        <div className="mt-12 rounded-md bg-[#EAECE8] dark:bg-[#14161B] border border-[#D4D7D1] dark:border-[#282C36] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <p className="text-sm font-semibold text-black dark:text-[#F5F6F3]">
-              Batch {batch.batchNumber} weekly rhythm
-            </p>
-            <p className="text-xs text-[#4B4F56] dark:text-[#A0A6B2]">
-              Kathmandu Valley same-weekend rider delivery; outside valley 1 to 2 extra days
-            </p>
+              <p className="mt-2.5 text-xs text-[#52565E] dark:text-[#9DA1AA]">
+                Kathmandu Valley same-weekend rider delivery; outside valley 1 to 2 extra days.
+              </p>
+            </div>
           </div>
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-            {WEEK_DAYS.map((item, idx) => {
-              const isWeekend = idx >= 5;
-              const isCutoff = idx === 4;
-              return (
-                <div
-                  key={item.day}
-                  className={`p-2 sm:p-2.5 rounded text-center border ${
-                    isWeekend
-                      ? 'bg-[#0D7A4F] border-[#0D7A4F] text-white'
-                      : isCutoff
-                      ? 'bg-[#1F4BFF] border-[#1F4BFF] text-white'
-                      : 'bg-white dark:bg-[#191C23] border-[#D4D7D1] dark:border-[#2D323E] text-black dark:text-[#F5F6F3]'
-                  }`}
-                >
-                  <span className="block text-xs sm:text-sm font-bold">{item.day}</span>
-                  <span
-                    className={`block text-[10px] sm:text-[11px] mt-0.5 ${
-                      isWeekend || isCutoff ? 'text-white/90' : 'text-[#4B4F56] dark:text-[#A0A6B2]'
-                    }`}
-                  >
-                    {item.phase}
+
+          {/* RIGHT 7 COLS: Architectural Editorial Ledger */}
+          <ol className="lg:col-span-7 divide-y divide-[#DFDFDC] dark:divide-[#242730] border-t border-b border-[#DFDFDC] dark:border-[#242730]">
+            {BATCH_WORKFLOW.map((entry) => (
+              <li key={entry.index} className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6">
+                <div className="sm:col-span-4 flex sm:flex-col justify-between sm:justify-start gap-1">
+                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#1F4BFF] dark:text-[#5E86FF] tnum leading-none">
+                    {entry.index}
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#52565E] dark:text-[#9DA1AA] sm:mt-2">
+                    {entry.timing}
                   </span>
                 </div>
-              );
-            })}
-          </div>
+                <div className="sm:col-span-8">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tracking-tight">
+                    {entry.title}
+                  </h3>
+                  <p className="mt-2 text-sm sm:text-[15px] text-[#52565E] dark:text-[#9DA1AA] leading-relaxed max-w-[52ch]">
+                    {entry.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

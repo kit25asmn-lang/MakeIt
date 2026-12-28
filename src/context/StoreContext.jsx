@@ -358,10 +358,13 @@ export function StoreProvider({ children }) {
   // Live garments & placements derived from editable storeSettings
   const liveGarments = useMemo(() => buildLiveGarments(storeSettings), [storeSettings]);
   const liveGarmentList = useMemo(
-    () => [liveGarments.tshirt, liveGarments.hoodie],
+    () => [liveGarments.tshirt, liveGarments.hoodie, liveGarments.jersey],
     [liveGarments],
   );
   const livePlacements = useMemo(() => buildLivePlacements(storeSettings), [storeSettings]);
+
+  const [collectionFilter, setCollectionFilter] = useState('all'); // 'all' | 'jersey' | 'hoodie' | 'tshirt'
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Combined live pre-made / ready-made garments (admin-added + edited built-ins, minus deleted built-ins)
   const allPremadeProducts = useMemo(() => {
@@ -1183,12 +1186,12 @@ export function StoreProvider({ children }) {
     showToast,
   ]);
 
-  // Add a curated pre-made hoodie or T-shirt straight to the shopping bag
+  // Add a curated pre-made hoodie, T-shirt, or football jersey straight to the shopping bag
   const addPremadeToCart = useCallback(
-    (product, selectedSize = 'L') => {
+    (product, selectedSize = 'L', colorOverrideId = null) => {
       if (!product) return;
-      const g = liveGarments[product.garmentId] || liveGarments.hoodie;
-      const c = getColorById(product.colorId);
+      const effectiveColorId = colorOverrideId || product.colorId;
+      const c = getColorById(effectiveColorId);
       const slotsPayload = livePlacements
         .map((p) => {
           const dId = product.slotDesigns?.[p.id];
@@ -1216,7 +1219,7 @@ export function StoreProvider({ children }) {
         slotsPayload.length > 0
           ? slotsPayload.map((s) => `${s.placementId}:${s.designId}`).join('|')
           : 'plain-blank';
-      const cartKey = `premade__${product.id}__${selectedSize}__${slotSignature}`;
+      const cartKey = `premade__${product.id}__${c.id}__${selectedSize}__${slotSignature}`;
       const primary = slotsPayload[0];
 
       const itemPayload = {
@@ -1254,20 +1257,20 @@ export function StoreProvider({ children }) {
         return [itemPayload, ...prev];
       });
 
-      showToast(`Added ${product.name} (Size ${selectedSize}) to bag`, {
+      showToast(`Added ${product.name} (${c.name}, Size ${selectedSize}) to bag`, {
         label: 'Open bag',
         onClick: () => setCartOpen(true),
       });
     },
-    [liveGarments, livePlacements, resolveDesign, storeSettings, showToast],
+    [livePlacements, resolveDesign, storeSettings, showToast],
   );
 
   // Load any pre-made garment directly into the Customizer so shoppers can tweak it
   const loadPremadeIntoCustomizer = useCallback(
-    (product, selectedSize = 'L') => {
+    (product, selectedSize = 'L', colorOverrideId = null) => {
       if (!product) return;
       setGarmentId(product.garmentId);
-      setColorId(product.colorId);
+      setColorId(colorOverrideId || product.colorId);
       setSize(selectedSize);
       setSlotDesigns({
         'left-chest': product.slotDesigns?.['left-chest'] || null,
@@ -1403,6 +1406,10 @@ export function StoreProvider({ children }) {
       showToast,
       dismissToast: () => setToast(null),
       allPremadeProducts,
+      collectionFilter,
+      setCollectionFilter,
+      selectedProduct,
+      setSelectedProduct,
       customPremadeProducts,
       premadeEdits,
       removedPremadeIds,
@@ -1490,6 +1497,8 @@ export function StoreProvider({ children }) {
       toast,
       showToast,
       allPremadeProducts,
+      collectionFilter,
+      selectedProduct,
       customPremadeProducts,
       premadeEdits,
       removedPremadeIds,

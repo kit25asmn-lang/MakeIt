@@ -1,10 +1,69 @@
 /**
- * Curated pre-made MakeIt embroidered hoodies and oversized T-shirts.
- * Every design uses a real machine-ready Chinese, Korean, or Anime embroidery pack
- * backed by pyembroidery-validated .PES, .DST, .JEF, and .EXP files downloadable in /studio-admin.
+ * Curated MakeIt streetwear & football jersey collections.
+ * Every piece uses a real machine-ready embroidery pack backed by
+ * pyembroidery-validated .PES, .DST, .JEF, and .EXP files downloadable in /studio-admin.
  */
 
 export const PREMADE_DROPS = [
+  // --- Football Jerseys (4) ---
+  {
+    id: 'PM-J01',
+    name: 'Pitch 01 Ryuu Kit',
+    garmentId: 'jersey',
+    colorId: 'black',
+    defaultView: 'front',
+    tag: 'Matchday',
+    subtitle: 'Seoul Taegeuk crest on left chest with full-back Ryuu dragon',
+    slotDesigns: {
+      'left-chest': 'MI-KR-01',
+      'center-chest': null,
+      'back-print': 'MI-CN-01',
+    },
+  },
+  {
+    id: 'PM-J02',
+    name: 'Chalk 02 Bushido Kit',
+    garmentId: 'jersey',
+    colorId: 'off-white',
+    defaultView: 'front',
+    tag: 'New kit',
+    subtitle: 'Japanese Bushido brush crest paired with Baekho tiger back',
+    slotDesigns: {
+      'left-chest': 'MI-TY-01',
+      'center-chest': null,
+      'back-print': 'MI-KR-02',
+    },
+  },
+  {
+    id: 'PM-J03',
+    name: 'Seoul 03 Bonghwang Kit',
+    garmentId: 'jersey',
+    colorId: 'charcoal',
+    defaultView: 'front',
+    tag: 'Limited',
+    subtitle: 'Royal gold twin Bonghwang phoenix center crest on jacquard mesh',
+    slotDesigns: {
+      'left-chest': null,
+      'center-chest': 'MI-KR-03',
+      'back-print': null,
+    },
+  },
+  {
+    id: 'PM-J04',
+    name: 'Tokyo 04 Wave Kit',
+    garmentId: 'jersey',
+    colorId: 'forest',
+    defaultView: 'back',
+    tag: 'Double-sided',
+    subtitle: 'Tokyo street box crest with Great Wave Kanagawa full back',
+    slotDesigns: {
+      'left-chest': 'MI-TY-03',
+      'center-chest': null,
+      'back-print': 'MI-AN-11',
+    },
+  },
+
+  // --- Heavyweight Hoodies (4) ---
   {
     id: 'PM-H01',
     name: 'Ryuu Dragon Heavy Hoodie',
@@ -12,7 +71,7 @@ export const PREMADE_DROPS = [
     colorId: 'black',
     defaultView: 'back',
     tag: 'Bestseller',
-    subtitle: 'Seoul Taegeuk left chest + full-back crimson anime dragon',
+    subtitle: 'Seoul Taegeuk left chest with full-back crimson dragon',
     slotDesigns: {
       'left-chest': 'MI-KR-01',
       'center-chest': null,
@@ -26,7 +85,7 @@ export const PREMADE_DROPS = [
     colorId: 'charcoal',
     defaultView: 'back',
     tag: 'Korean drop',
-    subtitle: 'Korean royal seal left chest + fierce Korean Baekho tiger back',
+    subtitle: 'Korean royal seal left chest with Baekho white tiger back',
     slotDesigns: {
       'left-chest': 'MI-KR-06',
       'center-chest': null,
@@ -40,7 +99,7 @@ export const PREMADE_DROPS = [
     colorId: 'off-white',
     defaultView: 'front',
     tag: 'Chinese drop',
-    subtitle: 'Oversized center-chest Chinese crimson & gold fire phoenix',
+    subtitle: 'Oversized center-chest crimson and gold fire phoenix',
     slotDesigns: {
       'left-chest': null,
       'center-chest': 'MI-CN-03',
@@ -54,13 +113,15 @@ export const PREMADE_DROPS = [
     colorId: 'forest',
     defaultView: 'back',
     tag: 'Anime drop',
-    subtitle: 'Imperial banner dragon chest + full-back cyber emerald dragon',
+    subtitle: 'Imperial banner crest chest with full-back cyber dragon',
     slotDesigns: {
       'left-chest': 'MI-CN-05',
       'center-chest': null,
       'back-print': 'MI-AN-01',
     },
   },
+
+  // --- Oversized T-Shirts (4) ---
   {
     id: 'PM-T01',
     name: 'Shadow Panther Boxy Tee',
@@ -68,7 +129,7 @@ export const PREMADE_DROPS = [
     colorId: 'black',
     defaultView: 'front',
     tag: 'Bestseller',
-    subtitle: 'Korean streetwear shadow panther with cobalt lightning',
+    subtitle: 'Korean shadow panther stitched across center chest',
     slotDesigns: {
       'left-chest': null,
       'center-chest': 'MI-KR-08',
@@ -96,7 +157,7 @@ export const PREMADE_DROPS = [
     colorId: 'charcoal',
     defaultView: 'back',
     tag: 'Double-sided',
-    subtitle: 'Sakura Hanafuda left chest + full-back anime koi wave',
+    subtitle: 'Sakura Hanafuda left chest with full-back koi wave',
     slotDesigns: {
       'left-chest': 'MI-AN-06',
       'center-chest': null,
@@ -110,7 +171,7 @@ export const PREMADE_DROPS = [
     colorId: 'forest',
     defaultView: 'front',
     tag: 'Street drop',
-    subtitle: 'Kinetic cobalt wings & crimson anime lightning crest',
+    subtitle: 'Kinetic cobalt wings and crimson lightning crest',
     slotDesigns: {
       'left-chest': null,
       'center-chest': 'MI-AN-05',

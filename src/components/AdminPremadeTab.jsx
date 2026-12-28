@@ -23,6 +23,7 @@ import { EmbroideryArtwork } from './EmbroideryArtwork';
 const GARMENT_OPTIONS = [
   { id: 'hoodie', label: 'Heavyweight Hoodie' },
   { id: 'tshirt', label: 'Oversized T-Shirt' },
+  { id: 'jersey', label: 'Matchday Football Jersey' },
 ];
 
 export function AdminPremadeTab({ manageableDesigns, onAuthExpired }) {

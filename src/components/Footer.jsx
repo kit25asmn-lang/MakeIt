@@ -1,60 +1,105 @@
+import { useStore } from '../context/StoreContext';
+
 export function Footer() {
+  const { setCollectionFilter } = useStore();
+
   return (
-    <footer className="bg-[#F7F7F5] dark:bg-[#0A0B0E] text-black dark:text-[#F5F6F3] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
-        <div>
-          <span className="font-display text-2xl font-extrabold tracking-tight">MakeIt</span>
-          <p className="mt-2 text-sm text-[#4B4F56] dark:text-[#A0A6B2] max-w-[44ch]">
-            Custom-embroidered heavyweight streetwear stitched in weekly batches in Lalitpur,
-            Kathmandu Valley, Nepal.
+    <footer className="bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] transition-colors duration-200">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+        <div className="md:col-span-5">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="w-7 h-7 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] inline-flex items-center justify-center font-display text-sm font-extrabold tracking-tighter">
+              M
+            </span>
+            <span className="font-display text-xl font-extrabold uppercase tracking-[-0.04em]">
+              MakeIt
+            </span>
+          </div>
+          <p className="mt-3 text-sm text-[#52565E] dark:text-[#9DA1AA] max-w-[40ch] leading-relaxed">
+            Custom-embroidered heavyweight streetwear and matchday football jerseys stitched in
+            weekly batches in Lalitpur, Nepal.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm">
+        <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
           <div>
-            <p className="font-semibold text-black dark:text-[#F5F6F3]">Explore</p>
-            <ul className="mt-2 space-y-1.5 text-[#4B4F56] dark:text-[#A0A6B2]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+              Collections
+            </p>
+            <ul className="mt-3 space-y-2 text-[#52565E] dark:text-[#9DA1AA]">
               <li>
-                <a href="#ready-made" className="hover:text-black dark:hover:text-[#F5F6F3] transition-colors">
-                  Ready-made drops
+                <a
+                  href="#ready-made"
+                  onClick={() => setCollectionFilter('jersey')}
+                  className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors"
+                >
+                  Football jerseys
                 </a>
               </li>
               <li>
-                <a href="#customize" className="hover:text-black dark:hover:text-[#F5F6F3] transition-colors">
-                  Customize
+                <a
+                  href="#ready-made"
+                  onClick={() => setCollectionFilter('hoodie')}
+                  className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors"
+                >
+                  Heavyweight hoodies
                 </a>
               </li>
               <li>
-                <a href="#design-vault" className="hover:text-black dark:hover:text-[#F5F6F3] transition-colors">
-                  Design vault
-                </a>
-              </li>
-              <li>
-                <a href="#fit-visualizer" className="hover:text-black dark:hover:text-[#F5F6F3] transition-colors">
-                  Fit visualizer
-                </a>
-              </li>
-              <li>
-                <a href="#how-it-works" className="hover:text-black dark:hover:text-[#F5F6F3] transition-colors">
-                  How it works
+                <a
+                  href="#ready-made"
+                  onClick={() => setCollectionFilter('tshirt')}
+                  className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors"
+                >
+                  Oversized tees
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="font-semibold text-black dark:text-[#F5F6F3]">Studio & delivery</p>
-            <ul className="mt-2 space-y-1.5 text-[#4B4F56] dark:text-[#A0A6B2]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+              Studio
+            </p>
+            <ul className="mt-3 space-y-2 text-[#52565E] dark:text-[#9DA1AA]">
+              <li>
+                <a href="#customize" className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors">
+                  Custom studio
+                </a>
+              </li>
+              <li>
+                <a href="#design-vault" className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors">
+                  Design vault
+                </a>
+              </li>
+              <li>
+                <a href="#fit-visualizer" className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors">
+                  3D fit guide
+                </a>
+              </li>
+              <li>
+                <a href="#how-it-works" className="hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors">
+                  Batch schedule
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
+              Dispatch
+            </p>
+            <ul className="mt-3 space-y-2 text-[#52565E] dark:text-[#9DA1AA]">
               <li>Jhamsikhel, Lalitpur 44700</li>
-              <li>Cutoff: Fridays at 6:00 PM NPT</li>
+              <li>Cutoff: Fridays 6:00 PM NPT</li>
               <li>eSewa, Khalti, Cash on delivery</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-[#D4D7D1] dark:border-[#282C36]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B4F56] dark:text-[#A0A6B2]">
+      <div className="border-t border-[#DFDFDC] dark:border-[#242730]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#52565E] dark:text-[#9DA1AA]">
           <span>MakeIt Studio Nepal</span>
           <span>All prices shown in NPR</span>
         </div>

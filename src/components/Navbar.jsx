@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Mail, Sun, Moon, Package } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ShoppingBag, Menu, X, Mail, Sun, Moon, Package, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getBatchStatus } from '../utils/batchSchedule';
 
 const NAV_LINKS = [
-  { label: 'Ready-made', href: '#ready-made' },
-  { label: 'Customize', href: '#customize' },
-  { label: 'Design vault', href: '#design-vault' },
-  { label: 'Fit visualizer', href: '#fit-visualizer' },
-  { label: 'How it works', href: '#how-it-works' },
+  { label: 'Collections', href: '#ready-made', filter: 'all' },
+  { label: 'Jerseys', href: '#ready-made', filter: 'jersey' },
+  { label: 'Custom studio', href: '#customize' },
+  { label: 'Fit 3D', href: '#fit-visualizer' },
+  { label: 'Batch', href: '#how-it-works' },
 ];
 
 export function Navbar() {
@@ -22,9 +22,11 @@ export function Navbar() {
     setEmailModalOpen,
     setOrderTrackerOpen,
     activeTrackedOrder,
+    setCollectionFilter,
   } = useStore();
   const [batch, setBatch] = useState(() => getBatchStatus());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDialogRef = useRef(null);
 
   const isDark = theme === 'dark';
 
@@ -35,96 +37,86 @@ export function Navbar() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Sync native top-layer <dialog> mobile navigation drawer
+  useEffect(() => {
+    const dialog = mobileDialogRef.current;
+    if (!dialog) return;
+    if (mobileMenuOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [mobileMenuOpen]);
+
+  const handleNavClick = (link) => {
+    if (link.filter) {
+      setCollectionFilter(link.filter);
+    }
+    setMobileMenuOpen(false);
+  };
+
   return (
     <>
-      {/* Top Batch Announcement Bar */}
-      <div className="bg-black dark:bg-[#050608] text-[#F7F7F5] text-xs sm:text-[13px] border-b border-white/10 dark:border-[#282C36]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="inline-block w-2 h-2 rounded-full bg-[#10B981] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="font-medium leading-snug">
-              {storeSettings.announcementOverride || batch.statusText}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-[#D4D7D1] tnum shrink-0">
-            <span>Batch {batch.batchNumber} closes in</span>
-            <span className="font-semibold text-white bg-white/10 px-2 py-0.5 rounded">
+      {/* Top Batch Schedule Bar */}
+      <div className="bg-[#0B0C0E] text-[#F5F5F2] text-xs border-b border-[#242730]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <p className="font-medium tracking-tight text-[#D6D8DD]">
+            {storeSettings.announcementOverride || batch.statusText}
+          </p>
+          <div className="flex items-center gap-2 text-[#D6D8DD] tnum shrink-0">
+            <span className="text-[#9DA1AA]">Batch {batch.batchNumber} closes in</span>
+            <span className="font-semibold text-[#F5F5F2] border border-white/20 px-2 py-0.5">
               {batch.countdownLabel}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Main Sticky Navbar */}
-      <header className="sticky top-0 z-40 bg-[#F7F7F5]/95 dark:bg-[#0A0B0E]/92 backdrop-blur-sm border-b border-[#D4D7D1] dark:border-[#282C36] transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      {/* Main Single-Line Sticky Architectural Header (68px) */}
+      <header className="sticky top-0 z-40 bg-[#FAFAFA]/95 dark:bg-[#0B0C0E]/94 backdrop-blur-md border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-[68px] flex items-center justify-between gap-4">
           {/* Brand Wordmark */}
           <a
             href="#top"
-            className="inline-flex items-center gap-2 text-black dark:text-[#F5F6F3] group"
+            className="inline-flex items-center gap-2.5 text-[#0B0C0E] dark:text-[#F5F5F2] shrink-0"
             aria-label="MakeIt home"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect
-                x="2"
-                y="2"
-                width="20"
-                height="20"
-                rx="4"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="M6.5 16.5L11 7.5L14 14L17.5 7.5"
-                stroke="#1F4BFF"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
+            <span className="w-7 h-7 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] inline-flex items-center justify-center font-display text-sm font-extrabold tracking-tighter">
+              M
+            </span>
+            <span className="font-display text-xl font-extrabold tracking-[-0.04em] uppercase">
               MakeIt
             </span>
           </a>
 
-          {/* Desktop Nav */}
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+          {/* Single-Line Desktop Navigation */}
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8">
             {NAV_LINKS.map((link) => (
               <a
-                key={link.href}
+                key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-[#4B4F56] dark:text-[#A0A6B2] hover:text-black dark:hover:text-[#F5F6F3] transition-colors py-1"
+                onClick={() => handleNavClick(link)}
+                className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] transition-colors py-1 whitespace-nowrap"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            {/* Light / Dark Mode Toggle */}
+          {/* Right Utility Actions */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#191C23] text-black dark:text-[#F5F6F3] hover:border-black dark:hover:border-[#F5F6F3] transition-colors cursor-pointer shrink-0"
+              className="btn-press inline-flex items-center justify-center w-9 h-9 border border-[#DFDFDC] dark:border-[#242730] bg-transparent text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-[#FACC15]" aria-hidden="true" />
+                <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Moon className="w-4 h-4 text-[#4B4F56]" aria-hidden="true" />
+                <Moon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               )}
             </button>
 
@@ -132,33 +124,21 @@ export function Navbar() {
               type="button"
               onClick={() => setOrderTrackerOpen(true)}
               aria-label="Track your stitch order status"
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`btn-press hidden sm:inline-flex items-center gap-1.5 h-9 px-3 border text-xs font-semibold uppercase tracking-[0.06em] cursor-pointer whitespace-nowrap ${
                 activeTrackedOrder?.status === 'processing'
-                  ? 'border-[#1F4BFF] bg-[#1F4BFF]/10 dark:bg-[#1F4BFF]/20 text-[#1438CC] dark:text-[#93B4FF]'
+                  ? 'border-[#1F4BFF] bg-[#1F4BFF]/10 text-[#1F4BFF] dark:text-[#8FB0FF]'
                   : activeTrackedOrder?.status === 'completed'
-                  ? 'border-[#0D7A4F] dark:border-[#10B981]/60 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 text-[#0D7A4F] dark:text-[#34D399]'
-                  : 'border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#191C23] text-black dark:text-[#F5F6F3] hover:border-black dark:hover:border-[#F5F6F3]'
+                  ? 'border-[#0B0C0E] dark:border-[#F5F5F2] bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
+                  : 'border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
               }`}
             >
-              {activeTrackedOrder?.status === 'processing' ? (
-                <span
-                  className="w-2 h-2 rounded-full bg-[#1F4BFF] dark:bg-[#608CFF] animate-pulse shrink-0"
-                  aria-hidden="true"
-                />
-              ) : activeTrackedOrder?.status === 'completed' ? (
-                <span
-                  className="w-2 h-2 rounded-full bg-[#0D7A4F] dark:bg-[#10B981] shrink-0"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Package className="w-3.5 h-3.5 text-[#4B4F56] dark:text-[#A0A6B2] shrink-0" aria-hidden="true" />
-              )}
+              <Package className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {activeTrackedOrder?.status === 'processing'
-                  ? 'Stitching now'
+                  ? 'Stitching'
                   : activeTrackedOrder?.status === 'completed'
-                  ? 'Order ready'
-                  : 'Track order'}
+                  ? 'Ready'
+                  : 'Track'}
               </span>
             </button>
 
@@ -166,20 +146,9 @@ export function Navbar() {
               type="button"
               onClick={() => setEmailModalOpen(true)}
               aria-label={userEmail ? `Signed in as ${userEmail}` : 'Sign in with email'}
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-semibold transition-colors cursor-pointer max-w-[190px] ${
-                userEmail
-                  ? 'border-[#0D7A4F] dark:border-[#10B981]/60 bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 text-black dark:text-[#F5F6F3] hover:bg-[#0D7A4F]/15 dark:hover:bg-[#10B981]/25'
-                  : 'border-[#D4D7D1] dark:border-[#282C36] bg-white dark:bg-[#191C23] text-black dark:text-[#F5F6F3] hover:border-black dark:hover:border-[#F5F6F3]'
-              }`}
+              className="btn-press hidden md:inline-flex items-center gap-1.5 h-9 px-3 border border-[#DFDFDC] dark:border-[#242730] text-xs font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer max-w-[168px]"
             >
-              <Mail
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  userEmail
-                    ? 'text-[#0D7A4F] dark:text-[#10B981]'
-                    : 'text-[#4B4F56] dark:text-[#A0A6B2]'
-                }`}
-                aria-hidden="true"
-              />
+              <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span className="truncate">{userEmail || 'Sign in'}</span>
             </button>
 
@@ -187,136 +156,138 @@ export function Navbar() {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`Open shopping bag with ${itemCount} items`}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-black dark:border-[#F5F6F3] text-sm font-semibold text-black dark:text-[#F5F6F3] hover:bg-black hover:text-white dark:hover:bg-[#F5F6F3] dark:hover:text-[#0A0B0E] transition-colors cursor-pointer"
+              className="btn-press inline-flex items-center gap-2 h-9 px-3.5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] cursor-pointer whitespace-nowrap"
             >
-              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+              <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>Bag</span>
-              <span
-                className={`tnum inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold ${
-                  itemCount > 0
-                    ? 'bg-[#1F4BFF] text-white'
-                    : 'bg-[#EAECE8] dark:bg-[#232732] text-black dark:text-[#F5F6F3]'
-                }`}
-              >
-                {itemCount}
-              </span>
+              <span className="tnum font-bold">({itemCount})</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={() => setMobileMenuOpen(true)}
               aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation menu"
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-[#D4D7D1] dark:border-[#282C36] text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Open navigation menu"
+              className="btn-press lg:hidden inline-flex items-center justify-center w-9 h-9 border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Menu className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
-
-        {/* Mobile Nav Drawer */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="md:hidden border-t border-[#D4D7D1] dark:border-[#282C36] bg-[#F7F7F5] dark:bg-[#0A0B0E] px-4 py-3"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded text-base font-medium text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setOrderTrackerOpen(true);
-                }}
-                className="mt-1 px-3 py-2.5 rounded text-left text-base font-semibold text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                <Package className="w-4 h-4 text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
-                <span>
-                  {activeTrackedOrder?.status === 'processing'
-                    ? `Order ${activeTrackedOrder.order_number}: Stitching now`
-                    : activeTrackedOrder?.status === 'completed'
-                    ? `Order ${activeTrackedOrder.order_number}: Completed & ready`
-                    : 'Track my order'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setEmailModalOpen(true);
-                }}
-                className="mt-1 px-3 py-2.5 rounded text-left text-base font-semibold text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer truncate"
-              >
-                {userEmail ? `Email: ${userEmail}` : 'Sign in with email'}
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="px-3 py-2.5 rounded text-left text-base font-semibold text-black dark:text-[#F5F6F3] hover:bg-[#EAECE8] dark:hover:bg-[#191C23] transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                {isDark ? (
-                  <>
-                    <Sun className="w-4 h-4 text-[#FACC15]" aria-hidden="true" />
-                    <span>Switch to light mode</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 text-[#4B4F56]" aria-hidden="true" />
-                    <span>Switch to dark mode</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </nav>
-        )}
       </header>
 
-      {/* Live Customer Order Status Strip (shown automatically when an active order is queued, stitching, or completed) */}
+      {/* Native Top-Layer Mobile Navigation Drawer (<dialog>) */}
+      <dialog
+        ref={mobileDialogRef}
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        onClose={() => setMobileMenuOpen(false)}
+        onClick={(e) => {
+          if (e.target === mobileDialogRef.current) {
+            setMobileMenuOpen(false);
+          }
+        }}
+        className="makeit-dialog justify-end"
+      >
+        <div className="dialog-sheet-right w-[min(22rem,88dvw)] h-[100svh] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border-l border-[#DFDFDC] dark:border-[#242730] flex flex-col justify-between overflow-y-auto">
+          <div>
+            <div className="px-6 h-[68px] border-b border-[#DFDFDC] dark:border-[#242730] flex items-center justify-between">
+              <span className="font-display text-lg font-extrabold uppercase tracking-[-0.03em]">
+                Menu
+              </span>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-9 h-9 inline-flex items-center justify-center border border-[#DFDFDC] dark:border-[#242730] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] cursor-pointer"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile links" className="px-6 py-6 flex flex-col divide-y divide-[#DFDFDC] dark:divide-[#242730]">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => handleNavClick(link)}
+                  className="py-4 flex items-center justify-between font-display text-xl font-bold tracking-tight text-[#0B0C0E] dark:text-[#F5F5F2] hover:text-[#1F4BFF] dark:hover:text-[#5E86FF] transition-colors"
+                >
+                  <span>{link.label}</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="p-6 border-t border-[#DFDFDC] dark:border-[#242730] space-y-2.5 bg-[#F2F2EF] dark:bg-[#121419]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setOrderTrackerOpen(true);
+              }}
+              className="w-full py-3 px-4 border border-[#0B0C0E] dark:border-[#F5F5F2] text-left text-xs font-semibold uppercase tracking-[0.06em] flex items-center justify-between cursor-pointer"
+            >
+              <span>
+                {activeTrackedOrder?.status === 'processing'
+                  ? `Order ${activeTrackedOrder.order_number}: Stitching`
+                  : activeTrackedOrder?.status === 'completed'
+                  ? `Order ${activeTrackedOrder.order_number}: Ready`
+                  : 'Track order status'}
+              </span>
+              <Package className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setEmailModalOpen(true);
+              }}
+              className="w-full py-3 px-4 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-left text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer"
+            >
+              <span className="truncate">{userEmail || 'Sign in with email'}</span>
+              <Mail className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full py-3 px-4 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-left text-xs font-semibold uppercase tracking-[0.06em] flex items-center justify-between cursor-pointer"
+            >
+              <span>{isDark ? 'Switch to light mode' : 'Switch to dark mode'}</span>
+              {isDark ? (
+                <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      {/* Live Customer Order Status Strip (semantic live order state only) */}
       {activeTrackedOrder && activeTrackedOrder.status !== 'delivered' && (
         <div
-          className={`border-b text-xs sm:text-sm transition-colors ${
+          className={`border-b text-xs sm:text-sm ${
             activeTrackedOrder.status === 'processing'
-              ? 'bg-[#1F4BFF] text-white border-[#1438CC]'
-              : activeTrackedOrder.status === 'completed'
-              ? 'bg-[#0D7A4F] text-white border-[#095C3B]'
-              : 'bg-[#EAECE8] dark:bg-[#161920] text-black dark:text-[#F5F6F3] border-[#D4D7D1] dark:border-[#282C36]'
+              ? 'bg-[#1F4BFF] text-[#F5F5F2] border-[#1438CC]'
+              : 'bg-[#0B0C0E] dark:bg-[#181B22] text-[#F5F5F2] border-[#242730]'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  activeTrackedOrder.status === 'processing'
-                    ? 'bg-white animate-pulse'
-                    : activeTrackedOrder.status === 'completed'
-                    ? 'bg-[#86EFAC]'
-                    : 'bg-[#F59E0B]'
-                }`}
-                aria-hidden="true"
-              />
-              <span className="font-semibold truncate tnum">
-                Order {activeTrackedOrder.order_number}: {activeTrackedOrder.status_message}
-              </span>
-            </div>
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold truncate tnum">
+              Order {activeTrackedOrder.order_number}: {activeTrackedOrder.status_message}
+            </span>
             <button
               type="button"
               onClick={() => setOrderTrackerOpen(true)}
-              className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-colors cursor-pointer ${
-                activeTrackedOrder.status === 'processing' || activeTrackedOrder.status === 'completed'
-                  ? 'bg-white text-black hover:bg-white/90'
-                  : 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] hover:bg-[#1F4BFF]'
-              }`}
+              className="px-3 py-1 bg-[#F5F5F2] text-[#0B0C0E] hover:bg-[#DFDFDC] text-xs font-bold uppercase tracking-[0.06em] shrink-0 cursor-pointer"
             >
-              View live progress
+              View progress
             </button>
           </div>
         </div>

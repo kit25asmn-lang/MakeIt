@@ -15,6 +15,11 @@ export const PLACEMENT_LAYOUT = {
     'center-chest': { top: '50.5%', left: '50%', width: '19.5%', view: 'front' },
     'back-print': { top: '57%', left: '50%', width: '28%', view: 'back' },
   },
+  jersey: {
+    'left-chest': { top: '36.5%', left: '60%', width: '11.2%', view: 'front' },
+    'center-chest': { top: '45%', left: '50%', width: '24%', view: 'front' },
+    'back-print': { top: '46%', left: '50%', width: '29%', view: 'back' },
+  },
 };
 
 function SingleSideStage({
@@ -40,7 +45,12 @@ function SingleSideStage({
     layoutMap[side === 'back' ? 'back-print' : 'left-chest'];
 
   const photoSrc = `/garments/${garmentId}-${side}-${color.id}.webp`;
-  const garmentLabel = garmentId === 'hoodie' ? 'Heavyweight Hoodie' : 'Oversized T-shirt';
+  const garmentLabel =
+    garmentId === 'hoodie'
+      ? 'Heavyweight Hoodie'
+      : garmentId === 'jersey'
+      ? 'Matchday Football Jersey'
+      : 'Oversized T-shirt';
   const zoomOrigin = `${focusedBox.left} ${focusedBox.top}`;
 
   return (
@@ -59,12 +69,12 @@ function SingleSideStage({
           : undefined
       }
       aria-label={onSelectSide ? `Focus ${side} side of ${garmentLabel}` : undefined}
-      className={`relative flex flex-col items-center justify-center overflow-hidden select-none rounded transition-colors ${
+      className={`relative flex flex-col items-center justify-center overflow-hidden select-none transition-colors ${
         compact
           ? `p-2 sm:p-3 border ${
               isFocusedSide
-                ? 'border-[#1F4BFF] bg-[#F7F7F5]/65 dark:bg-[#0F1116]/45'
-                : 'border-transparent hover:border-[#C5C9C1] dark:hover:border-[#3A4050]'
+                ? 'border-[#1F4BFF] bg-[#FAFAFA]/75 dark:bg-[#0B0C0E]/55'
+                : 'border-transparent hover:border-[#DFDFDC] dark:hover:border-[#3A4050]'
             } cursor-pointer`
           : 'w-full'
       }`}
@@ -138,7 +148,7 @@ function SingleSideStage({
               >
                 {zoomed && isFocused && (
                   <div
-                    className="absolute -inset-2 rounded border border-dashed pointer-events-none"
+                    className="absolute -inset-2 border border-dashed pointer-events-none"
                     style={{
                       borderColor: color.isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.34)',
                     }}
@@ -229,7 +239,7 @@ export function GarmentPreview({
         <button
           type="button"
           onClick={() => onChangeViewMode?.(otherSide)}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/85 hover:bg-[#1F4BFF] text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
+          className="btn-press absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-[#0B0C0E]/90 hover:bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer"
         >
           {otherSideCount} {otherSideCount === 1 ? 'stitch' : 'stitches'} on {otherSide}. View {otherSide}
         </button>
