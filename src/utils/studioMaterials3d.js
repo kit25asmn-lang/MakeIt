@@ -80,6 +80,112 @@ function configureSeamlessTexture(canvas, repeatX, repeatY, maxAnisotropy, isSRG
  * strictly matte roughness (0.87–0.96).
  */
 export function createHeavyCottonPBRTextures(maxAnisotropy = 8) {
+  const size = 1024;
+  const height = new Float32Array(size * size);
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+  const rImg = rCtx ? rCtx.createImageData(size, size) : null;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+  const bImg = bCtx ? bCtx.createImageData(size, size) : null;
+
+  // Smooth periodic value-noise helper to break up regular knit grids & avoid distance moire
+  const smoothNoise = (nx, ny) => {
+    const ix = Math.floor(nx);
+    const iy = Math.floor(ny);
+    const fx = nx - ix;
+    const fy = ny - iy;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const n00 = deterministicHash(ix & 255, iy & 255, 31);
+    const n10 = deterministicHash((ix + 1) & 255, iy & 255, 31);
+    const n01 = deterministicHash(ix & 255, (iy + 1) & 255, 31);
+    const n11 = deterministicHash((ix + 1) & 255, (iy + 1) & 255, 31);
+    const nx0 = n00 + (n10 - n00) * sx;
+    const nx1 = n01 + (n11 - n01) * sx;
+    return nx0 + (nx1 - nx0) * sy;
+  };
+
+  const waleCols = 144;
+  const courseRows = 188;
+
+  for (let y = 0; y < size; y += 1) {
+    const ny = y / size;
+    const v = ny * courseRows;
+    const rowPhase = Math.sin(v * Math.PI * 2);
+    const slub =
+      Math.sin(ny * Math.PI * 2 * 11 + 0.4) * 0.065 +
+      Math.sin(ny * Math.PI * 2 * 27 + 1.9) * 0.035;
+
+    for (let x = 0; x < size; x += 1) {
+      const nx = x / size;
+      const u = nx * waleCols;
+      const cellX = u - Math.floor(u);
+      const chevron = cellX < 0.5 ? cellX * 1.4 : (1.0 - cellX) * 1.4;
+      const loopRidge = Math.sin((v + chevron) * Math.PI * 2) * 0.36;
+      const waleGroove = Math.cos(u * Math.PI * 2) * 0.30;
+      const organicSlub = (smoothNoise(nx * 28, ny * 28) - 0.5) * 0.24;
+      const softNap = (deterministicHash(x, y, 17) - 0.5) * 0.22;
+      const crossGrain =
+        Math.sin(nx * Math.PI * 2 * 13 + ny * Math.PI * 2 * 5) * 0.045;
+
+      const h = Math.max(
+        0,
+        Math.min(
+          1,
+          0.5 + (loopRidge + waleGroove + organicSlub + softNap + rowPhase * 0.08 + slub + crossGrain) * 0.32,
+        ),
+      );
+      height[y * size + x] = h;
+
+      const idx = (y * size + x) * 4;
+      if (bImg) {
+        const bumpByte = Math.max(0, Math.min(255, Math.round(h * 255)));
+        bImg.data[idx] = bumpByte;
+        bImg.data[idx + 1] = bumpByte;
+        bImg.data[idx + 2] = bumpByte;
+        bImg.data[idx + 3] = 255;
+      }
+      if (rImg) {
+        // Matte combed heavyweight cotton roughness: 0.86 .. 0.95
+        const roughByte = Math.max(
+          219,
+          Math.min(243, Math.round((0.905 + (0.5 - h) * 0.14 + softNap * 0.04) * 255)),
+        );
+        rImg.data[idx] = roughByte;
+        rImg.data[idx + 1] = roughByte;
+        rImg.data[idx + 2] = roughByte;
+        rImg.data[idx + 3] = 255;
+      }
+    }
+  }
+
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 0.82);
+  if (rCtx && rImg) {
+    rCtx.putImageData(rImg, 0, 0);
+  }
+  if (bCtx && bImg) {
+    bCtx.putImageData(bImg, 0, 0);
+  }
+
+  return {
+    normalMap: configureSeamlessTexture(normalCanvas, 8.5, 8.5, maxAnisotropy, false),
+    bumpMap: configureSeamlessTexture(bumpCanvas, 8.5, 8.5, maxAnisotropy, false),
+    roughnessMap: configureSeamlessTexture(roughCanvas, 8.5, 8.5, maxAnisotropy, false),
+  };
+}
+
+/**
+ * 2x2 vertical rib-knit PBR textures (Normal + Roughness + AO) for hoodie cuffs,
+ * elastic waistband, and heavyweight crew collar.
+ */
+export function createRibKnitPBRTextures(maxAnisotropy = 8) {
   const size = 512;
   const height = new Float32Array(size * size);
 
@@ -89,103 +195,61 @@ export function createHeavyCottonPBRTextures(maxAnisotropy = 8) {
   const rCtx = roughCanvas.getContext('2d');
   const rImg = rCtx ? rCtx.createImageData(size, size) : null;
 
-  const waleCols = 104;
-  const courseRows = 136;
+  const aoCanvas = document.createElement('canvas');
+  aoCanvas.width = size;
+  aoCanvas.height = size;
+  const aCtx = aoCanvas.getContext('2d');
+  const aImg = aCtx ? aCtx.createImageData(size, size) : null;
 
   for (let y = 0; y < size; y += 1) {
-    const v = (y / size) * courseRows;
-    const rowPhase = Math.sin(v * Math.PI * 2);
-    // Subtle organic brushed-cotton slub banding (never blocky)
-    const slub =
-      Math.sin((y / size) * Math.PI * 2 * 9 + 0.4) * 0.07 +
-      Math.sin((y / size) * Math.PI * 2 * 23 + 1.9) * 0.04;
-
-    for (let x = 0; x < size; x += 1) {
-      const u = (x / size) * waleCols;
-      const cellX = u - Math.floor(u);
-      const chevron = cellX < 0.5 ? cellX * 1.4 : (1.0 - cellX) * 1.4;
-      const loopRidge = Math.sin((v + chevron) * Math.PI * 2) * 0.38;
-      const waleGroove = Math.cos(u * Math.PI * 2) * 0.32;
-      const softNap = (deterministicHash(x, y, 17) - 0.5) * 0.28;
-      const crossGrain =
-        Math.sin((x / size) * Math.PI * 2 * 13 + (y / size) * Math.PI * 2 * 5) * 0.05;
-
-      const h = 0.5 + (loopRidge + waleGroove + softNap + rowPhase * 0.09 + slub + crossGrain) * 0.34;
-      height[y * size + x] = h;
-
-      if (rImg) {
-        // Matte combed cotton roughness: 0.88 .. 0.97
-        const roughByte = Math.max(
-          224,
-          Math.min(248, Math.round((0.92 + (0.5 - h) * 0.14 + softNap * 0.05) * 255)),
-        );
-        const idx = (y * size + x) * 4;
-        rImg.data[idx] = roughByte;
-        rImg.data[idx + 1] = roughByte;
-        rImg.data[idx + 2] = roughByte;
-        rImg.data[idx + 3] = 255;
-      }
-    }
-  }
-
-  const normalCanvas = heightFieldToNormalCanvas(height, size, 0.85);
-  if (rCtx && rImg) {
-    rCtx.putImageData(rImg, 0, 0);
-  }
-
-  return {
-    normalMap: configureSeamlessTexture(normalCanvas, 6.5, 6.5, maxAnisotropy, false),
-    roughnessMap: configureSeamlessTexture(roughCanvas, 6.5, 6.5, maxAnisotropy, false),
-  };
-}
-
-/**
- * 2x2 vertical rib-knit PBR textures (Normal + Roughness) for hoodie cuffs,
- * elastic waistband, and heavyweight crew collar.
- */
-export function createRibKnitPBRTextures(maxAnisotropy = 8) {
-  const size = 256;
-  const height = new Float32Array(size * size);
-
-  const roughCanvas = document.createElement('canvas');
-  roughCanvas.width = size;
-  roughCanvas.height = size;
-  const rCtx = roughCanvas.getContext('2d');
-  const rImg = rCtx ? rCtx.createImageData(size, size) : null;
-
-  for (let y = 0; y < size; y += 1) {
-    const course = Math.sin((y / size) * Math.PI * 2 * 56) * 0.14;
+    const course = Math.sin((y / size) * Math.PI * 2 * 72) * 0.14;
     for (let x = 0; x < size; x += 1) {
       // Crisp 2x2 alternating raised/recessed vertical ribs
-      const rib = Math.sin((x / size) * Math.PI * 2 * 30) * 0.62;
-      const ribHarmonic = Math.sin((x / size) * Math.PI * 2 * 60) * 0.12;
-      const nap = (deterministicHash(x, y, 41) - 0.5) * 0.18;
-      const h = 0.5 + (rib + ribHarmonic + course + nap) * 0.38;
+      const rib = Math.sin((x / size) * Math.PI * 2 * 36) * 0.62;
+      const ribHarmonic = Math.sin((x / size) * Math.PI * 2 * 72) * 0.12;
+      const nap = (deterministicHash(x, y, 41) - 0.5) * 0.16;
+      const h = Math.max(0, Math.min(1, 0.5 + (rib + ribHarmonic + course + nap) * 0.38));
       height[y * size + x] = h;
 
+      const idx = (y * size + x) * 4;
       if (rImg) {
-        // Recessed rib valleys read slightly rougher/darker; crests subtly softer
+        // Recessed rib valleys read slightly rougher; crests subtly softer (0.87..0.96)
         const roughByte = Math.max(
-          226,
-          Math.min(250, Math.round((0.93 + (0.5 - h) * 0.15) * 255)),
+          222,
+          Math.min(246, Math.round((0.915 + (0.5 - h) * 0.15) * 255)),
         );
-        const idx = (y * size + x) * 4;
         rImg.data[idx] = roughByte;
         rImg.data[idx + 1] = roughByte;
         rImg.data[idx + 2] = roughByte;
         rImg.data[idx + 3] = 255;
       }
+      if (aImg) {
+        // Darken recessed rib knit valleys gently for tactile depth
+        const aoVal = Math.max(0.68, Math.min(1.0, 0.84 + (h - 0.5) * 0.34));
+        const aoByte = Math.round(aoVal * 255);
+        aImg.data[idx] = aoByte;
+        aImg.data[idx + 1] = aoByte;
+        aImg.data[idx + 2] = aoByte;
+        aImg.data[idx + 3] = 255;
+      }
     }
   }
 
-  const normalCanvas = heightFieldToNormalCanvas(height, size, 2.55);
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 2.35);
   if (rCtx && rImg) {
     rCtx.putImageData(rImg, 0, 0);
   }
+  if (aCtx && aImg) {
+    aCtx.putImageData(aImg, 0, 0);
+  }
+
+  const aoMap = configureSeamlessTexture(aoCanvas, 4.5, 2.0, maxAnisotropy, false);
+  aoMap.channel = 0;
 
   return {
     normalMap: configureSeamlessTexture(normalCanvas, 4.5, 2.0, maxAnisotropy, false),
     roughnessMap: configureSeamlessTexture(roughCanvas, 4.5, 2.0, maxAnisotropy, false),
+    aoMap,
   };
 }
 
@@ -645,4 +709,172 @@ export function createJerseyTrimStripeTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Garment-level Ambient Occlusion map (UV1 channel = 1) that darkens creases,
+ * under-arm / drop-shoulder seams, collar/hood-base junctions, and waist/cuff joins.
+ */
+export function createGarmentAmbientOcclusionMap(maxAnisotropy = 8) {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  // Neutral white base (1.0 AO)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Bottom hem / waistband gather shadow (v_gl near 0 -> canvas bottom y = size)
+  const hemGrad = ctx.createLinearGradient(0, size, 0, size * 0.85);
+  hemGrad.addColorStop(0, 'rgba(30, 32, 38, 0.38)');
+  hemGrad.addColorStop(0.35, 'rgba(40, 44, 52, 0.16)');
+  hemGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = hemGrad;
+  ctx.fillRect(0, size * 0.85, size, size * 0.15);
+
+  // Collar / hood-base / sleeve-cuff upper junction shadow (v_gl near 1 -> canvas top y = 0)
+  const topGrad = ctx.createLinearGradient(0, 0, 0, size * 0.16);
+  topGrad.addColorStop(0, 'rgba(26, 28, 34, 0.42)');
+  topGrad.addColorStop(0.4, 'rgba(38, 42, 48, 0.18)');
+  topGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(0, 0, size, size * 0.16);
+
+  // Underarm & side-seam crease occlusion (u around 0.0, 0.5, 1.0 in mid-upper band)
+  const sideZones = [0, size * 0.5, size];
+  for (const sx of sideZones) {
+    const armPitGrad = ctx.createRadialGradient(
+      sx,
+      size * 0.30,
+      size * 0.01,
+      sx,
+      size * 0.30,
+      size * 0.20,
+    );
+    armPitGrad.addColorStop(0, 'rgba(22, 24, 30, 0.46)');
+    armPitGrad.addColorStop(0.5, 'rgba(32, 35, 42, 0.20)');
+    armPitGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = armPitGrad;
+    ctx.fillRect(Math.max(0, sx - size * 0.22), size * 0.10, size * 0.44, size * 0.42);
+  }
+
+  // Subtle vertical drape crease occlusion columns along lower torso / sleeves
+  for (let i = 0; i < 6; i += 1) {
+    const cx = size * (0.12 + i * 0.155);
+    const colGrad = ctx.createLinearGradient(cx - size * 0.035, 0, cx + size * 0.035, 0);
+    colGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    colGrad.addColorStop(0.5, 'rgba(38, 42, 48, 0.11)');
+    colGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = colGrad;
+    ctx.fillRect(cx - size * 0.035, size * 0.14, size * 0.07, size * 0.78);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = Math.max(1, Math.min(16, maxAnisotropy || 8));
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.channel = 1;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Braided woven cotton drawstring PBR textures (Normal + Roughness).
+ */
+export function createBraidedCordPBRTextures(maxAnisotropy = 8) {
+  const size = 256;
+  const height = new Float32Array(size * size);
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+  const rImg = rCtx ? rCtx.createImageData(size, size) : null;
+
+  for (let y = 0; y < size; y += 1) {
+    const ny = y / size;
+    for (let x = 0; x < size; x += 1) {
+      const nx = x / size;
+      const diagA = Math.sin((nx * 14 + ny * 26) * Math.PI * 2);
+      const diagB = Math.sin((nx * 14 - ny * 26) * Math.PI * 2);
+      const braid = (diagA + diagB) * 0.36;
+      const nap = (deterministicHash(x, y, 73) - 0.5) * 0.18;
+      const h = Math.max(0, Math.min(1, 0.5 + (braid + nap) * 0.42));
+      height[y * size + x] = h;
+
+      if (rImg) {
+        const roughByte = Math.max(
+          218,
+          Math.min(242, Math.round((0.89 + (0.5 - h) * 0.12) * 255)),
+        );
+        const idx = (y * size + x) * 4;
+        rImg.data[idx] = roughByte;
+        rImg.data[idx + 1] = roughByte;
+        rImg.data[idx + 2] = roughByte;
+        rImg.data[idx + 3] = 255;
+      }
+    }
+  }
+
+  const normalCanvas = heightFieldToNormalCanvas(height, size, 1.85);
+  if (rCtx && rImg) {
+    rCtx.putImageData(rImg, 0, 0);
+  }
+
+  return {
+    normalMap: configureSeamlessTexture(normalCanvas, 2.0, 14.0, maxAnisotropy, false),
+    roughnessMap: configureSeamlessTexture(roughCanvas, 2.0, 14.0, maxAnisotropy, false),
+  };
+}
+
+/**
+ * Generates a soft photography studio IBL environment cubemap via PMREMGenerator:
+ * warm overhead softbox, cool fill softbox, subtle rim strips, and charcoal cyclorama.
+ */
+export function createSoftStudioEnvironment(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x13151a);
+
+  const boxGeo = new THREE.PlaneGeometry(1, 1);
+
+  const addPanel = (color, intensity, pos, rot, scale) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(color).multiplyScalar(intensity),
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(boxGeo, mat);
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.rotation.set(rot[0], rot[1], rot[2]);
+    mesh.scale.set(scale[0], scale[1], 1);
+    envScene.add(mesh);
+  };
+
+  // Large warm overhead studio softbox
+  addPanel(0xfff4e6, 2.8, [-1.2, 6.0, 2.0], [Math.PI / 2, 0, 0], [8.5, 6.5]);
+  // Soft cool fill bank (camera right)
+  addPanel(0xdbe7fa, 1.35, [6.2, 2.2, 2.5], [0, -Math.PI / 2, 0], [7.0, 5.5]);
+  // Subtle neutral-warm bounce (lower front)
+  addPanel(0xe5dfd5, 0.55, [0, -4.5, 2.5], [-Math.PI / 2, 0, 0], [10.0, 8.0]);
+  // Back-left cool rim strip
+  addPanel(0xc8daf6, 2.1, [-4.8, 3.4, -4.8], [0, Math.PI / 4, 0], [3.6, 6.0]);
+  // Back-right subtle warm-neutral rim strip
+  addPanel(0xf3ece2, 1.65, [4.8, 3.0, -4.8], [0, -Math.PI / 4, 0], [3.2, 5.5]);
+
+  const envRT = pmrem.fromScene(envScene, 0.045);
+
+  boxGeo.dispose();
+  envScene.traverse((obj) => {
+    if (obj.isMesh && obj.material) {
+      obj.material.dispose();
+    }
+  });
+
+  return { envRT, pmrem };
 }

@@ -137,20 +137,36 @@ export async function loadGlbGarment(url, { garmentType = 'hoodie', cottonPBR = 
           if (ribPBR.roughnessMap && !mat.roughnessMap) {
             mat.roughnessMap = ribPBR.roughnessMap;
           }
-          mat.roughness = Math.max(0.86, mat.roughness ?? 0.92);
+          if (ribPBR.aoMap && !mat.aoMap) {
+            mat.aoMap = ribPBR.aoMap;
+            mat.aoMapIntensity = 0.52;
+          }
+          mat.roughness = Math.max(0.88, mat.roughness ?? 0.92);
           mat.metalness = 0.0;
+          if (mat.isMeshPhysicalMaterial) {
+            mat.sheen = 0.34;
+            mat.sheenRoughness = 0.78;
+          }
           mat.needsUpdate = true;
         }
       } else if (matchesAny(combinedName, FABRIC_KEYWORDS)) {
         fabricMaterials.add(mat);
         if (cottonPBR && !mat.normalMap && mat.isMeshStandardMaterial) {
           mat.normalMap = cottonPBR.normalMap;
-          mat.normalScale = new THREE.Vector2(0.5, 0.5);
+          mat.normalScale = new THREE.Vector2(0.46, 0.46);
+          if (cottonPBR.bumpMap && !mat.bumpMap) {
+            mat.bumpMap = cottonPBR.bumpMap;
+            mat.bumpScale = 0.0045;
+          }
           if (cottonPBR.roughnessMap && !mat.roughnessMap) {
             mat.roughnessMap = cottonPBR.roughnessMap;
           }
-          mat.roughness = Math.max(0.86, mat.roughness ?? 0.91);
+          mat.roughness = Math.max(0.88, mat.roughness ?? 0.91);
           mat.metalness = 0.0;
+          if (mat.isMeshPhysicalMaterial) {
+            mat.sheen = 0.42;
+            mat.sheenRoughness = 0.74;
+          }
           mat.needsUpdate = true;
         }
       }

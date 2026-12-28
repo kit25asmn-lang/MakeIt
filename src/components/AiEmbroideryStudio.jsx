@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatNPR } from '../data/garments';
+import { StudioSlider } from './StudioSlider';
 import {
   uploadArtworkFile,
   startBackgroundRemoval,
@@ -383,12 +384,9 @@ export function AiEmbroideryStudio() {
 
   return (
     <div className="space-y-4">
-      {/* Honest Capability Note */}
-      <div className="p-3 rounded bg-[#EAECE8] dark:bg-[#14161B] border border-[#D4D7D1] dark:border-[#282C36] text-xs text-[#4B4F56] dark:text-[#A0A6B2] leading-relaxed">
+      <div className="p-3.5 rounded-xl bg-[#18181B] border border-white/[0.08] text-xs text-[#A1A1AA] leading-relaxed">
         Upload a logo, graphic, or SVG for real AI background removal and stitch digitization (PES,
-        DST, JEF, EXP). Bold logos, text, and flat graphics auto-digitize sharpest; complex
-        photographs and smooth gradients are color-reduced and may benefit from studio digitizer
-        review before production.
+        DST, JEF, EXP). Bold logos and flat graphics auto-digitize sharpest.
       </div>
 
       {/* Step A: Upload Dropzone */}
@@ -424,17 +422,17 @@ export function AiEmbroideryStudio() {
             setDragging(false);
             handleUploadFile(e.dataTransfer.files?.[0]);
           }}
-          className={`p-4 rounded-md border-2 border-dashed text-center transition-colors cursor-pointer ${
+          className={`p-5 rounded-xl border border-dashed text-center transition-colors cursor-pointer ${
             dragging
-              ? 'border-[#1F4BFF] bg-[#1F4BFF]/5 dark:bg-[#1F4BFF]/15'
-              : 'border-[#C5C9C1] dark:border-[#2E3442] bg-white dark:bg-[#191C23] hover:border-black dark:hover:border-[#F5F6F3]'
+              ? 'border-white bg-white/[0.06]'
+              : 'border-white/20 bg-[#18181B]/70 hover:border-white/40'
           }`}
         >
-          <Upload className="w-5 h-5 mx-auto text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
-          <p className="mt-1.5 text-sm font-semibold text-black dark:text-[#F5F6F3]">
+          <Upload className="w-5 h-5 mx-auto text-[#FAFAFA]" strokeWidth={1.75} aria-hidden="true" />
+          <p className="mt-2 text-xs font-semibold text-[#FAFAFA]">
             {design ? `Replace "${design.original_filename}"` : 'Drop or click to upload artwork'}
           </p>
-          <p className="text-xs text-[#4B4F56] dark:text-[#A0A6B2] mt-0.5">
+          <p className="text-[11px] text-[#71717A] mt-0.5">
             PNG, JPG, WebP, or SVG up to 10 MB for {currentPlacement.name.toLowerCase()}
           </p>
         </div>
@@ -445,12 +443,12 @@ export function AiEmbroideryStudio() {
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded bg-black dark:bg-[#191C23] text-white text-xs border border-transparent dark:border-[#2D323E] flex items-center gap-2.5"
+          className="p-3 rounded-xl bg-[#18181B] text-[#FAFAFA] text-xs border border-white/[0.1] flex items-center gap-2.5"
         >
-          <Loader2 className="w-4 h-4 animate-spin text-[#93B4FF] shrink-0" aria-hidden="true" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#FAFAFA] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="font-semibold block">{busyStage}</span>
-            {jobStatus && <span className="text-white/70">Status: {jobStatus}</span>}
+            <span className="font-medium block">{busyStage}</span>
+            {jobStatus && <span className="font-mono text-[11px] text-[#71717A]">Status: {jobStatus}</span>}
           </div>
         </div>
       )}
@@ -459,7 +457,7 @@ export function AiEmbroideryStudio() {
       {errorMsg && (
         <div
           role="alert"
-          className="p-3 rounded bg-[#FEF2F2] dark:bg-[#3B181B] border border-[#FECACA] dark:border-[#7F1D1D] text-xs text-[#991B1B] dark:text-[#FCA5A5] flex items-start gap-2"
+          className="p-3 rounded-xl bg-red-950/50 border border-red-500/30 text-xs text-red-200 flex items-start gap-2"
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -469,15 +467,14 @@ export function AiEmbroideryStudio() {
       {/* Loaded Artwork Controls */}
       {design && (
         <div className="space-y-4">
-          {/* Quality & Suitability Summary */}
-          <div className="p-3.5 rounded-md bg-white dark:bg-[#191C23] border border-[#D4D7D1] dark:border-[#282C36] space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-[#18181B] border border-white/[0.08] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-black dark:text-[#F5F6F3]">
+              <span className="font-semibold text-[#FAFAFA]">
                 {design.quality_report?.suitability_label || 'Artwork analyzed'}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#EAECE8] dark:bg-[#232732] text-black dark:text-[#F5F6F3] font-semibold tnum">
-                {design.quality_report?.width_px} x {design.quality_report?.height_px} px
-                {design.quality_report?.effective_dpi ? ` (${design.quality_report.effective_dpi} DPI)` : ''}
+              <span className="px-2 py-0.5 rounded-full bg-[#121215] border border-white/[0.08] text-[#FAFAFA] font-mono text-[11px] tnum">
+                {design.quality_report?.width_px}x{design.quality_report?.height_px} px
+                {design.quality_report?.effective_dpi ? ` · ${design.quality_report.effective_dpi} DPI` : ''}
               </span>
             </div>
 
@@ -486,10 +483,10 @@ export function AiEmbroideryStudio() {
                 {qualityWarnings.map((w, idx) => (
                   <li
                     key={`${w.code}-${idx}`}
-                    className={`text-xs p-2 rounded flex items-start gap-2 ${
+                    className={`text-xs p-2.5 rounded-lg flex items-start gap-2 border ${
                       w.severity === 'warning'
-                        ? 'bg-[#FFFBEB] dark:bg-[#342812] text-[#92400E] dark:text-[#FCD34D] border border-[#FDE68A] dark:border-[#78571A]'
-                        : 'bg-[#F7F7F5] dark:bg-[#14161B] text-[#4B4F56] dark:text-[#A0A6B2] border border-[#EAECE8] dark:border-[#282C36]'
+                        ? 'bg-amber-950/35 text-amber-200 border-amber-500/25'
+                        : 'bg-[#121215] text-[#A1A1AA] border-white/[0.06]'
                     }`}
                   >
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -499,21 +496,18 @@ export function AiEmbroideryStudio() {
               </ul>
             )}
 
-            {/* Before / After Background Removal + Stitch Simulation Preview Card */}
             <div className="pt-1">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div
-                  className="inline-flex rounded bg-[#EAECE8] dark:bg-[#12141A] p-0.5 text-[11px] font-semibold"
+                  className="inline-flex rounded-full bg-[#121215] border border-white/[0.08] p-0.5 text-[11px] font-medium"
                   role="group"
                   aria-label="Artwork processing stage preview"
                 >
                   <button
                     type="button"
                     onClick={() => setCompareView('before')}
-                    className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
-                      compareView === 'before'
-                        ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                        : 'text-[#4B4F56] dark:text-[#A0A6B2]'
+                    className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                      compareView === 'before' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                     }`}
                   >
                     Original
@@ -521,22 +515,18 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setCompareView('after')}
-                    className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
-                      compareView === 'after'
-                        ? 'bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E]'
-                        : 'text-[#4B4F56] dark:text-[#A0A6B2]'
+                    className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                      compareView === 'after' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                     }`}
                   >
-                    Transparent PNG
+                    Cutout
                   </button>
                   {design.previews?.stitch_preview && (
                     <button
                       type="button"
                       onClick={() => setCompareView('stitch')}
-                      className={`min-h-[38px] sm:min-h-[30px] px-3 py-1 rounded-xs cursor-pointer ${
-                        compareView === 'stitch'
-                          ? 'bg-[#1F4BFF] text-white'
-                          : 'text-[#4B4F56] dark:text-[#A0A6B2]'
+                      className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                        compareView === 'stitch' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                       }`}
                     >
                       Stitch sim
@@ -548,17 +538,16 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setShowEditTools((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F4BFF] dark:text-[#608CFF] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
                   >
                     <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{showEditTools ? 'Hide cleanup & crop' : 'Cleanup & crop'}</span>
+                    <span>{showEditTools ? 'Hide cleanup' : 'Cleanup & crop'}</span>
                   </button>
                 )}
               </div>
 
-              {/* Preview Box matched to current garment shade */}
               <div
-                className="h-36 rounded border border-[#D4D7D1] dark:border-[#2D323E] p-3 flex items-center justify-center overflow-hidden"
+                className="h-36 rounded-xl border border-white/[0.08] p-3 flex items-center justify-center overflow-hidden"
                 style={{ backgroundColor: currentColor.hex }}
               >
                 {currentCompareImageUrl && (
@@ -570,33 +559,26 @@ export function AiEmbroideryStudio() {
                 )}
               </div>
 
-              {/* Background Removal Refinement & Crop Panel */}
               {showEditTools && !design.is_svg && (
-                <div className="mt-3 p-3 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#D4D7D1] dark:border-[#282C36] space-y-3 text-xs text-black dark:text-[#F5F6F3]">
+                <div className="mt-3 p-3.5 rounded-xl bg-[#121215] border border-white/[0.08] space-y-3 text-xs text-[#FAFAFA]">
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-semibold text-[#4B4F56] dark:text-[#A0A6B2] block">
-                      Background removal mode
-                    </span>
+                    <span className="studio-label block">Background removal mode</span>
                     <div
-                      className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-white dark:bg-[#191C23] text-[11px] font-semibold"
+                      className="inline-flex rounded-full border border-white/[0.08] bg-[#18181B] p-0.5 text-[11px] font-medium"
                       role="group"
                       aria-label="Background removal mode"
                     >
                       {[
                         { id: 'auto', label: 'Smart Auto' },
                         { id: 'solid', label: 'Solid BG' },
-                        { id: 'ai', label: 'Photo AI (silueta)' },
-                      ].map((m, idx) => (
+                        { id: 'ai', label: 'Photo AI' },
+                      ].map((m) => (
                         <button
                           key={m.id}
                           type="button"
                           onClick={() => setBgMode(m.id)}
-                          className={`px-2.5 py-1 cursor-pointer ${
-                            idx > 0 ? 'border-l border-[#DFDFDC] dark:border-[#242730]' : ''
-                          } ${
-                            bgMode === m.id
-                              ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                              : 'text-[#52565E] dark:text-[#9DA1AA]'
+                          className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+                            bgMode === m.id ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                           }`}
                         >
                           {m.label}
@@ -605,13 +587,13 @@ export function AiEmbroideryStudio() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-3 text-[#A1A1AA]">
                     <label className="inline-flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={alphaMatting}
                         onChange={(e) => setAlphaMatting(e.target.checked)}
-                        className="accent-[#1F4BFF]"
+                        className="accent-white"
                       />
                       <span>Alpha matting</span>
                     </label>
@@ -620,18 +602,18 @@ export function AiEmbroideryStudio() {
                         type="checkbox"
                         checked={edgeCleanup}
                         onChange={(e) => setEdgeCleanup(e.target.checked)}
-                        className="accent-[#1F4BFF]"
+                        className="accent-white"
                       />
-                      <span>Edge halo cleanup</span>
+                      <span>Edge cleanup</span>
                     </label>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={trimMargins}
                         onChange={(e) => setTrimMargins(e.target.checked)}
-                        className="accent-[#1F4BFF]"
+                        className="accent-white"
                       />
-                      <span>Auto-trim padding</span>
+                      <span>Auto-trim</span>
                     </label>
                   </div>
 
@@ -640,81 +622,78 @@ export function AiEmbroideryStudio() {
                       type="button"
                       disabled={Boolean(busyStage)}
                       onClick={() => handleRerunBgRemoval(false)}
-                      className="px-3 py-1.5 rounded bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] font-semibold hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-white disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                      className="studio-cta px-3 py-1.5 rounded-lg font-semibold disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                      <span>Re-run BG cutout</span>
+                      <span>Re-run cutout</span>
                     </button>
                     <button
                       type="button"
                       disabled={Boolean(busyStage)}
                       onClick={() => handleRerunBgRemoval(true)}
-                      className="px-3 py-1.5 rounded border border-[#D4D7D1] dark:border-[#2D323E] bg-white dark:bg-[#191C23] text-black dark:text-[#F5F6F3] font-semibold hover:border-black dark:hover:border-[#F5F6F3] disabled:opacity-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] text-[#FAFAFA] font-medium hover:border-white/30 disabled:opacity-50 cursor-pointer"
                     >
-                      Skip bg removal
+                      Skip BG removal
                     </button>
                   </div>
 
-                  <div className="pt-2 border-t border-[#D4D7D1] dark:border-[#282C36] space-y-2">
-                    <p className="font-semibold text-black dark:text-[#F5F6F3]">Crop margins & artwork contrast</p>
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="pt-2.5 border-t border-white/[0.08] space-y-2">
+                    <p className="studio-label">Crop margins & contrast</p>
+                    <div className="grid grid-cols-2 gap-3">
                       {(['top', 'bottom', 'left', 'right']).map((edge) => (
-                        <label key={edge} className="block">
-                          <span className="flex justify-between text-[11px] text-[#4B4F56] dark:text-[#A0A6B2]">
+                        <div key={edge}>
+                          <span className="flex justify-between text-[11px] text-[#A1A1AA]">
                             <span>Crop {edge}</span>
-                            <span className="tnum">{cropInset[edge]}%</span>
+                            <span className="font-mono text-[#FAFAFA] tnum">{cropInset[edge]}%</span>
                           </span>
-                          <input
-                            type="range"
+                          <StudioSlider
                             min={0}
                             max={30}
                             value={cropInset[edge]}
                             onChange={(e) =>
                               setCropInset((c) => ({ ...c, [edge]: Number(e.target.value) }))
                             }
-                            className="w-full accent-[#1F4BFF]"
+                            aria-label={`Crop ${edge}`}
                           />
-                        </label>
+                        </div>
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="block">
-                        <span className="flex justify-between text-[11px] text-[#4B4F56] dark:text-[#A0A6B2]">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <span className="flex justify-between text-[11px] text-[#A1A1AA]">
                           <span>Edge erode</span>
-                          <span className="tnum">{cleanupStrength}</span>
+                          <span className="font-mono text-[#FAFAFA] tnum">{cleanupStrength}</span>
                         </span>
-                        <input
-                          type="range"
+                        <StudioSlider
                           min={0}
                           max={3}
                           value={cleanupStrength}
                           onChange={(e) => setCleanupStrength(Number(e.target.value))}
-                          className="w-full accent-[#1F4BFF]"
+                          aria-label="Edge erode"
                         />
-                      </label>
-                      <label className="block">
-                        <span className="flex justify-between text-[11px] text-[#4B4F56] dark:text-[#A0A6B2]">
+                      </div>
+                      <div>
+                        <span className="flex justify-between text-[11px] text-[#A1A1AA]">
                           <span>Contrast</span>
-                          <span className="tnum">{contrastVal.toFixed(1)}x</span>
+                          <span className="font-mono text-[#FAFAFA] tnum">{contrastVal.toFixed(1)}x</span>
                         </span>
-                        <input
-                          type="range"
+                        <StudioSlider
                           min={0.8}
                           max={1.5}
                           step={0.1}
                           value={contrastVal}
                           onChange={(e) => setContrastVal(Number(e.target.value))}
-                          className="w-full accent-[#1F4BFF]"
+                          aria-label="Contrast"
                         />
-                      </label>
+                      </div>
                     </div>
 
                     <button
                       type="button"
                       disabled={Boolean(busyStage)}
                       onClick={handleApplyArtworkEdits}
-                      className="px-3 py-1.5 rounded bg-black dark:bg-[#F5F6F3] text-white dark:text-[#0A0B0E] font-semibold hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-white disabled:opacity-50 cursor-pointer"
+                      className="studio-cta px-3 py-1.5 rounded-lg font-semibold disabled:opacity-50 cursor-pointer"
                     >
                       Apply crop & cleanup
                     </button>
@@ -725,51 +704,49 @@ export function AiEmbroideryStudio() {
           </div>
 
           {/* Step C: Size (mm), Max Colors & Engine Controls */}
-          <div className="p-3.5 rounded-md bg-white dark:bg-[#191C23] border border-[#D4D7D1] dark:border-[#282C36] space-y-4 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#18181B] border border-white/[0.08] space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="ai-width-mm" className="font-semibold text-black dark:text-[#F5F6F3]">
+                  <label htmlFor="ai-width-mm" className="studio-label">
                     Width (mm)
                   </label>
-                  <span className="font-bold text-[#1F4BFF] dark:text-[#608CFF] tnum">
-                    {widthMm} x {estimatedHeightMm} mm
+                  <span className="font-mono font-semibold text-[#FAFAFA] tnum">
+                    {widthMm}×{estimatedHeightMm} mm
                   </span>
                 </div>
-                <input
+                <StudioSlider
                   id="ai-width-mm"
-                  type="range"
                   min={activeHoop.min_width_mm}
                   max={activeHoop.max_width_mm}
                   step={5}
                   value={widthMm}
                   onChange={(e) => setWidthMm(Number(e.target.value))}
-                  className="fit-slider"
+                  aria-label="Embroidery width in millimeters"
                 />
-                <div className="flex justify-between text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
+                <div className="flex justify-between font-mono text-[10px] text-[#71717A] tnum">
                   <span>{activeHoop.min_width_mm} mm</span>
-                  <span>Hoop max {activeHoop.max_width_mm} mm</span>
+                  <span>Max {activeHoop.max_width_mm} mm</span>
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="ai-max-colors" className="font-semibold text-black dark:text-[#F5F6F3]">
+                  <label htmlFor="ai-max-colors" className="studio-label">
                     Max threads
                   </label>
-                  <span className="font-bold text-black dark:text-[#F5F6F3] tnum">{maxColors} colors</span>
+                  <span className="font-mono font-semibold text-[#FAFAFA] tnum">{maxColors} colors</span>
                 </div>
-                <input
+                <StudioSlider
                   id="ai-max-colors"
-                  type="range"
                   min={2}
                   max={12}
                   step={1}
                   value={maxColors}
                   onChange={(e) => setMaxColors(Number(e.target.value))}
-                  className="fit-slider"
+                  aria-label="Maximum thread colors"
                 />
-                <div className="flex justify-between text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
+                <div className="flex justify-between font-mono text-[10px] text-[#71717A] tnum">
                   <span>2</span>
                   <span>8</span>
                   <span>12</span>
@@ -778,14 +755,12 @@ export function AiEmbroideryStudio() {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5">
-              <div className="inline-flex border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] text-[11px] font-semibold overflow-x-auto no-scrollbar">
+              <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#121215] p-0.5 text-[11px] font-medium overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setEngineChoice('pro')}
-                  className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap ${
-                    engineChoice === 'pro'
-                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                      : 'text-[#52565E] dark:text-[#9DA1AA]'
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
+                    engineChoice === 'pro' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   Pro Stitch AI
@@ -793,10 +768,8 @@ export function AiEmbroideryStudio() {
                 <button
                   type="button"
                   onClick={() => setEngineChoice('lilo')}
-                  className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
-                    engineChoice === 'lilo'
-                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                      : 'text-[#52565E] dark:text-[#9DA1AA]'
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
+                    engineChoice === 'lilo' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   Lilo Vector
@@ -805,10 +778,8 @@ export function AiEmbroideryStudio() {
                   <button
                     type="button"
                     onClick={() => setEngineChoice('inkstitch')}
-                    className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[34px] px-3 py-1.5 cursor-pointer whitespace-nowrap border-l border-[#DFDFDC] dark:border-[#242730] ${
-                      engineChoice === 'inkstitch'
-                        ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                        : 'text-[#52565E] dark:text-[#9DA1AA]'
+                    className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
+                      engineChoice === 'inkstitch' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                     }`}
                   >
                     Ink/Stitch
@@ -820,7 +791,7 @@ export function AiEmbroideryStudio() {
                 type="button"
                 disabled={Boolean(busyStage)}
                 onClick={() => handleDigitize()}
-                className="btn-press w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-[#1F4BFF] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1438CC] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="studio-cta w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>{stitchMeta ? 'Re-digitize stitches' : 'Generate stitch preview'}</span>
@@ -828,15 +799,13 @@ export function AiEmbroideryStudio() {
             </div>
           </div>
 
-          {/* Step D: Verified Stitch Report, Thread Palette Customizer, Itemized NPR Pricing & Approval */}
+          {/* Step D: Verified Stitch Report */}
           {stitchMeta && valReport && (
-            <div className="p-4 rounded-md bg-white dark:bg-[#191C23] border border-black dark:border-[#3A4154] space-y-3.5 text-xs">
+            <div className="p-4 rounded-xl bg-[#18181B] border border-white/[0.12] space-y-3.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 font-bold text-black dark:text-[#F5F6F3]">
+                <div className="inline-flex items-center gap-1.5 font-semibold text-[#FAFAFA]">
                   <ShieldCheck
-                    className={`w-4 h-4 ${
-                      valReport.valid ? 'text-[#0D7A4F] dark:text-[#10B981]' : 'text-[#DC2626]'
-                    }`}
+                    className={`w-4 h-4 ${valReport.valid ? 'text-emerald-400' : 'text-red-400'}`}
                     aria-hidden="true"
                   />
                   <span>
@@ -845,8 +814,7 @@ export function AiEmbroideryStudio() {
                       : 'Validation issues detected'}
                   </span>
                 </div>
-                <span className="text-[11px] text-[#4B4F56] dark:text-[#A0A6B2] tnum">
-                  Engine:{' '}
+                <span className="font-mono text-[11px] text-[#71717A] tnum">
                   {stitchMeta.engine === 'pro'
                     ? 'Pro Stitch AI'
                     : stitchMeta.engine === 'inkstitch'
@@ -855,44 +823,42 @@ export function AiEmbroideryStudio() {
                 </span>
               </div>
 
-              {/* Verified Production Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#EAECE8] dark:border-[#282C36] tnum">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[#121215] border border-white/[0.06] font-mono tnum">
                 <div>
-                  <span className="text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] block">Stitches</span>
-                  <span className="font-bold text-black dark:text-[#F5F6F3]">
+                  <span className="studio-label text-[9.5px] block">Stitches</span>
+                  <span className="font-semibold text-[#FAFAFA] mt-0.5 block">
                     {stitchMeta.stitch_count.toLocaleString()}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] block">Size</span>
-                  <span className="font-bold text-black dark:text-[#F5F6F3]">
-                    {stitchMeta.width_mm}x{stitchMeta.height_mm} mm
+                  <span className="studio-label text-[9.5px] block">Size</span>
+                  <span className="font-semibold text-[#FAFAFA] mt-0.5 block">
+                    {stitchMeta.width_mm}×{stitchMeta.height_mm} mm
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] block">Threads</span>
-                  <span className="font-bold text-black dark:text-[#F5F6F3]">{stitchMeta.thread_count}</span>
+                  <span className="studio-label text-[9.5px] block">Threads</span>
+                  <span className="font-semibold text-[#FAFAFA] mt-0.5 block">{stitchMeta.thread_count}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#4B4F56] dark:text-[#A0A6B2] block">Sew time</span>
-                  <span className="font-bold text-black dark:text-[#F5F6F3]">~{stitchMeta.estimated_minutes}m</span>
+                  <span className="studio-label text-[9.5px] block">Sew time</span>
+                  <span className="font-semibold text-[#FAFAFA] mt-0.5 block">~{stitchMeta.estimated_minutes}m</span>
                 </div>
               </div>
 
-              {/* Real Thread Spool Customizer (Brother Embroidery Palette) */}
               {stitchMeta.threads?.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-black dark:text-[#F5F6F3] inline-flex items-center gap-1">
-                      <Palette className="w-3.5 h-3.5 text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
-                      <span>Thread colors (tap to swap spool)</span>
+                    <span className="font-medium text-[#FAFAFA] inline-flex items-center gap-1.5">
+                      <Palette className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                      <span>Thread colors (tap to swap)</span>
                     </span>
                     {Object.keys(threadOverrides).length > 0 && (
                       <button
                         type="button"
                         disabled={Boolean(busyStage)}
                         onClick={() => handleDigitize(threadOverrides)}
-                        className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#608CFF] hover:underline cursor-pointer"
+                        className="text-[11px] font-medium text-[#FAFAFA] underline cursor-pointer"
                       >
                         Apply color changes
                       </button>
@@ -910,14 +876,14 @@ export function AiEmbroideryStudio() {
                           key={`${t.code}-${idx}`}
                           type="button"
                           onClick={() => setPickingThreadIdx(activePicker ? null : idx)}
-                          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[11px] font-medium cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition-colors ${
                             activePicker
-                              ? 'border-[#1F4BFF] bg-[#1F4BFF]/10 dark:bg-[#1F4BFF]/20 text-black dark:text-[#F5F6F3]'
-                              : 'border-[#D4D7D1] dark:border-[#2D323E] bg-[#F7F7F5] dark:bg-[#12141A] text-black dark:text-[#F5F6F3] hover:border-black dark:hover:border-[#F5F6F3]'
+                              ? 'border-white bg-white/10 text-[#FAFAFA]'
+                              : 'border-white/[0.08] bg-[#121215] text-[#A1A1AA] hover:border-white/25 hover:text-[#FAFAFA]'
                           }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/25 dark:border-white/25 shrink-0"
+                            className="w-3 h-3 rounded-full border border-white/20 shrink-0"
                             style={{ backgroundColor: displayHex }}
                           />
                           <span className="truncate max-w-[110px]">
@@ -929,11 +895,11 @@ export function AiEmbroideryStudio() {
                   </div>
 
                   {pickingThreadIdx !== null && threadCatalogue.length > 0 && (
-                    <div className="p-2.5 rounded bg-[#F7F7F5] dark:bg-[#12141A] border border-[#D4D7D1] dark:border-[#282C36] space-y-2">
-                      <p className="text-[11px] font-semibold text-black dark:text-[#F5F6F3]">
-                        Pick Brother Embroidery spool for thread #{pickingThreadIdx + 1}
+                    <div className="p-2.5 rounded-xl bg-[#121215] border border-white/[0.08] space-y-2">
+                      <p className="text-[11px] font-medium text-[#FAFAFA]">
+                        Pick Brother spool for thread #{pickingThreadIdx + 1}
                       </p>
-                      <div className="grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-40 overflow-y-auto pr-1 vault-scroll">
+                      <div className="grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-40 overflow-y-auto pr-1 studio-scroll">
                         {threadCatalogue.map((spool) => (
                           <button
                             key={spool.code}
@@ -954,7 +920,7 @@ export function AiEmbroideryStudio() {
                                 handleDigitize(next);
                               }
                             }}
-                            className="w-9 h-9 sm:w-6 sm:h-6 rounded-full border border-black/25 dark:border-white/25 hover:scale-110 transition-transform cursor-pointer"
+                            className="w-8 h-8 sm:w-6 sm:h-6 rounded-full border border-white/20 hover:scale-110 transition-transform cursor-pointer"
                             style={{ backgroundColor: spool.hex }}
                           />
                         ))}
@@ -964,14 +930,13 @@ export function AiEmbroideryStudio() {
                 </div>
               )}
 
-              {/* Customer-Relevant Validation Warnings (hoop, density, long stitches) */}
               {(() => {
                 const customerWarnings = (valReport.warnings || []).filter(
                   (w) => !/^(DST|EXP) files store color-change stops/i.test(String(w)),
                 );
                 if (customerWarnings.length === 0) return null;
                 return (
-                  <div className="p-2.5 rounded bg-[#FFFBEB] dark:bg-[#342812] border border-[#FDE68A] dark:border-[#78571A] text-[#92400E] dark:text-[#FCD34D] space-y-1">
+                  <div className="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/25 text-amber-200 space-y-1">
                     {customerWarnings.slice(0, 3).map((warn, i) => (
                       <p key={i}>{warn}</p>
                     ))}
@@ -979,45 +944,43 @@ export function AiEmbroideryStudio() {
                 );
               })()}
 
-              {/* Live Dynamic Itemized NPR Pricing Breakdown */}
               {pricing?.breakdown && (
-                <div className="pt-2.5 border-t border-[#EAECE8] dark:border-[#282C36] space-y-1">
-                  <p className="font-semibold text-black dark:text-[#F5F6F3]">Live stitch price breakdown</p>
+                <div className="pt-2.5 border-t border-white/[0.08] space-y-1">
+                  <p className="studio-label mb-1">Live stitch price breakdown</p>
                   {pricing.breakdown.map((row, idx) => (
-                    <div key={idx} className="flex justify-between gap-2 text-[#4B4F56] dark:text-[#A0A6B2]">
+                    <div key={idx} className="flex justify-between gap-2 text-[#A1A1AA]">
                       <span>{row.label}</span>
-                      <span className="font-semibold text-black dark:text-[#F5F6F3] tnum">
+                      <span className="font-mono font-semibold text-[#FAFAFA] tnum">
                         {formatNPR(row.amount_npr)}
                       </span>
                     </div>
                   ))}
-                  <div className="pt-1.5 mt-1 border-t border-[#EAECE8] dark:border-[#282C36] flex justify-between text-sm font-bold text-black dark:text-[#F5F6F3] tnum">
+                  <div className="pt-1.5 mt-1 border-t border-white/[0.08] flex justify-between text-sm font-bold text-[#FAFAFA] font-mono tnum">
                     <span>Estimated total</span>
                     <span>{formatNPR(pricing.total_npr)}</span>
                   </div>
                 </div>
               )}
 
-              {/* Explicit Customer Production Approval Gate */}
               {valReport.valid && (
                 <div className="space-y-2.5">
                   <label
-                    className={`flex items-start gap-2.5 p-3 rounded border cursor-pointer transition-colors ${
+                    className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-colors ${
                       design.approved
-                        ? 'bg-[#0D7A4F]/10 dark:bg-[#10B981]/15 border-[#0D7A4F] dark:border-[#10B981]'
-                        : 'bg-[#F7F7F5] dark:bg-[#12141A] border-[#D4D7D1] dark:border-[#2D323E] hover:border-black dark:hover:border-[#F5F6F3]'
+                        ? 'bg-emerald-950/30 border-emerald-500/40'
+                        : 'bg-[#121215] border-white/[0.08] hover:border-white/25'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={Boolean(design.approved)}
                       onChange={(e) => handleApproveToggle(e.target.checked)}
-                      className="mt-0.5 accent-[#0D7A4F] w-4 h-4 shrink-0"
+                      className="mt-0.5 accent-white w-4 h-4 shrink-0"
                     />
                     <span className="leading-snug">
-                      <span className="font-bold text-black dark:text-[#F5F6F3] block">
+                      <span className="font-semibold text-[#FAFAFA] block">
                         {design.approved ? (
-                          <span className="inline-flex items-center gap-1 text-[#0D7A4F] dark:text-[#10B981]">
+                          <span className="inline-flex items-center gap-1 text-emerald-400">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                             Stitch simulation approved for production
                           </span>
@@ -1025,9 +988,9 @@ export function AiEmbroideryStudio() {
                           'Approve this stitch preview before adding to bag'
                         )}
                       </span>
-                      <span className="text-[11px] text-[#4B4F56] dark:text-[#A0A6B2] block mt-0.5">
-                        I confirm the stitch simulation, thread colors, and physical size (
-                        {stitchMeta.width_mm} x {stitchMeta.height_mm} mm) for {currentPlacement.name.toLowerCase()}.
+                      <span className="text-[11px] text-[#71717A] block mt-0.5">
+                        I confirm the stitch simulation, thread colors, and size ({stitchMeta.width_mm}×
+                        {stitchMeta.height_mm} mm) for {currentPlacement.name.toLowerCase()}.
                       </span>
                     </span>
                   </label>
@@ -1050,9 +1013,9 @@ export function AiEmbroideryStudio() {
                             if (mapped) saveStitchToProfile(mapped);
                           }
                         }}
-                        className="w-full min-h-[38px] px-3 py-2 border border-[#D4D7D1] dark:border-[#2D323E] bg-[#F7F7F5] dark:bg-[#12141A] hover:border-black dark:hover:border-[#F5F6F3] text-black dark:text-[#F5F6F3] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[38px] px-3 py-2 rounded-xl border border-white/[0.1] bg-[#121215] hover:border-white/25 text-[#FAFAFA] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       >
-                        <Bookmark className="w-3.5 h-3.5 text-[#1F4BFF] dark:text-[#608CFF]" aria-hidden="true" />
+                        <Bookmark className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
                         <span>
                           {isAlreadySaved
                             ? 'Saved in your profile stitches (view)'

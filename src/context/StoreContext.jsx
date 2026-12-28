@@ -51,17 +51,17 @@ const TRACKED_NUMBERS_KEY = 'makeit_tracked_order_numbers_v1';
 const THEME_STORAGE_KEY = 'makeit_theme_v1';
 
 function getInitialTheme() {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
+    const isAdmin =
+      window.location.pathname.startsWith('/studio-admin') ||
+      window.location.pathname.startsWith('/studio-login');
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
+    if (isAdmin && (saved === 'dark' || saved === 'light')) return saved;
   } catch {
     // Ignore storage errors
   }
-  return 'light';
+  return 'dark';
 }
 
 const INITIAL_SLOT_DESIGNS = {

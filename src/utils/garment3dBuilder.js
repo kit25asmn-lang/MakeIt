@@ -130,12 +130,26 @@ export function buildSmoothLoft(rings, radialSegments = 56, options = {}) {
   const cols = radialSegments + 1;
   const positions = [];
   const uvs = [];
+  const uvs1 = [];
   const colors = [];
   const indices = [];
 
+  // Arc-length parameterization along rings prevents UV stretching across tight collar/shoulder curves
+  const ringArcLengths = [0];
+  for (let i = 1; i < numRings; i += 1) {
+    const prev = rings[i - 1];
+    const curr = rings[i];
+    const dy = (curr.y || 0) - (prev.y || 0);
+    const drx = (curr.rx || 0) - (prev.rx || 0);
+    const drz = (curr.rz || 0) - (prev.rz || 0);
+    const segLen = Math.hypot(dy, (drx + drz) * 0.5);
+    ringArcLengths.push(ringArcLengths[i - 1] + Math.max(1e-4, segLen));
+  }
+  const totalArcLen = Math.max(1e-4, ringArcLengths[numRings - 1]);
+
   for (let i = 0; i < numRings; i += 1) {
     const r = rings[i];
-    const v = i / Math.max(1, numRings - 1);
+    const v = ringArcLengths[i] / totalArcLen;
     const cx = r.cx || 0;
     const cz = r.cz || 0;
     const p = r.p || 2.0;
@@ -168,6 +182,7 @@ export function buildSmoothLoft(rings, radialSegments = 56, options = {}) {
       const c = clamp01(ao);
       positions.push(x, y, z);
       uvs.push(u * uvScaleX, v * uvScaleY);
+      uvs1.push(u, v);
       colors.push(c, c, c);
     }
   }
@@ -189,6 +204,7 @@ export function buildSmoothLoft(rings, radialSegments = 56, options = {}) {
     const ao0 = clamp01((r0.ao ?? 1.0) * 0.82);
     positions.push(r0.cx || 0, r0.y, r0.cz || 0);
     uvs.push(0.5, 0);
+    uvs1.push(0.5, 0);
     colors.push(ao0, ao0, ao0);
     for (let j = 0; j < radialSegments; j += 1) {
       indices.push(centerIdx, j + 1, j);
@@ -202,6 +218,7 @@ export function buildSmoothLoft(rings, radialSegments = 56, options = {}) {
     const aoLast = clamp01(rLast.ao ?? 1.0);
     positions.push(rLast.cx || 0, rLast.y, rLast.cz || 0);
     uvs.push(0.5, 1);
+    uvs1.push(0.5, 1);
     colors.push(aoLast, aoLast, aoLast);
     for (let j = 0; j < radialSegments; j += 1) {
       indices.push(centerIdx, baseOffset + j, baseOffset + j + 1);
@@ -211,6 +228,7 @@ export function buildSmoothLoft(rings, radialSegments = 56, options = {}) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs1, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
@@ -253,6 +271,7 @@ export function buildCleanTube(points, radiusStops, options = {}) {
 
   const positions = [];
   const uvs = [];
+  const uvs1 = [];
   const colors = [];
   const indices = [];
   const cols = radialSegments + 1;
@@ -295,6 +314,7 @@ export function buildCleanTube(points, radiusStops, options = {}) {
       const c = clamp01(ao);
       positions.push(vx, vy, vz);
       uvs.push(u * uvScaleU, t * uvScaleV);
+      uvs1.push(u, 1.0 - t);
       colors.push(c, c, c);
     }
   }
@@ -315,6 +335,7 @@ export function buildCleanTube(points, radiusStops, options = {}) {
     const cIdx = positions.length / 3;
     positions.push(p0.x, p0.y, p0.z);
     uvs.push(0.5, 0);
+    uvs1.push(0.5, 1);
     colors.push(0.92, 0.92, 0.92);
     for (let j = 0; j < radialSegments; j += 1) {
       indices.push(cIdx, j + 1, j);
@@ -327,6 +348,7 @@ export function buildCleanTube(points, radiusStops, options = {}) {
     const cIdx = positions.length / 3;
     positions.push(pEnd.x, pEnd.y, pEnd.z);
     uvs.push(0.5, 1);
+    uvs1.push(0.5, 0);
     colors.push(0.85, 0.85, 0.85);
     for (let j = 0; j < radialSegments; j += 1) {
       indices.push(cIdx, base + j, base + j + 1);
@@ -336,6 +358,7 @@ export function buildCleanTube(points, radiusStops, options = {}) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs1, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
@@ -1180,6 +1203,12 @@ function buildUprightSculptedHood(fabricMat, innerDarkMat) {
   const outerGeo = new THREE.BufferGeometry();
   outerGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   outerGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  const outerUvs1 = new Float32Array(uvs.length);
+  for (let k = 0; k < uvs.length; k += 2) {
+    outerUvs1[k] = clamp01(uvs[k] / 2.2);
+    outerUvs1[k + 1] = clamp01(uvs[k + 1] / 1.8);
+  }
+  outerGeo.setAttribute('uv1', new THREE.Float32BufferAttribute(outerUvs1, 2));
   outerGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   outerGeo.setIndex(indices);
   outerGeo.computeVertexNormals();
@@ -1309,7 +1338,9 @@ export function buildOversizedTeeGroup(
         const sideMask = smoothstep(0.32, 0.92, Math.abs(Math.cos(theta)));
         const lowerBand = smoothstep(1.04, 0.79, y);
         const drape =
-          (Math.sin(theta * 5.0 + 0.4) * 0.0036 + Math.cos(theta * 8.0 - 0.6) * 0.0018) *
+          (Math.sin(theta * 5.0 + 0.4) * 0.0038 +
+            Math.cos(theta * 8.0 - 0.6) * 0.0019 +
+            Math.sin(theta * 3.0 - 0.9) * 0.0020) *
           lowerBand *
           (0.22 + 0.78 * sideMask);
         const armpitBand = bell(y, 1.255, 0.072) * Math.pow(Math.abs(Math.cos(theta)), 2.8);
@@ -1367,20 +1398,40 @@ export function buildOversizedTeeGroup(
     group.add(labelMesh);
   }
 
+  // Turned 280 GSM hem thickness lip (4.5 mm folded edge + twin-needle coverstitch)
+  const hemTurn = new THREE.Mesh(
+    buildSmoothLoft(
+      [
+        { y: 0.7905, rx: 0.207, rz: 0.119, p: 2.74, ao: 0.78 },
+        { y: 0.7935, rx: 0.2095, rz: 0.121, p: 2.74, ao: 0.96 },
+        { y: 0.798, rx: 0.2082, rz: 0.120, p: 2.74, ao: 0.92 },
+      ],
+      60,
+      { uvScaleX: 2.4, uvScaleY: 0.15 },
+    ),
+    fabricMat,
+  );
+  hemTurn.castShadow = true;
+  hemTurn.receiveShadow = true;
+  group.add(hemTurn);
+
   const teeHemStitch = [];
+  const teeHemStitchUpper = [];
   for (let i = 0; i < 40; i += 1) {
     const th = (i / 40) * Math.PI * 2;
-    const pt = sampleSuperellipse(th, 0.2075, 0.1195, 2.75);
-    teeHemStitch.push(new THREE.Vector3(pt.x, 0.814, pt.z));
+    const pt = sampleSuperellipse(th, 0.208, 0.120, 2.75);
+    teeHemStitch.push(new THREE.Vector3(pt.x, 0.812, pt.z));
+    teeHemStitchUpper.push(new THREE.Vector3(pt.x, 0.8165, pt.z));
   }
-  stitchBatch.push(buildStitchPipe(teeHemStitch, 0.0011, 40, true));
+  stitchBatch.push(buildStitchPipe(teeHemStitch, 0.00105, 40, true));
+  stitchBatch.push(buildStitchPipe(teeHemStitchUpper, 0.00095, 40, true));
 
-  // Thick 280 GSM 2x2 ribbed crew collar band
+  // Thick 280 GSM 2x2 ribbed crew collar band (~6.5 mm rolled thickness)
   const collarRings = [
-    { y: 1.442, rx: 0.091, rz: 0.076, cz: -0.006, p: 2.0, tiltY: -0.023, ao: 0.82 },
-    { y: 1.462, rx: 0.089, rz: 0.075, cz: -0.006, p: 2.0, tiltY: -0.023, ao: 1.0 },
-    { y: 1.471, rx: 0.074, rz: 0.064, cz: -0.006, p: 2.0, tiltY: -0.021, ao: 0.96 },
-    { y: 1.456, rx: 0.066, rz: 0.058, cz: -0.006, p: 2.0, tiltY: -0.019, ao: 0.72 },
+    { y: 1.440, rx: 0.0925, rz: 0.0775, cz: -0.006, p: 2.0, tiltY: -0.023, ao: 0.80 },
+    { y: 1.462, rx: 0.0905, rz: 0.0762, cz: -0.006, p: 2.0, tiltY: -0.023, ao: 1.0 },
+    { y: 1.4725, rx: 0.0745, rz: 0.0645, cz: -0.006, p: 2.0, tiltY: -0.021, ao: 0.96 },
+    { y: 1.455, rx: 0.0655, rz: 0.0575, cz: -0.006, p: 2.0, tiltY: -0.019, ao: 0.70 },
   ];
   const collarMesh = new THREE.Mesh(buildSmoothLoft(collarRings, 48), ribMat);
   collarMesh.castShadow = true;
@@ -1441,9 +1492,41 @@ export function buildOversizedTeeGroup(
     );
     group.add(innerSleeve);
 
-    // Flush drop-shoulder coverstitch ring sampled directly on the tee sleeve surface (0 mm floating)
+    // Flush drop-shoulder coverstitch ring + turned sleeve cuff edge + coverstitch
     const teeSeamPts = sampleTubeRingPoints(sleevePts, 0.0628, 0.24, 0.94, 22);
     stitchBatch.push(buildStitchPipe(teeSeamPts, 0.0009, 22, true));
+
+    const teeCuffEnd = sleevePts[sleevePts.length - 1];
+    const teeCuffPrev = sleevePts[sleevePts.length - 2];
+    const cuffTurnMesh = new THREE.Mesh(
+      buildCleanTube(
+        [
+          teeCuffPrev.clone().lerp(teeCuffEnd, 0.88),
+          teeCuffEnd,
+          teeCuffEnd.clone().add(new THREE.Vector3(s * 0.0015, -0.003, 0)),
+        ],
+        [
+          { t: 0.0, r: 0.0588 },
+          { t: 0.5, r: 0.0602 },
+          { t: 1.0, r: 0.0575 },
+        ],
+        {
+          lengthSegments: 6,
+          radialSegments: 24,
+          squashZ: teeSleeveSpec.squashZ,
+          uvScaleU: 1.0,
+          uvScaleV: 0.2,
+          vertexDeform: (t) => ({ ao: 0.86 + (1 - t) * 0.10 }),
+        },
+      ),
+      fabricMat,
+    );
+    cuffTurnMesh.castShadow = true;
+    cuffTurnMesh.receiveShadow = true;
+    group.add(cuffTurnMesh);
+
+    const sleeveHemRing = sampleTubeRingPoints(sleevePts, 0.0586, 0.93, teeSleeveSpec.squashZ, 20);
+    stitchBatch.push(buildStitchPipe(sleeveHemRing, 0.00085, 20, true));
   }
 
   const mergedTeeStitches = mergeBatch(stitchBatch);
@@ -1794,6 +1877,12 @@ function buildTailoredKangarooPocket(fabricMat, innerLinerMat) {
   const pocketGeo = new THREE.BufferGeometry();
   pocketGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   pocketGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  const pocketUvs1 = new Float32Array(uvs.length);
+  for (let k = 0; k < uvs.length; k += 2) {
+    pocketUvs1[k] = clamp01(uvs[k] / 1.4);
+    pocketUvs1[k + 1] = clamp01(uvs[k + 1] / 0.85);
+  }
+  pocketGeo.setAttribute('uv1', new THREE.Float32BufferAttribute(pocketUvs1, 2));
   pocketGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   pocketGeo.setIndex(indices);
   pocketGeo.computeVertexNormals();
@@ -1901,8 +1990,11 @@ export function buildHeavyweightHoodieGroup(
         const sideFlankWeight = smoothstep(0.24, 0.88, absCos);
         const backLowerWeight = clamp01(-sinT) * 0.75;
         const blousonBand = bell(y, 0.915, 0.072);
+        const gatherPleats = Math.sin(theta * 14.0 + 0.3) * 0.0014 * bell(y, 0.875, 0.032);
         const gatherFolds =
-          (clothFoldWave(theta * 3.0 + 0.45) * 0.0062 + Math.sin(theta * 5.0 - 0.8) * 0.0028) *
+          (clothFoldWave(theta * 3.0 + 0.45) * 0.0064 +
+            Math.sin(theta * 5.0 - 0.8) * 0.0028 +
+            gatherPleats) *
           blousonBand *
           Math.max(sideFlankWeight, backLowerWeight) *
           freeMask;
@@ -2018,16 +2110,17 @@ export function buildHeavyweightHoodieGroup(
           (0.35 + 0.65 * inner) *
           (1.0 - patchProtect);
 
-        // Stacked heavy-fleece elbow & forearm compression folds (matches Reference 1 & Reference 2!)
+        // Stacked heavy-fleece elbow & forearm compression folds (subtle left/right asymmetry)
         const forearmEnvelope =
           smoothstep(0.40, 0.54, t) * smoothstep(0.99, 0.90, t) * (1.0 - patchProtect);
-        const foldPhase = (t - 0.46) * Math.PI * 8.4 + s * ca * 0.90 + sa * 0.70;
-        const primaryStack = clothFoldWave(foldPhase) * 0.0108 * forearmEnvelope;
+        const foldPhase = (t - 0.46) * Math.PI * 8.4 + s * ca * 0.90 + sa * 0.70 + s * 0.55;
+        const primaryStack = clothFoldWave(foldPhase) * 0.0110 * forearmEnvelope;
         const secondaryAsym =
-          Math.sin((t - 0.50) * Math.PI * 5.2 - sa * 1.2) * 0.0038 * forearmEnvelope;
+          Math.sin((t - 0.50) * Math.PI * 5.2 - sa * 1.2 + s * 0.45) * 0.0038 * forearmEnvelope;
 
-        // Cushioned blouson overhang puff right above the fitted wrist cuff (t ~ 0.91..0.97)
-        const cuffBlouson = bell(t, 0.935, 0.038) * 0.0062;
+        // Cushioned blouson overhang puff + subtle wrist gather pleats right above the fitted cuff
+        const cuffGather = Math.sin(_ang * 10.0 + s * 0.8) * 0.0011 * bell(t, 0.945, 0.035);
+        const cuffBlouson = bell(t, 0.935, 0.038) * 0.0064 + cuffGather;
 
         dr += upperArmCrease + primaryStack + secondaryAsym + cuffBlouson;
         if (upperArmCrease < 0) ao *= 1.0 + upperArmCrease * 28.0;
@@ -2141,35 +2234,43 @@ export function buildHeavyweightHoodieGroup(
 
   // 7. Grommet Eyelets + Straight Gravity-Hanging Braided Drawstrings + Sleek Cylindrical Aglets
   for (const s of [-1, 1]) {
-    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0050, 0.0016, 8, 16), metalMat);
+    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0017, 10, 18), metalMat);
     grommet.position.set(s * 0.034, 1.440, 0.098);
     grommet.rotation.y = s * 0.16;
     grommet.rotation.x = 0.16;
     group.add(grommet);
 
+    const eyeletCore = new THREE.Mesh(new THREE.CircleGeometry(0.0044, 14), innerDarkMat);
+    eyeletCore.position.set(s * 0.034, 1.440, 0.0972);
+    eyeletCore.rotation.y = s * 0.16;
+    eyeletCore.rotation.x = 0.16;
+    group.add(eyeletCore);
+
+    const asymY = s === 1 ? 1.198 : 1.205;
+    const asymX = s === 1 ? 0.037 : 0.035;
     const cordPts = [
       new THREE.Vector3(s * 0.034, 1.440, 0.098),
-      new THREE.Vector3(s * 0.036, 1.388, 0.124),
-      new THREE.Vector3(s * 0.036, 1.305, 0.133),
-      new THREE.Vector3(s * 0.036, 1.202, 0.134),
+      new THREE.Vector3(s * asymX, 1.388, 0.125),
+      new THREE.Vector3(s * (asymX + 0.001), 1.305, 0.134),
+      new THREE.Vector3(s * asymX, asymY, 0.135),
     ];
     const cordMesh = new THREE.Mesh(
       buildCleanTube(
         cordPts,
         [
-          { t: 0.0, r: 0.0038 },
-          { t: 0.92, r: 0.0037 },
-          { t: 1.0, r: 0.0032 },
+          { t: 0.0, r: 0.0043 },
+          { t: 0.92, r: 0.0042 },
+          { t: 1.0, r: 0.0036 },
         ],
-        { lengthSegments: 18, radialSegments: 10, capStart: true, capEnd: true },
+        { lengthSegments: 20, radialSegments: 12, capStart: true, capEnd: true },
       ),
       cordMat,
     );
     cordMesh.castShadow = true;
     group.add(cordMesh);
 
-    const aglet = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0031, 0.022, 12), metalMat);
-    aglet.position.set(s * 0.036, 1.190, 0.134);
+    const aglet = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0035, 0.023, 14), metalMat);
+    aglet.position.set(s * asymX, asymY - 0.012, 0.135);
     aglet.castShadow = true;
     group.add(aglet);
   }
@@ -2344,5 +2445,8 @@ export function buildConformalPatchGeometry(garmentId, placementId, transformOrW
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
+  if (geo.attributes.uv && geo.attributes.normal) {
+    geo.computeTangents();
+  }
   return geo;
 }

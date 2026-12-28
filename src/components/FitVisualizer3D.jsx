@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   RotateCw,
   Check,
@@ -18,7 +17,12 @@ import {
   Ruler,
   Bookmark,
   User,
+  Eye,
+  Layers,
+  Sparkles,
+  ArrowDown,
 } from 'lucide-react';
+import { StudioSlider } from './StudioSlider';
 import { useStore, DEFAULT_SLOT_TRANSFORM } from '../context/StoreContext';
 import { COLORS, GARMENT_LIST, SIZES, formatNPR } from '../data/garments';
 import { DESIGN_CATEGORIES } from '../data/designs';
@@ -36,6 +40,9 @@ import {
   createJerseyTrimStripeTexture,
   createFloatingGarmentShadowTexture,
   createWovenNeckLabelTexture,
+  createGarmentAmbientOcclusionMap,
+  createBraidedCordPBRTextures,
+  createSoftStudioEnvironment,
 } from '../utils/studioMaterials3d';
 import { buildRaisedEmbroideryMaps } from '../utils/embroideryTexture3d';
 import {
@@ -252,9 +259,8 @@ function ThreeStudioStage({
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    // NeutralToneMapping keeps fabric dye colors accurate on screen without blowing out Off-White cotton folds
-    renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -263,11 +269,10 @@ function ThreeStudioStage({
 
     const scene = new THREE.Scene();
 
-    // Subtle soft studio IBL via PMREMGenerator
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.05);
+    // Soft photography studio HDRI-like environment (warm overhead, cool fill, rim strips)
+    const { envRT, pmrem } = createSoftStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.28;
+    scene.environmentIntensity = 0.52;
 
     // 35 deg editorial lens framing the floating garment and soft floor shadow without distortion
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.08, 24);
@@ -317,8 +322,8 @@ function ThreeStudioStage({
     // ================= SOFT OVERHEAD & SIDE STUDIO LIGHTING =================
     const shadowSize = window.innerWidth < 768 ? 1024 : 2048;
 
-    // Primary Large Soft Overhead-Front-Left Studio Key Light (sculpts hood hollow, sleeve folds & pocket welts)
-    const overheadKey = new THREE.DirectionalLight(0xfafbff, 2.18);
+    // Primary Soft Warm Overhead-Front-Left Studio Key Light (sculpts hood hollow, sleeve folds & pocket welts)
+    const overheadKey = new THREE.DirectionalLight(0xfff3e4, 2.28);
     overheadKey.position.set(-1.35, 3.45, 2.25);
     overheadKey.castShadow = true;
     overheadKey.shadow.mapSize.set(shadowSize, shadowSize);
@@ -328,35 +333,37 @@ function ThreeStudioStage({
     overheadKey.shadow.camera.right = 0.95;
     overheadKey.shadow.camera.top = 1.55;
     overheadKey.shadow.camera.bottom = -0.25;
-    overheadKey.shadow.bias = -0.00035;
+    overheadKey.shadow.bias = -0.0003;
     overheadKey.shadow.normalBias = 0.012;
-    overheadKey.shadow.radius = 7.0;
+    overheadKey.shadow.radius = 8.0;
     scene.add(overheadKey);
 
     // Large Overhead Softbox Top Fill illuminating the hood crown and drop-shoulders evenly
-    const topSoftFill = new THREE.DirectionalLight(0xf2f5fb, 0.82);
+    const topSoftFill = new THREE.DirectionalLight(0xf7f4ee, 0.78);
     topSoftFill.position.set(0.18, 4.1, 0.45);
     scene.add(topSoftFill);
 
-    // Subtle Cool-Neutral Right Side Fill keeping fold valleys rich while preserving Pitch Black detail
-    const sideFill = new THREE.DirectionalLight(0xdce3f0, 0.64);
+    // Cool-Neutral Right Side Fill keeping fold valleys rich while preserving Pitch Black detail
+    const sideFill = new THREE.DirectionalLight(0xd4e2f7, 0.72);
     sideFill.position.set(2.2, 1.35, 1.75);
     scene.add(sideFill);
 
-    // Subtle Studio Back-Rim Lights carving crisp cotton silhouettes off the charcoal backdrop
-    const rimLeft = new THREE.DirectionalLight(0xc8d7ee, 1.24);
+    // Studio Back-Rim Lights carving crisp cotton silhouettes off the charcoal backdrop
+    const rimLeft = new THREE.DirectionalLight(0xc6d8f2, 1.32);
     rimLeft.position.set(-2.0, 2.05, -2.0);
     scene.add(rimLeft);
 
-    const rimRight = new THREE.DirectionalLight(0xd6deeb, 1.02);
+    const rimRight = new THREE.DirectionalLight(0xe3e7f0, 1.08);
     rimRight.position.set(2.05, 1.85, -1.9);
     scene.add(rimRight);
 
-    scene.add(new THREE.HemisphereLight(0xeef2f9, 0x12151b, 0.24));
+    scene.add(new THREE.HemisphereLight(0xf2f4f8, 0x111419, 0.22));
 
     // ================= PBR TEXTILE MATERIALS (440 GSM FLEECE, 2x2 RIB & JACQUARD JERSEY) =================
     const cottonPBR = createHeavyCottonPBRTextures(maxAnisotropy);
     const ribPBR = createRibKnitPBRTextures(maxAnisotropy);
+    const garmentAO = createGarmentAmbientOcclusionMap(maxAnisotropy);
+    const cordPBR = createBraidedCordPBRTextures(maxAnisotropy);
     const jerseyPBR = createJerseyPinstripePBRTextures(maxAnisotropy);
     const jerseyTrimTextures = {
       black: createJerseyTrimStripeTexture('#17191d', '#f2f3f0', maxAnisotropy),
@@ -368,14 +375,19 @@ function ThreeStudioStage({
 
     const fabricMat = new THREE.MeshPhysicalMaterial({
       color: 0x1e2024,
-      roughness: 0.91,
+      roughness: 0.90,
       roughnessMap: cottonPBR.roughnessMap,
       metalness: 0.0,
       normalMap: cottonPBR.normalMap,
-      normalScale: new THREE.Vector2(0.58, 0.58),
+      normalScale: new THREE.Vector2(0.46, 0.46),
+      bumpMap: cottonPBR.bumpMap,
+      bumpScale: 0.0045,
+      aoMap: garmentAO,
+      aoMapIntensity: 0.72,
       sheen: 0.42,
-      sheenRoughness: 0.82,
+      sheenRoughness: 0.74,
       sheenColor: new THREE.Color(0x5c6372),
+      specularIntensity: 0.20,
       vertexColors: true,
     });
 
@@ -387,9 +399,12 @@ function ThreeStudioStage({
       metalness: 0.0,
       normalMap: jerseyPBR.normalMap,
       normalScale: new THREE.Vector2(0.52, 0.52),
+      aoMap: garmentAO,
+      aoMapIntensity: 0.55,
       sheen: 0.34,
       sheenRoughness: 0.72,
       sheenColor: new THREE.Color(0x636c7e),
+      specularIntensity: 0.22,
       vertexColors: true,
     });
 
@@ -401,34 +416,46 @@ function ThreeStudioStage({
       metalness: 0.0,
       normalMap: ribPBR.normalMap,
       normalScale: new THREE.Vector2(0.76, 0.76),
-      sheen: 0.24,
-      sheenRoughness: 0.82,
+      aoMap: ribPBR.aoMap,
+      aoMapIntensity: 0.50,
+      sheen: 0.28,
+      sheenRoughness: 0.78,
+      specularIntensity: 0.18,
       vertexColors: true,
     });
 
     const ribMat = new THREE.MeshPhysicalMaterial({
       color: 0x16181c,
-      roughness: 0.94,
+      roughness: 0.93,
       roughnessMap: ribPBR.roughnessMap,
       metalness: 0.0,
       normalMap: ribPBR.normalMap,
-      normalScale: new THREE.Vector2(0.84, 0.84),
-      sheen: 0.28,
-      sheenRoughness: 0.86,
+      normalScale: new THREE.Vector2(0.76, 0.76),
+      aoMap: ribPBR.aoMap,
+      aoMapIntensity: 0.58,
+      sheen: 0.34,
+      sheenRoughness: 0.78,
       sheenColor: new THREE.Color(0x4d5360),
+      specularIntensity: 0.18,
       vertexColors: true,
     });
 
     const stitchMat = new THREE.MeshStandardMaterial({
       color: 0x353b47,
-      roughness: 0.82,
+      roughness: 0.84,
       metalness: 0.0,
     });
 
-    const cordMat = new THREE.MeshStandardMaterial({
+    const cordMat = new THREE.MeshPhysicalMaterial({
       color: 0x3a3e46,
-      roughness: 0.88,
+      roughness: 0.90,
+      roughnessMap: cordPBR.roughnessMap,
+      normalMap: cordPBR.normalMap,
+      normalScale: new THREE.Vector2(0.65, 0.65),
       metalness: 0.0,
+      sheen: 0.35,
+      sheenRoughness: 0.78,
+      specularIntensity: 0.18,
     });
 
     const metalMat = new THREE.MeshStandardMaterial({
@@ -877,10 +904,11 @@ function ThreeStudioStage({
     const displayRibHex = color.id === 'black' ? '#17191d' : color.shadeHex;
 
     st.fabricMat.color.set(displayFabricHex);
-    st.fabricMat.normalScale.set(isHoodie ? 0.30 : 0.24, isHoodie ? 0.30 : 0.24);
+    st.fabricMat.normalScale.set(isHoodie ? 0.48 : 0.40, isHoodie ? 0.48 : 0.40);
+    st.fabricMat.sheenRoughness = isHoodie ? 0.74 : 0.76;
     st.fabricMat.sheenColor.set(color.isDark ? '#5c6475' : '#eceee9');
     st.ribMat.color.set(displayRibHex);
-    st.ribMat.normalScale.set(0.56, 0.56);
+    st.ribMat.normalScale.set(0.68, 0.68);
     st.ribMat.sheenColor.set(color.isDark ? '#4c5262' : '#e0e1db');
     if (st.jerseyFabricMat) {
       st.jerseyFabricMat.color.set(displayFabricHex);
@@ -1036,20 +1064,20 @@ function ThreeStudioStage({
   if (!webglReady) {
     const { scaleX, scaleY } = computeGarmentScaleTarget(heightCm, weightKg, fit.activeSize);
     return (
-      <div className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] flex flex-col items-center justify-center p-6 text-center bg-[#0b0c0f]">
+      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center studio-canvas-bg lg:studio-canvas-bg-desktop">
         <div
-          className="border border-white/20 flex items-center justify-center transition-all duration-200"
+          className="rounded-xl border border-white/15 flex items-center justify-center transition-all duration-200"
           style={{
             width: `${Math.round(145 * scaleX)}px`,
             height: `${Math.round(195 * scaleY)}px`,
             backgroundColor: color.hex,
           }}
         >
-          <span className="text-xs font-semibold text-white/90 px-2 py-1 bg-black/60">
-            Size {fit.activeSize} ({fit.fitLabel})
+          <span className="font-mono text-xs font-semibold text-white/90 px-2.5 py-1 rounded-full bg-black/60">
+            Size {fit.activeSize} · {fit.fitLabel}
           </span>
         </div>
-        <p className="mt-4 text-xs text-white/65">
+        <p className="mt-4 text-xs text-[#71717A]">
           Proportional garment preview active (3D hardware acceleration unavailable on this device).
         </p>
       </div>
@@ -1057,36 +1085,28 @@ function ThreeStudioStage({
   }
 
   return (
-    <div
-      className="w-full h-[clamp(240px,54dvh,380px)] sm:h-[clamp(250px,58dvh,480px)] lg:h-[clamp(380px,calc(100dvh-10.75rem),620px)] relative select-none"
-      style={{
-        background:
-          'radial-gradient(ellipse 68% 58% at 50% 44%, #343843 0%, #22252e 46%, #14161c 80%, #0d0f13 100%)',
-      }}
-    >
+    <div className="w-full h-full relative select-none studio-canvas-bg lg:studio-canvas-bg-desktop">
       <div
         ref={containerRef}
-        className={`w-full h-full cursor-grab active:cursor-grabbing ${
-          touchRotateUnlocked ? '' : 'max-lg:pointer-events-none'
-        }`}
+        className="w-full lg:w-[calc(100%-400px)] h-full cursor-grab active:cursor-grabbing"
         role="img"
-        aria-label="Interactive 3D charcoal studio clothing customizer. Drag 360 degrees to orbit, scroll to zoom, or click an embroidery patch to inspect."
+        aria-label="Interactive 3D obsidian studio clothing customizer. Drag 360 degrees to orbit, scroll to zoom, or click an embroidery patch to inspect."
       />
 
       {glbLoading && (
-        <div className="absolute inset-0 bg-[#0B0C0E]/75 flex items-center justify-center z-20">
-          <span className="px-4 py-2 bg-[#0B0C0E] border border-white/20 text-xs font-semibold uppercase tracking-[0.08em] text-[#F5F5F2]">
+        <div className="absolute inset-0 bg-[#09090B]/80 backdrop-blur-md flex items-center justify-center z-20">
+          <span className="px-4 py-2 rounded-full studio-panel text-xs font-medium text-[#FAFAFA]">
             Loading UV-mapped GLB garment...
           </span>
         </div>
       )}
 
       {hoveredPatch && (
-        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-[#0B0C0E]/90 border border-white/25 text-xs text-[#F5F5F2] inline-flex items-center gap-1.5">
-          <ZoomIn className="w-3.5 h-3.5 text-white/80 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className="font-semibold">{hoveredPatch.placementName}:</span>
-          <span className="text-[#D6D8DD]">{hoveredPatch.designName}</span>
-          <span className="text-white/70">(click to zoom)</span>
+        <div className="pointer-events-none absolute top-20 left-1/2 lg:left-[calc((100%-400px)/2)] -translate-x-1/2 px-3.5 py-1.5 rounded-full studio-panel text-xs text-[#FAFAFA] inline-flex items-center gap-1.5 z-10">
+          <ZoomIn className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span className="font-medium">{hoveredPatch.placementName}:</span>
+          <span className="text-[#A1A1AA]">{hoveredPatch.designName}</span>
+          <span className="text-[#71717A]">(click to zoom)</span>
         </div>
       )}
 
@@ -1099,19 +1119,25 @@ function ThreeStudioStage({
             animateCameraTo(VIEW_PRESETS[0]);
             if (onResetFullView) onResetFullView();
           }}
-          className="btn-press absolute top-3 right-3 px-3.5 py-1.5 bg-[#F5F5F2] text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.06em] hover:bg-[#1F4BFF] hover:text-[#F5F5F2] inline-flex items-center gap-1.5 cursor-pointer"
+          className="studio-cta absolute top-20 right-4 lg:right-[420px] px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer z-20"
         >
           <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          <span>Full garment view</span>
+          <span>Full view</span>
         </button>
       )}
     </div>
   );
 }
 
+const INSPECTOR_TABS = [
+  { id: 'garment', label: 'Garment' },
+  { id: 'design', label: 'Design' },
+  { id: 'placement', label: 'Placement' },
+  { id: 'fit', label: 'Fit' },
+];
+
 export function FitVisualizer3D() {
   const {
-    theme,
     garmentId,
     setGarmentId,
     colorId,
@@ -1144,7 +1170,8 @@ export function FitVisualizer3D() {
     showToast,
   } = useStore();
 
-  const [panelTab, setPanelTab] = useState('customize'); // 'customize' | 'fit'
+  const [inspectorTab, setInspectorTab] = useState('garment'); // 'garment' | 'design' | 'placement' | 'fit'
+  const [designSourceMode, setDesignSourceMode] = useState('vault'); // 'vault' | 'ai'
   const [heightCm, setHeightCm] = useState(173);
   const [weightKg, setWeightKg] = useState(66);
   const [unit, setUnit] = useState('cm');
@@ -1152,8 +1179,6 @@ export function FitVisualizer3D() {
   const [viewPresetId, setViewPresetId] = useState('front');
   const [presetTrigger, setPresetTrigger] = useState(0);
   const [autoSpin, setAutoSpin] = useState(false);
-  // Mobile scroll-trap guard: keep page vertically scrollable over 3D canvas until user taps "Rotate 3D"
-  const [touchRotateUnlocked, setTouchRotateUnlocked] = useState(false);
 
   // 3D Studio Design Vault quick picker
   const [vaultSearch, setVaultSearch] = useState('');
@@ -1296,7 +1321,7 @@ export function FitVisualizer3D() {
   const handleApplyFitSize = () => {
     setSize(fit.activeSize);
     setLiveStatus(`Applied Size ${fit.activeSize}`);
-    showToast(`Applied Size ${fit.activeSize} (${fit.fitLabel}) to customizer`);
+    showToast(`Applied Size ${fit.activeSize} (${fit.fitLabel})`);
   };
 
   const handleAdd3dToBag = () => {
@@ -1310,866 +1335,1003 @@ export function FitVisualizer3D() {
     garmentId === 'hoodie'
       ? 'Heavyweight Hoodie'
       : garmentId === 'jersey'
-      ? 'Matchday Football Jersey'
-      : 'Oversized T-Shirt';
+      ? 'Matchday Jersey'
+      : 'Oversized Tee';
+
+  const activeTabIndex = Math.max(
+    0,
+    INSPECTOR_TABS.findIndex((t) => t.id === inspectorTab),
+  );
 
   return (
     <section
       id="fit-visualizer"
-      aria-labelledby="fit-heading"
-      className="bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] border-b border-[#DFDFDC] dark:border-[#242730] transition-colors duration-200"
+      aria-label="Interactive 3D Garment Studio"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (
+          file &&
+          (file.name.toLowerCase().endsWith('.glb') || file.name.toLowerCase().endsWith('.gltf'))
+        ) {
+          handleImportGlbFile(file);
+        }
+      }}
+      className="relative w-full h-[100dvh] min-h-[640px] lg:min-h-[680px] bg-[#09090B] text-[#FAFAFA] flex flex-col lg:block overflow-hidden border-b border-white/[0.08]"
     >
-      {/* Screen-reader live region announcing configuration changes (3 JS.md accessibility rule) */}
+      {/* Screen-reader live region announcing configuration changes */}
       <div className="sr-only" role="status" aria-live="polite">
         {liveStatus}
       </div>
 
-      <div className="max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-[#DFDFDC] dark:border-[#242730]">
-          <div>
-            <h2
-              id="fit-heading"
-              className="font-display text-[clamp(1.75rem,1.25rem+2vw,2.75rem)] font-extrabold tracking-[-0.03em] text-[#0B0C0E] dark:text-[#F5F5F2] leading-[1.04]"
+      {/* Hidden GLB upload input */}
+      <input
+        ref={glbInputRef}
+        type="file"
+        accept=".glb,.gltf"
+        onChange={(e) => {
+          handleImportGlbFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+        className="sr-only"
+        aria-label="Import UV-mapped 3D GLB garment model"
+      />
+
+      {/* 3D STUDIO STAGE: Top 50% on mobile, Full-Bleed 100vh on desktop */}
+      <div className="relative w-full h-[50dvh] lg:h-full shrink-0">
+        <ThreeStudioStage
+          fit={fit}
+          heightCm={heightCm}
+          weightKg={weightKg}
+          garmentId={garmentId}
+          color={currentColor}
+          activeEmbroiderySlots={activeEmbroiderySlots}
+          cameraPreset={activeCameraPreset}
+          presetTrigger={presetTrigger}
+          autoSpin={autoSpin}
+          customGlbUrl={activeGlbSource?.url || null}
+          customGlbName={activeGlbSource?.name || null}
+          selectedGlbVariant={selectedGlbVariant}
+          onGlbMetaChange={setGlbMeta}
+          onGlbError={(msg) => showToast(msg)}
+          onUserInteract={() => setAutoSpin(false)}
+          onInspectSlot={(slotKey) => {
+            selectPlacementSlot(slotKey);
+            setInspectorTab('placement');
+          }}
+          onResetFullView={() => setViewPresetId('front')}
+          touchRotateUnlocked
+        />
+
+        {/* Subtle Floating Telemetry Caption above Bottom-Left Dock (Desktop) */}
+        <div className="hidden lg:flex items-center gap-2.5 absolute left-6 bottom-[72px] z-10 pointer-events-none font-mono text-[11px] text-[#71717A]">
+          <span className="text-[#FAFAFA] font-medium">{activeGarmentTitle}</span>
+          <span>·</span>
+          <span>{currentColor.name}</span>
+          <span>·</span>
+          <span>Size {fit.activeSize}</span>
+          {glbMeta && (
+            <>
+              <span>·</span>
+              <span className="text-[#A1A1AA]">GLB: {glbMeta.name}</span>
+            </>
+          )}
+        </div>
+
+        {/* Bottom-Left Floating Camera & Mode Dock Pill */}
+        <div
+          className="absolute left-3 bottom-3 lg:left-5 lg:bottom-5 z-20 studio-panel rounded-full p-1 flex items-center gap-0.5"
+          role="toolbar"
+          aria-label="3D Studio camera controls"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSpin(false);
+              setViewPresetId('front');
+              setPresetTrigger((n) => n + 1);
+            }}
+            aria-label="Front view"
+            title="Front view"
+            aria-pressed={!autoSpin && viewPresetId === 'front'}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-all duration-150 cursor-pointer ${
+              !autoSpin && viewPresetId === 'front'
+                ? 'bg-white text-[#09090B]'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08]'
+            }`}
+          >
+            <Eye className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSpin(false);
+              setViewPresetId('three-quarter');
+              setPresetTrigger((n) => n + 1);
+            }}
+            aria-label="Three-quarter view"
+            title="3/4 view"
+            aria-pressed={!autoSpin && viewPresetId === 'three-quarter'}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center font-mono text-[10px] font-bold transition-all duration-150 cursor-pointer ${
+              !autoSpin && viewPresetId === 'three-quarter'
+                ? 'bg-white text-[#09090B]'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08]'
+            }`}
+          >
+            3/4
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSpin(false);
+              setViewPresetId('back');
+              setPresetTrigger((n) => n + 1);
+            }}
+            aria-label="Back view"
+            title="Back view"
+            aria-pressed={!autoSpin && viewPresetId === 'back'}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-all duration-150 cursor-pointer ${
+              !autoSpin && viewPresetId === 'back'
+                ? 'bg-white text-[#09090B]'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08]'
+            }`}
+          >
+            <Layers className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAutoSpin((s) => !s)}
+            aria-label="Toggle 360 degree rotation"
+            title="Toggle 360° spin"
+            aria-pressed={autoSpin}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-all duration-150 cursor-pointer ${
+              autoSpin
+                ? 'bg-white text-[#09090B]'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08]'
+            }`}
+          >
+            <RotateCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSpin(false);
+              setViewPresetId('front');
+              setPresetTrigger((n) => n + 1);
+              setLiveStatus('Reset 3D camera to Front view');
+            }}
+            aria-label="Reset camera view"
+            title="Reset view"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08] transition-all duration-150 cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          <span aria-hidden="true" className="w-px h-4 bg-white/[0.08] mx-0.5" />
+
+          <button
+            type="button"
+            onClick={() => setInspectorTab((t) => (t === 'fit' ? 'garment' : 'fit'))}
+            aria-label="Toggle Fit Mode"
+            title="Toggle Fit Mode"
+            aria-pressed={inspectorTab === 'fit'}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-all duration-150 cursor-pointer ${
+              inspectorTab === 'fit'
+                ? 'bg-white text-[#09090B]'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08]'
+            }`}
+          >
+            <Ruler className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => glbInputRef.current?.click()}
+            aria-label="Import UV-mapped .GLB model"
+            title="Import .GLB model"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08] transition-all duration-150 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+
+          {importedGlbs[garmentId] && (
+            <button
+              type="button"
+              onClick={handleClearImportedGlb}
+              aria-label="Remove imported GLB model"
+              title="Revert to Studio mesh"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center text-[#A1A1AA] hover:text-white hover:bg-white/[0.08] transition-all duration-150 cursor-pointer"
             >
-              3D studio customizer & fit guide
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#52565E] dark:text-[#9DA1AA] max-w-[62ch]">
-              Orbit 360° around our floating heavyweight hoodie and oversized tee, place designs
-              across front, back, and sleeves, fine-tune scale, position, and rotation live, or
-              import your own UV-mapped GLB garment.
+              <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Quick-Jump Pill to Collections below fold */}
+        <a
+          href="#ready-made"
+          className="lg:hidden absolute right-3 bottom-3 z-20 studio-panel rounded-full h-9 px-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FAFAFA] hover:border-white/25 transition-colors"
+        >
+          <span>Explore</span>
+          <ArrowDown className="w-3 h-3 text-[#A1A1AA]" strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </div>
+
+      {/* RIGHT FLOATING INSPECTOR PANEL (380px Desktop) / BOTTOM SHEET (Mobile 50%) */}
+      <aside
+        aria-label="Garment configurator inspector"
+        className="h-[50dvh] lg:h-auto flex-1 min-h-0 rounded-t-2xl lg:rounded-2xl lg:absolute lg:top-[76px] lg:right-5 lg:bottom-5 lg:w-[380px] z-20 studio-panel flex flex-col overflow-hidden border-t border-white/[0.08] lg:border"
+      >
+        {/* Inspector Header */}
+        <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0">
+            <h1 className="text-sm font-semibold tracking-[-0.02em] text-[#FAFAFA] truncate">
+              {activeGarmentTitle}
+            </h1>
+            <p className="font-mono text-[10px] text-[#71717A] truncate">
+              {garmentId === 'hoodie'
+                ? '440 GSM French Terry · Studio 3D'
+                : garmentId === 'jersey'
+                ? '260 GSM Jacquard · Studio 3D'
+                : '280 GSM Heavy Jersey · Studio 3D'}
             </p>
           </div>
 
-          {/* Garment Switcher (full-width equal buttons on mobile) */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => saveCurrentBuildToProfile()}
+              aria-label="Save current 3D build to profile"
+              title="Save build"
+              className="w-8 h-8 rounded-full bg-[#18181B] border border-white/[0.08] hover:border-white/25 text-[#A1A1AA] hover:text-[#FAFAFA] inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Bookmark className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setProfileTab('builds');
+                setProfileOpen(true);
+              }}
+              aria-label="Open saved builds"
+              title="Saved builds"
+              className="h-8 px-2.5 rounded-full bg-[#18181B] border border-white/[0.08] hover:border-white/25 text-[11px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA] inline-flex items-center gap-1.5 transition-colors cursor-pointer tnum"
+            >
+              <User className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+              <span>{savedBuilds.length + savedStitches.length}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Segmented Pill Tabs with Sliding Indicator */}
+        <div className="px-4 pb-3 shrink-0">
           <div
-            className="grid grid-cols-3 md:inline-flex w-full md:w-auto border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
-            role="group"
-            aria-label="3D studio garment model"
+            role="tablist"
+            aria-label="Studio inspector tabs"
+            className="relative grid grid-cols-4 p-1 rounded-xl bg-[#09090B]/90 border border-white/[0.06]"
           >
-            {GARMENT_LIST.map((g, idx) => {
-              const active = g.id === garmentId;
+            <span
+              aria-hidden="true"
+              className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg bg-white transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+            />
+            {INSPECTOR_TABS.map((tab) => {
+              const active = inspectorTab === tab.id;
               return (
                 <button
-                  key={g.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => {
-                    setGarmentId(g.id);
-                    setLiveStatus(`Garment: ${g.name}`);
-                  }}
-                  aria-pressed={active}
-                  className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap truncate ${
-                    idx > 0 ? 'border-l border-[#DFDFDC] dark:border-[#242730]' : ''
-                  } ${
-                    active
-                      ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                      : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setInspectorTab(tab.id)}
+                  className={`relative z-10 py-1.5 text-[11px] font-semibold tracking-[-0.01em] rounded-lg transition-colors duration-150 cursor-pointer ${
+                    active ? 'text-[#09090B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
-                  <span className="sm:hidden">
-                    {g.id === 'jersey' ? 'Jersey' : g.shortName}
-                  </span>
-                  <span className="hidden sm:inline">{g.shortName}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 12-Col Studio Layout */}
-        <div className="mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
-          {/* LEFT 7 COLS: Dark Photography Studio Stage (supports drag-and-drop .GLB import!) */}
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const file = e.dataTransfer?.files?.[0];
-              if (file && (file.name.toLowerCase().endsWith('.glb') || file.name.toLowerCase().endsWith('.gltf'))) {
-                handleImportGlbFile(file);
-              }
-            }}
-            className="lg:col-span-7 min-w-0 max-w-full lg:sticky lg:top-20 border border-[#DFDFDC] dark:border-[#242730] bg-[#0B0C0F] text-[#F5F5F2] relative flex flex-col justify-between overflow-hidden"
-          >
-            {/* Top Camera & GLB Import Bar (single-row swipe strip on mobile, never wraps into 3 rows) */}
-            <div className="px-3 sm:px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 text-xs z-10 bg-[#0B0C0F]/95 overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-1.5 shrink-0">
-                {VIEW_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      setAutoSpin(false);
-                      setViewPresetId(preset.id);
-                      setPresetTrigger((n) => n + 1);
-                    }}
-                    aria-pressed={!autoSpin && viewPresetId === preset.id}
-                    className={`min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      !autoSpin && viewPresetId === preset.id
-                        ? 'bg-[#1F4BFF] text-[#F5F5F2]'
-                        : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setAutoSpin((s) => !s)}
-                  aria-pressed={autoSpin}
-                  aria-label="Toggle automatic 360 degree rotation"
-                  className={`inline-flex items-center gap-1 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    autoSpin
-                      ? 'bg-[#F5F5F2] text-[#0B0C0E]'
-                      : 'bg-white/10 text-[#D6D8DD] hover:bg-white/20'
-                  }`}
-                >
-                  <RotateCw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Spin</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAutoSpin(false);
-                    setViewPresetId('front');
-                    setPresetTrigger((n) => n + 1);
-                    setLiveStatus('Reset 3D studio camera to Front view');
-                  }}
-                  aria-label="Reset camera zoom and angle"
-                  title="Reset camera zoom and angle"
-                  className="inline-flex items-center gap-1 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] bg-white/10 text-[#D6D8DD] hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Reset</span>
-                </button>
+        {/* Scrollable Inspector Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto studio-scroll px-4 pb-4 space-y-5">
+          {/* TAB 1: GARMENT (Silhouette, Circular Swatches, Size, GLB Variants) */}
+          {inspectorTab === 'garment' && (
+            <div className="space-y-5">
+              {/* Silhouette */}
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="studio-label">Silhouette</span>
+                  <span className="font-mono text-[10px] text-[#71717A]">3 blanks</span>
+                </div>
+                <div className="space-y-2" role="radiogroup" aria-label="Garment silhouette">
+                  {GARMENT_LIST.map((g) => {
+                    const active = g.id === garmentId;
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setGarmentId(g.id);
+                          setLiveStatus(`Garment: ${g.name}`);
+                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-all duration-150 cursor-pointer ${
+                          active
+                            ? 'border-white bg-white/[0.08] text-[#FAFAFA]'
+                            : 'border-white/[0.08] bg-[#18181B]/60 text-[#A1A1AA] hover:border-white/20 hover:text-[#FAFAFA]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className="block text-xs font-semibold text-[#FAFAFA] truncate">
+                            {g.shortName}
+                          </span>
+                          <span className="block text-[11px] text-[#71717A] truncate mt-0.5">
+                            {g.fabric}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs font-semibold text-[#FAFAFA] tnum shrink-0">
+                          {formatNPR(g.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Custom UV-Mapped GLB Import Action */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <input
-                  ref={glbInputRef}
-                  type="file"
-                  accept=".glb,.gltf"
-                  onChange={(e) => {
-                    handleImportGlbFile(e.target.files?.[0]);
-                    e.target.value = '';
-                  }}
-                  className="sr-only"
-                  aria-label="Import UV-mapped 3D GLB garment model"
-                />
+              {/* Circular 32px Matte Fabric Swatches */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="studio-label">Fabric Colorway</span>
+                  <span className="text-xs font-medium text-[#FAFAFA]">{currentColor.name}</span>
+                </div>
+                <div className="flex items-center gap-3.5 py-1" role="radiogroup" aria-label="Garment color">
+                  {COLORS.map((c) => {
+                    const active = c.id === colorId;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        aria-label={c.name}
+                        title={c.name}
+                        onClick={() => {
+                          setColorId(c.id);
+                          setLiveStatus(`Garment color: ${c.name}`);
+                        }}
+                        className={`w-8 h-8 rounded-full border border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] transition-all duration-200 cursor-pointer inline-flex items-center justify-center ${
+                          active
+                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#121215] scale-105'
+                            : 'hover:scale-105 opacity-85 hover:opacity-100'
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                      >
+                        <span className="sr-only">{c.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Size Pills */}
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="studio-label">Size</span>
+                  <button
+                    type="button"
+                    onClick={() => setInspectorTab('fit')}
+                    className="text-[11px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                  >
+                    Fit calculator →
+                  </button>
+                </div>
+                <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Garment size">
+                  {SIZES.map((sz) => {
+                    const active = (manualSize || size) === sz;
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setManualSize(sz);
+                          setSize(sz);
+                          setLiveStatus(`Size ${sz}`);
+                        }}
+                        className={`h-9 rounded-xl font-mono text-xs font-semibold transition-all duration-150 cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#09090B]'
+                            : 'bg-[#18181B]/80 text-[#FAFAFA] border border-white/[0.08] hover:border-white/25'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional GLB Import & Variants */}
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Box className="w-3.5 h-3.5 text-[#71717A] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="text-[11px] text-[#71717A] truncate">
+                    {glbMeta ? glbMeta.name : 'Drop .GLB onto studio'}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => glbInputRef.current?.click()}
-                  title="Import your own UV-mapped .glb hoodie or T-shirt (or drag & drop onto canvas)"
-                  className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 border border-white/20 text-[11px] font-semibold text-[#F5F5F2] hover:border-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-full bg-[#18181B] border border-white/[0.08] hover:border-white/25 text-[11px] font-medium text-[#FAFAFA] cursor-pointer shrink-0"
                 >
-                  <Upload className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Import .GLB</span>
+                  Import .GLB
                 </button>
-                {importedGlbs[garmentId] && (
-                  <button
-                    type="button"
-                    onClick={handleClearImportedGlb}
-                    title="Return to MakeIt Studio 3D mesh"
-                    aria-label="Remove imported GLB model"
-                    className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 border border-white/20 text-white/75 hover:text-white hover:border-white cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                )}
               </div>
+
+              {glbMeta?.variants?.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {glbMeta.variants.map((v) => (
+                    <button
+                      key={v.index}
+                      type="button"
+                      onClick={() => setSelectedGlbVariant(v.index)}
+                      aria-pressed={selectedGlbVariant === v.index}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+                        selectedGlbVariant === v.index
+                          ? 'bg-white text-[#09090B] border-white'
+                          : 'bg-[#18181B] text-[#A1A1AA] border-white/[0.08] hover:text-[#FAFAFA]'
+                      }`}
+                    >
+                      {v.name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+          )}
 
-            {/* 3D WebGL Dark Photography Studio Canvas */}
-            <div className="relative flex-1 flex flex-col">
-              <div className="relative flex-1 flex items-center justify-center">
-                <ThreeStudioStage
-                  fit={fit}
-                  heightCm={heightCm}
-                  weightKg={weightKg}
-                  garmentId={garmentId}
-                  color={currentColor}
-                  activeEmbroiderySlots={activeEmbroiderySlots}
-                  cameraPreset={activeCameraPreset}
-                  presetTrigger={presetTrigger}
-                  autoSpin={autoSpin}
-                  customGlbUrl={activeGlbSource?.url || null}
-                  customGlbName={activeGlbSource?.name || null}
-                  selectedGlbVariant={selectedGlbVariant}
-                  onGlbMetaChange={setGlbMeta}
-                  onGlbError={(msg) => showToast(msg)}
-                  onUserInteract={() => setAutoSpin(false)}
-                  onInspectSlot={(slotKey) => {
-                    selectPlacementSlot(slotKey);
-                    setPanelTab('customize');
-                  }}
-                  onResetFullView={() => setViewPresetId('front')}
-                  touchRotateUnlocked={touchRotateUnlocked}
-                />
+          {/* TAB 2: DESIGN (Target Zone, 3-Col Visual Vault Grid, Custom AI) */}
+          {inspectorTab === 'design' && (
+            <div className="space-y-4">
+              {/* Target Zone Selector */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="studio-label">Target Zone</span>
+                  <span className="font-mono text-[10px] text-[#A1A1AA]">
+                    {activeZoneMeta.name}
+                  </span>
+                </div>
+                <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
+                  {allLivePlacements.map((p) => {
+                    const active = activeZoneMeta.id === p.id;
+                    const hasDesign = Boolean(slotDesigns[p.id]);
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => handleSelectZone(p.id)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 border transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                          active
+                            ? 'bg-white text-[#09090B] border-white'
+                            : 'bg-[#18181B] text-[#A1A1AA] border-white/[0.08] hover:text-[#FAFAFA]'
+                        }`}
+                      >
+                        {hasDesign && (
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              active ? 'bg-[#09090B]' : 'bg-white'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{p.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-                {/* Mobile Scroll-Safe 3D Rotation Unlock Toggle (< lg only) */}
+              {/* Source Switcher (Vault vs Custom AI) */}
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#09090B]/90 border border-white/[0.06]">
                 <button
                   type="button"
-                  onClick={() => setTouchRotateUnlocked((u) => !u)}
-                  aria-pressed={touchRotateUnlocked}
-                  className={`lg:hidden absolute bottom-2.5 right-2.5 sm:bottom-auto sm:top-3 sm:right-3 z-20 min-h-[36px] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    touchRotateUnlocked
-                      ? 'bg-[#1F4BFF] border-[#1F4BFF] text-white'
-                      : 'bg-[#0B0C0E]/88 border-white/25 text-[#F5F5F2]'
+                  onClick={() => setDesignSourceMode('vault')}
+                  className={`py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                    designSourceMode === 'vault'
+                      ? 'bg-[#18181B] text-[#FAFAFA] border border-white/[0.08]'
+                      : 'text-[#71717A] hover:text-[#FAFAFA]'
                   }`}
                 >
-                  <RotateCw className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{touchRotateUnlocked ? 'Lock scroll' : 'Rotate 3D'}</span>
+                  Vault ({allDesigns.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDesignSourceMode('ai')}
+                  className={`py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    designSourceMode === 'ai'
+                      ? 'bg-[#18181B] text-[#FAFAFA] border border-white/[0.08]'
+                      : 'text-[#71717A] hover:text-[#FAFAFA]'
+                  }`}
+                >
+                  <Sparkles className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Custom AI</span>
                 </button>
               </div>
 
-              {/* Studio Telemetry Strip: below canvas on mobile so garment hem & floor shadow stay 100% unobstructed; floating corner pills on >= sm */}
-              <div className="pointer-events-none px-3 py-2 border-t border-white/10 bg-[#0B0C0F] sm:bg-transparent sm:border-t-0 sm:p-0 sm:absolute sm:inset-x-3 sm:bottom-3 flex items-center sm:items-end justify-between gap-2">
-                <div className="sm:px-3 sm:py-2 sm:bg-[#0B0C0E]/85 sm:border sm:border-white/15 text-[11px] tnum min-w-0">
-                  <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em] truncate">
-                    {glbMeta ? `GLB: ${glbMeta.name}` : 'Studio 3D mesh'}
-                  </span>
-                  <span className="font-semibold text-[#F5F5F2] block truncate">
-                    {activeGarmentTitle}, {currentColor.name} ({fit.activeSize})
-                  </span>
-                </div>
-
-                <div className="sm:px-3 sm:py-2 sm:bg-[#0B0C0E]/85 sm:border sm:border-white/15 text-[11px] text-right tnum shrink-0">
-                  <span className="text-[#9DA1AA] block text-[10px] uppercase tracking-[0.08em]">
-                    Zones ({activeEmbroiderySlots.length})
-                  </span>
-                  <span className="font-semibold text-[#F5F5F2]">
-                    {formatNPR(currentPrice)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Optional KHR_materials_variants Strip when Imported GLB Declares Variants */}
-            {glbMeta?.variants?.length > 0 && (
-              <div className="px-4 py-2.5 border-t border-white/10 bg-[#121419] flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-[11px] uppercase tracking-[0.06em] text-[#9DA1AA] font-semibold">
-                  GLB Variants:
-                </span>
-                {glbMeta.variants.map((v) => (
-                  <button
-                    key={v.index}
-                    type="button"
-                    onClick={() => setSelectedGlbVariant(v.index)}
-                    aria-pressed={selectedGlbVariant === v.index}
-                    className={`px-2.5 py-1 text-[11px] font-semibold border cursor-pointer ${
-                      selectedGlbVariant === v.index
-                        ? 'border-[#1F4BFF] bg-[#1F4BFF] text-white'
-                        : 'border-white/20 text-[#D6D8DD] hover:border-white'
-                    }`}
-                  >
-                    {v.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* RIGHT 5 COLS: Interactive 3D Customizer Controls & Fit Guide Tabs */}
-          <div className="lg:col-span-5 min-w-0 max-w-full flex flex-col gap-5">
-            {/* Mode Switcher Tabs */}
-            <div
-              className="grid grid-cols-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419]"
-              role="tablist"
-              aria-label="3D Studio mode"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={panelTab === 'customize'}
-                onClick={() => setPanelTab('customize')}
-                className={`py-3 px-4 text-xs font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                  panelTab === 'customize'
-                    ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                    : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Customize 3D</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={panelTab === 'fit'}
-                onClick={() => setPanelTab('fit')}
-                className={`py-3 px-4 text-xs font-semibold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer border-l border-[#DFDFDC] dark:border-[#242730] ${
-                  panelTab === 'fit'
-                    ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E]'
-                    : 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2]'
-                }`}
-              >
-                <Ruler className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>3D Fit Guide</span>
-              </button>
-            </div>
-
-            {panelTab === 'customize' ? (
-              <div className="space-y-5 min-w-0 max-w-full">
-                {/* 1. Garment Color Swatches (3 JS.md accessible fieldset + swatch + name + accuracy note) */}
-                <fieldset className="min-w-0 w-full max-w-full border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <legend className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
-                      Garment color
-                    </legend>
-                    <span className="text-xs font-medium text-[#52565E] dark:text-[#9DA1AA]">
-                      {currentColor.name}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {COLORS.map((c) => {
-                      const active = c.id === colorId;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            setColorId(c.id);
-                            setLiveStatus(`Garment color: ${c.name}`);
-                          }}
-                          className={`min-h-[44px] px-3 py-2.5 border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-                            active
-                              ? 'border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#1A1E28] text-[#0B0C0E] dark:text-[#F5F5F2]'
-                              : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#52565E] dark:text-[#9DA1AA] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
-                          }`}
-                        >
-                          <span
-                            className="w-4 h-4 shrink-0 border border-black/20 dark:border-white/25 inline-flex items-center justify-center"
-                            style={{ backgroundColor: c.hex }}
-                          >
-                            {active && (
-                              <Check
-                                className={`w-2.5 h-2.5 ${c.isDark ? 'text-white' : 'text-black'}`}
-                                strokeWidth={3}
-                                aria-hidden="true"
-                              />
-                            )}
-                          </span>
-                          <span className="text-xs font-semibold">{c.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-2.5 text-[11px] text-[#52565E] dark:text-[#9DA1AA]">
-                    Fabric colors may vary slightly on screen depending on lighting and display calibration.
+              {designSourceMode === 'ai' ? (
+                <div className="rounded-xl bg-[#18181B]/70 border border-white/[0.08] p-3">
+                  <p className="text-[11px] text-[#A1A1AA] leading-relaxed mb-3">
+                    Upload your own PNG, JPG, WebP, or SVG artwork for{' '}
+                    <span className="text-[#FAFAFA] font-medium">
+                      {activeZoneMeta.name.toLowerCase()}
+                    </span>{' '}
+                    with automatic background removal and stitch simulation.
                   </p>
-                </fieldset>
-
-                {/* 2. 5-Zone Placement Selector (Front Left, Front Center, Back, Left Sleeve, Right Sleeve) */}
-                <fieldset className="min-w-0 w-full max-w-full border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-4 sm:p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <legend className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]">
-                      Placement zone
-                    </legend>
-                    <span className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#5E86FF] tnum">
-                      {activeEmbroiderySlots.length} active
-                    </span>
+                  <a
+                    href="#design-vault"
+                    className="studio-cta w-full h-10 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Open AI Digitizer Studio</span>
+                  </a>
+                </div>
+              ) : (
+                <>
+                  {/* Minimal Search Bar */}
+                  <div className="relative">
+                    <Search
+                      className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={vaultSearch}
+                      onChange={(e) => setVaultSearch(e.target.value)}
+                      placeholder={`Search ${allDesigns.length} stitch packs...`}
+                      aria-label="Search embroidery designs in 3D studio"
+                      className="w-full h-9 pl-8 pr-3 rounded-xl bg-[#18181B] border border-white/[0.08] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-white/30 focus:outline-none transition-colors"
+                    />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
-                    {allLivePlacements.map((p) => {
-                      const assignedId = slotDesigns[p.id];
-                      const enabled = Boolean(assignedId);
-                      const assignedDesign = enabled ? resolveDesign(assignedId) : null;
-                      const focused = activeZoneMeta.id === p.id;
+                  {/* Category Filter Pills */}
+                  <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
+                    {DESIGN_CATEGORIES.filter(
+                      (cat) => cat === 'All' || allDesigns.some((d) => d.category === cat),
+                    ).map((cat) => {
+                      const active = vaultCategory === cat;
                       return (
-                        <div
-                          key={p.id}
-                          className={`border flex items-stretch transition-colors ${
-                            focused
-                              ? 'border-[#1F4BFF] bg-[#FAFAFA] dark:bg-[#1A1E28]'
-                              : enabled
-                              ? 'border-[#0B0C0E] dark:border-[#525A6C] bg-[#FAFAFA] dark:bg-[#0B0C0E]'
-                              : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA]/60 dark:bg-[#0B0C0E]/60'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleSelectZone(p.id)}
-                            aria-pressed={focused}
-                            className="flex-1 px-2.5 py-2 text-left cursor-pointer min-w-0 flex items-center gap-2.5"
-                          >
-                            <span
-                              className={`w-8 h-8 shrink-0 flex items-center justify-center p-1 border overflow-hidden ${
-                                assignedDesign
-                                  ? 'bg-[#14171F] border-black/15 dark:border-white/15'
-                                  : 'bg-[#F2F2EF] dark:bg-[#181B22] border-[#DFDFDC] dark:border-[#242730] text-[#767B85]'
-                              }`}
-                            >
-                              {assignedDesign ? (
-                                <EmbroideryArtwork design={assignedDesign} withRelief={false} />
-                              ) : (
-                                <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                              )}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
-                                {p.name}
-                              </span>
-                              <span className="block text-[10px] text-[#52565E] dark:text-[#9DA1AA] truncate">
-                                {assignedDesign ? assignedDesign.name : 'Empty'}
-                              </span>
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              togglePlacementSlot(p.id);
-                              if (!enabled) {
-                                const camId = SLOT_CAMERA_MAP[p.id] || 'front';
-                                setAutoSpin(false);
-                                setViewPresetId(camId);
-                                setPresetTrigger((n) => n + 1);
-                              }
-                            }}
-                            aria-label={enabled ? `Remove ${p.name} design` : `Enable ${p.name} design`}
-                            title={enabled ? 'Remove' : 'Add'}
-                            className={`min-w-[44px] px-2.5 border-l border-[#DFDFDC] dark:border-[#242730] inline-flex items-center justify-center cursor-pointer ${
-                              enabled
-                                ? 'text-[#52565E] dark:text-[#9DA1AA] hover:text-[#DC2626]'
-                                : 'text-[#1F4BFF] hover:bg-[#1F4BFF] hover:text-white'
-                            }`}
-                          >
-                            {enabled ? (
-                              <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                            ) : (
-                              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* 3. Live Artwork Size, Position (X/Y) & Rotation Sliders */}
-                  {activeZoneEnabled && (
-                    <div className="pt-4 border-t border-[#DFDFDC] dark:border-[#242730] space-y-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                          Adjust {activeZoneMeta.name.toLowerCase()}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            resetSlotTransform(activeZoneMeta.id);
-                            setLiveStatus(`Reset ${activeZoneMeta.name} artwork transform`);
-                          }}
-                          className="inline-flex items-center gap-1 min-h-[36px] px-2.5 text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] hover:text-[#0B0C0E] dark:hover:text-[#F5F5F2] cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Reset</span>
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                        <label className="block">
-                          <span className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mb-1 tnum">
-                            <span>Size</span>
-                            <span className="font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                              {Math.round(activeZoneTransform.scale * 100)}%
-                            </span>
-                          </span>
-                          <input
-                            type="range"
-                            min={0.5}
-                            max={1.6}
-                            step={0.05}
-                            value={activeZoneTransform.scale}
-                            onChange={(e) =>
-                              updateSlotTransform(activeZoneMeta.id, { scale: Number(e.target.value) })
-                            }
-                            aria-label={`${activeZoneMeta.name} artwork size`}
-                            className="fit-slider"
-                          />
-                        </label>
-
-                        <label className="block">
-                          <span className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mb-1 tnum">
-                            <span>Rotation</span>
-                            <span className="font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                              {Math.round(activeZoneTransform.rotation)}°
-                            </span>
-                          </span>
-                          <input
-                            type="range"
-                            min={-180}
-                            max={180}
-                            step={5}
-                            value={activeZoneTransform.rotation}
-                            onChange={(e) =>
-                              updateSlotTransform(activeZoneMeta.id, { rotation: Number(e.target.value) })
-                            }
-                            aria-label={`${activeZoneMeta.name} artwork rotation`}
-                            className="fit-slider"
-                          />
-                        </label>
-
-                        <label className="block">
-                          <span className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mb-1 tnum">
-                            <span>Position X</span>
-                            <span className="font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                              {(activeZoneTransform.offsetX * 100).toFixed(1)} cm
-                            </span>
-                          </span>
-                          <input
-                            type="range"
-                            min={-0.06}
-                            max={0.06}
-                            step={0.004}
-                            value={activeZoneTransform.offsetX}
-                            onChange={(e) =>
-                              updateSlotTransform(activeZoneMeta.id, { offsetX: Number(e.target.value) })
-                            }
-                            aria-label={`${activeZoneMeta.name} horizontal position`}
-                            className="fit-slider"
-                          />
-                        </label>
-
-                        <label className="block">
-                          <span className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mb-1 tnum">
-                            <span>Position Y</span>
-                            <span className="font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                              {(activeZoneTransform.offsetY * 100).toFixed(1)} cm
-                            </span>
-                          </span>
-                          <input
-                            type="range"
-                            min={-0.08}
-                            max={0.08}
-                            step={0.004}
-                            value={activeZoneTransform.offsetY}
-                            onChange={(e) =>
-                              updateSlotTransform(activeZoneMeta.id, { offsetY: Number(e.target.value) })
-                            }
-                            aria-label={`${activeZoneMeta.name} vertical position`}
-                            className="fit-slider"
-                          />
-                        </label>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 4. Instant Vault Design Picker directly inside the 3D Studio */}
-                  <div className="pt-4 border-t border-[#DFDFDC] dark:border-[#242730] space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0B0C0E] dark:text-[#F5F5F2]">
-                        Design for {activeZoneMeta.name.toLowerCase()}
-                      </span>
-                      <a
-                        href="#design-vault"
-                        className="text-[11px] font-semibold text-[#1F4BFF] dark:text-[#5E86FF] hover:underline"
-                      >
-                        Upload AI artwork
-                      </a>
-                    </div>
-
-                    <div className="relative">
-                      <Search
-                        className="w-3.5 h-3.5 text-[#52565E] dark:text-[#9DA1AA] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <input
-                        type="search"
-                        value={vaultSearch}
-                        onChange={(e) => setVaultSearch(e.target.value)}
-                        placeholder={`Search ${allDesigns.length} vault designs...`}
-                        aria-label="Search embroidery designs in 3D studio"
-                        className="w-full min-h-[42px] pl-8 pr-3 py-2 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-xs text-[#0B0C0E] dark:text-[#F5F5F2] focus:border-[#0B0C0E] dark:focus:border-[#F5F5F2] focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
-                      {DESIGN_CATEGORIES.filter(
-                        (cat) => cat === 'All' || allDesigns.some((d) => d.category === cat),
-                      ).map((cat) => (
                         <button
                           key={cat}
                           type="button"
                           onClick={() => setVaultCategory(cat)}
-                          className={`min-h-[36px] px-2.5 py-1 text-[11px] font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                            vaultCategory === cat
-                              ? 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] border-[#0B0C0E] dark:border-[#F5F5F2]'
-                              : 'bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#52565E] dark:text-[#9DA1AA] border-[#DFDFDC] dark:border-[#242730]'
+                          className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+                            active
+                              ? 'bg-white text-[#09090B]'
+                              : 'bg-[#18181B] text-[#A1A1AA] border border-white/[0.06] hover:text-[#FAFAFA]'
                           }`}
                         >
                           {cat}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
+                  </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[240px] overflow-y-auto pr-1 vault-scroll">
-                      {filteredVaultDesigns.slice(0, 36).map((d) => {
-                        const isPicked = slotDesigns[activeZoneMeta.id] === d.id || (!activeZoneEnabled && designId === d.id);
-                        return (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => {
-                              setDesignId(d.id);
-                              setLiveStatus(`Applied ${d.name} to ${activeZoneMeta.name}`);
-                            }}
-                            aria-pressed={isPicked}
-                            title={d.name}
-                            className={`p-1.5 border text-left transition-colors cursor-pointer ${
-                              isPicked
-                                ? 'border-[#1F4BFF] bg-[#0B0C0E] dark:bg-[#1F4BFF] text-[#F5F5F2]'
-                                : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
-                            }`}
-                          >
-                            <div
-                              className={`w-full aspect-square p-1 mb-1 flex items-center justify-center ${
-                                isPicked ? 'bg-[#181B22] dark:bg-black/30' : 'bg-[#F2F2EF] dark:bg-[#181B22]'
-                              }`}
-                            >
+                  {/* 3-Column Visual Grid */}
+                  <div className="grid grid-cols-3 gap-2">
+                    {filteredVaultDesigns.slice(0, 48).map((d) => {
+                      const isPicked =
+                        slotDesigns[activeZoneMeta.id] === d.id ||
+                        (!activeZoneEnabled && designId === d.id);
+                      return (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setDesignId(d.id);
+                            setLiveStatus(`Applied ${d.name} to ${activeZoneMeta.name}`);
+                          }}
+                          aria-pressed={isPicked}
+                          title={d.name}
+                          className={`group p-2 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col gap-1.5 ${
+                            isPicked
+                              ? 'border-white bg-[#222227] ring-1 ring-white/30'
+                              : 'border-white/[0.06] bg-[#18181B] hover:border-white/25'
+                          }`}
+                        >
+                          <div className="w-full aspect-square rounded-lg bg-[#121215] p-1.5 flex items-center justify-center overflow-hidden">
+                            <div className="w-full h-full flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">
                               <EmbroideryArtwork
                                 design={d}
-                                onLightFabric={!isPicked && theme !== 'dark'}
+                                onLightFabric={false}
                                 withRelief={false}
                               />
                             </div>
-                            <span className="block text-[10px] font-semibold truncate">{d.name}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="block text-[10px] font-medium text-[#FAFAFA] truncate leading-tight">
+                              {d.name}
+                            </span>
+                            <span className="block font-mono text-[9.5px] text-[#71717A] truncate mt-0.5">
+                              {d.id}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                </fieldset>
+                </>
+              )}
+            </div>
+          )}
 
-                {/* 5. UV-Mapped GLB Asset Status + Add to Bag CTA */}
-                <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-3 text-xs">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <Box className="w-4 h-4 text-[#1F4BFF] dark:text-[#5E86FF] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="font-semibold text-[#0B0C0E] dark:text-[#F5F5F2] truncate">
-                          {glbMeta ? `Loaded GLB: ${glbMeta.name}` : 'Studio 3D mesh active'}
-                        </p>
-                        <p className="text-[11px] text-[#52565E] dark:text-[#9DA1AA]">
-                          {glbMeta
-                            ? `Materials: ${glbMeta.materialNames.slice(0, 4).join(', ')}`
-                            : 'Supports UV-mapped .glb import (Fabric, Ribbing, Drawstring)'}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-display text-lg font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2] tnum shrink-0">
-                      {formatNPR(currentPrice)}
-                    </span>
-                  </div>
+          {/* TAB 3: PLACEMENT (5 Zones + Live Transform Hairline Sliders) */}
+          {inspectorTab === 'placement' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="studio-label">Embroidery Zones</span>
+                <span className="font-mono text-[11px] text-[#FAFAFA] tnum">
+                  {activeEmbroiderySlots.length} active
+                </span>
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={handleAdd3dToBag}
-                    disabled={Boolean(unapprovedAiSlot)}
-                    className={`btn-press w-full py-3.5 px-5 font-semibold text-xs sm:text-sm uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 ${
-                      unapprovedAiSlot
-                        ? 'bg-[#DFDFDC] dark:bg-[#242730] text-[#52565E] cursor-not-allowed'
-                        : 'bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] cursor-pointer'
-                    }`}
-                  >
-                    <ShoppingBag className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>
-                      {unapprovedAiSlot
-                        ? 'Approve AI stitch preview first'
-                        : `Add custom ${activeGarmentTitle.split(' ').pop().toLowerCase()} to bag`}
-                    </span>
-                  </button>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => saveCurrentBuildToProfile()}
-                      className="btn-press min-h-[42px] py-2.5 px-3 border border-[#0B0C0E] dark:border-[#F5F5F2] text-[#0B0C0E] dark:text-[#F5F5F2] hover:bg-[#0B0C0E] hover:text-[#F5F5F2] dark:hover:bg-[#F5F5F2] dark:hover:text-[#0B0C0E] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              <div className="space-y-2">
+                {allLivePlacements.map((p) => {
+                  const assignedId = slotDesigns[p.id];
+                  const enabled = Boolean(assignedId);
+                  const assignedDesign = enabled ? resolveDesign(assignedId) : null;
+                  const focused = activeZoneMeta.id === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      className={`rounded-xl border flex items-stretch overflow-hidden transition-all duration-150 ${
+                        focused
+                          ? 'border-white bg-white/[0.07]'
+                          : enabled
+                          ? 'border-white/[0.14] bg-[#18181B]/90'
+                          : 'border-white/[0.06] bg-[#18181B]/45'
+                      }`}
                     >
-                      <Bookmark className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Save 3D build</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectZone(p.id)}
+                        aria-pressed={focused}
+                        className="flex-1 px-2.5 py-2 text-left cursor-pointer min-w-0 flex items-center gap-2.5"
+                      >
+                        <span className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center p-1 bg-[#121215] border border-white/[0.08] overflow-hidden">
+                          {assignedDesign ? (
+                            <EmbroideryArtwork design={assignedDesign} withRelief={false} />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-[#FAFAFA] truncate">
+                            {p.name}
+                          </span>
+                          <span className="block text-[10.5px] text-[#71717A] truncate font-mono">
+                            {assignedDesign ? assignedDesign.name : `+${formatNPR(p.addonPrice)}`}
+                          </span>
+                        </span>
+                      </button>
+
+                      {enabled && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSelectZone(p.id);
+                            setInspectorTab('design');
+                          }}
+                          className="px-2.5 text-[10px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] border-l border-white/[0.06] cursor-pointer"
+                        >
+                          Swap
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          togglePlacementSlot(p.id);
+                          if (!enabled) {
+                            const camId = SLOT_CAMERA_MAP[p.id] || 'front';
+                            setAutoSpin(false);
+                            setViewPresetId(camId);
+                            setPresetTrigger((n) => n + 1);
+                          }
+                        }}
+                        aria-label={enabled ? `Remove ${p.name} design` : `Enable ${p.name} design`}
+                        title={enabled ? 'Remove' : 'Add'}
+                        className="w-10 border-l border-white/[0.06] inline-flex items-center justify-center text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer transition-colors"
+                      >
+                        {enabled ? (
+                          <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        ) : (
+                          <Plus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {activeZoneEnabled && (
+                <div className="pt-4 border-t border-white/[0.08] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="studio-label">Adjust {activeZoneMeta.name}</span>
                     <button
                       type="button"
                       onClick={() => {
-                        setProfileTab('builds');
-                        setProfileOpen(true);
+                        resetSlotTransform(activeZoneMeta.id);
+                        setLiveStatus(`Reset ${activeZoneMeta.name} transform`);
                       }}
-                      className="btn-press min-h-[42px] py-2.5 px-3 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.05em] inline-flex items-center justify-center gap-1.5 cursor-pointer tnum"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer transition-colors"
                     >
-                      <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Saved ({savedBuilds.length + savedStitches.length})</span>
+                      <RotateCcw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Reset</span>
                     </button>
                   </div>
-                </div>
-              </div>
-            ) : (
-              /* TAB 2: 3D HEIGHT & WEIGHT FIT GUIDE */
-              <div className="space-y-5">
-                <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-6 space-y-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <label
-                        htmlFor="fit-height"
-                        className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]"
-                      >
-                        Height
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <span className="font-display text-xl font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
-                          {unit === 'cm' ? `${heightCm} cm` : cmToFeetInches(heightCm)}
+
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-[11px] text-[#A1A1AA]">Scale</span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-white/[0.08] font-mono text-[11px] text-[#FAFAFA] tnum">
+                          {Math.round(activeZoneTransform.scale * 100)}%
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setUnit((u) => (u === 'cm' ? 'ft' : 'cm'))}
-                          className="min-h-[36px] px-2.5 py-1 border border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2] text-[11px] font-semibold text-[#52565E] dark:text-[#9DA1AA] cursor-pointer"
-                        >
-                          {unit === 'cm' ? 'ft / in' : 'cm'}
-                        </button>
+                      </div>
+                      <StudioSlider
+                        min={0.5}
+                        max={1.6}
+                        step={0.05}
+                        value={activeZoneTransform.scale}
+                        onChange={(e) =>
+                          updateSlotTransform(activeZoneMeta.id, { scale: Number(e.target.value) })
+                        }
+                        aria-label={`${activeZoneMeta.name} artwork size`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-[11px] text-[#A1A1AA]">Rotation</span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-white/[0.08] font-mono text-[11px] text-[#FAFAFA] tnum">
+                          {Math.round(activeZoneTransform.rotation)}°
+                        </span>
+                      </div>
+                      <StudioSlider
+                        min={-180}
+                        max={180}
+                        step={5}
+                        value={activeZoneTransform.rotation}
+                        onChange={(e) =>
+                          updateSlotTransform(activeZoneMeta.id, {
+                            rotation: Number(e.target.value),
+                          })
+                        }
+                        aria-label={`${activeZoneMeta.name} artwork rotation`}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] text-[#A1A1AA]">Offset X</span>
+                          <span className="px-1.5 py-0.5 rounded-md bg-[#18181B] border border-white/[0.08] font-mono text-[10px] text-[#FAFAFA] tnum">
+                            {(activeZoneTransform.offsetX * 100).toFixed(1)} cm
+                          </span>
+                        </div>
+                        <StudioSlider
+                          min={-0.06}
+                          max={0.06}
+                          step={0.004}
+                          value={activeZoneTransform.offsetX}
+                          onChange={(e) =>
+                            updateSlotTransform(activeZoneMeta.id, {
+                              offsetX: Number(e.target.value),
+                            })
+                          }
+                          aria-label={`${activeZoneMeta.name} horizontal position`}
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] text-[#A1A1AA]">Offset Y</span>
+                          <span className="px-1.5 py-0.5 rounded-md bg-[#18181B] border border-white/[0.08] font-mono text-[10px] text-[#FAFAFA] tnum">
+                            {(activeZoneTransform.offsetY * 100).toFixed(1)} cm
+                          </span>
+                        </div>
+                        <StudioSlider
+                          min={-0.08}
+                          max={0.08}
+                          step={0.004}
+                          value={activeZoneTransform.offsetY}
+                          onChange={(e) =>
+                            updateSlotTransform(activeZoneMeta.id, {
+                              offsetY: Number(e.target.value),
+                            })
+                          }
+                          aria-label={`${activeZoneMeta.name} vertical position`}
+                        />
                       </div>
                     </div>
-                    <input
-                      id="fit-height"
-                      type="range"
-                      min={150}
-                      max={198}
-                      value={heightCm}
-                      onChange={(e) => handleHeightChange(e.target.value)}
-                      className="fit-slider"
-                    />
-                    <div className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mt-2 tnum">
-                      <span>150 cm (4' 11")</span>
-                      <span>174 cm (5' 9")</span>
-                      <span>198 cm (6' 6")</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <label
-                        htmlFor="fit-weight"
-                        className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0B0C0E] dark:text-[#F5F5F2]"
-                      >
-                        Weight
-                      </label>
-                      <span className="font-display text-xl font-bold text-[#0B0C0E] dark:text-[#F5F5F2] tnum">
-                        {weightKg} kg
-                      </span>
-                    </div>
-                    <input
-                      id="fit-weight"
-                      type="range"
-                      min={42}
-                      max={115}
-                      value={weightKg}
-                      onChange={(e) => handleWeightChange(e.target.value)}
-                      className="fit-slider"
-                    />
-                    <div className="flex justify-between text-[11px] text-[#52565E] dark:text-[#9DA1AA] mt-2 tnum">
-                      <span>42 kg</span>
-                      <span>78 kg</span>
-                      <span>115 kg</span>
-                    </div>
                   </div>
                 </div>
+              )}
+            </div>
+          )}
 
-                <div className="border border-[#DFDFDC] dark:border-[#242730] bg-[#F2F2EF] dark:bg-[#121419] p-6 space-y-5">
-                  <div>
-                    <p className="text-xs text-[#52565E] dark:text-[#9DA1AA]">
-                      {manualSize && manualSize !== fit.recommendedSize
-                        ? `Comparing Size ${fit.activeSize} (Recommended: ${fit.recommendedSize})`
-                        : 'Recommended size for your build'}
-                    </p>
-                    <div className="mt-1 flex items-baseline gap-3">
-                      <span className="font-display text-4xl font-extrabold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                        Size {fit.activeSize}
-                      </span>
-                      <span className="px-2.5 py-0.5 bg-[#0D7A4F] text-[#F5F5F2] text-xs font-semibold uppercase tracking-[0.06em]">
-                        {fit.fitLabel}
-                      </span>
-                    </div>
-                    <p className="mt-2.5 text-sm text-[#52565E] dark:text-[#9DA1AA] leading-relaxed">
-                      {fit.fitSummary} {fit.hemNote}.
-                    </p>
-                  </div>
+          {/* TAB 4: FIT (Hairline Height/Weight Sliders, Live Mono Badges, Recommended Size Pill) */}
+          {inspectorTab === 'fit' && (
+            <div className="space-y-4">
+              {/* Recommended Size Card */}
+              <div className="rounded-xl bg-[#18181B] border border-white/[0.08] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white text-[#09090B] font-mono text-[11px] font-semibold">
+                    Recommended: {fit.recommendedSize} — {fit.fitLabel}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-[#FAFAFA]">
+                    Viewing {fit.activeSize}
+                  </span>
+                </div>
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  {fit.fitSummary} {fit.hemNote}.
+                </p>
+              </div>
 
-                  <div className="pt-4 border-t border-[#DFDFDC] dark:border-[#242730] grid grid-cols-3 gap-3 text-xs tnum">
-                    <div>
-                      <span className="text-[#52565E] dark:text-[#9DA1AA] block">Half chest</span>
-                      <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                        {fit.specs.chestCm} cm
+              {/* Height & Weight Hairline Sliders */}
+              <div className="rounded-xl bg-[#18181B]/70 border border-white/[0.08] p-3.5 space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="fit-height" className="studio-label">
+                      Height
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-md bg-[#121215] border border-white/[0.08] font-mono text-xs font-semibold text-[#FAFAFA] tnum">
+                        {unit === 'cm' ? `${heightCm} cm` : cmToFeetInches(heightCm)}
                       </span>
-                    </div>
-                    <div>
-                      <span className="text-[#52565E] dark:text-[#9DA1AA] block">Body length</span>
-                      <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                        {fit.specs.lengthCm} cm
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[#52565E] dark:text-[#9DA1AA] block">Shoulder</span>
-                      <span className="text-sm font-bold text-[#0B0C0E] dark:text-[#F5F5F2]">
-                        {fit.specs.shoulderCm} cm
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#52565E] dark:text-[#9DA1AA] mb-2">
-                      Tap a size to preview scale in 3D
-                    </p>
-                    <div className="grid grid-cols-4 gap-2">
-                      {fit.sizeMatrix.map((item) => {
-                        const isViewing = item.size === fit.activeSize;
-                        return (
-                          <button
-                            key={item.size}
-                            type="button"
-                            onClick={() => {
-                              setManualSize(item.size);
-                              setSize(item.size);
-                              setLiveStatus(`Size ${item.size} (${item.fitLabel})`);
-                            }}
-                            aria-pressed={isViewing}
-                            className={`p-2 border text-center transition-colors cursor-pointer ${
-                              isViewing
-                                ? 'border-[#1F4BFF] bg-[#1F4BFF] text-[#F5F5F2]'
-                                : 'border-[#DFDFDC] dark:border-[#242730] bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] hover:border-[#0B0C0E] dark:hover:border-[#F5F5F2]'
-                            }`}
-                          >
-                            <span className="block text-sm font-bold">{item.size}</span>
-                            <span className="block text-[10px] opacity-80 truncate">
-                              {item.fitLabel.split(' ')[0]}
-                            </span>
-                            {item.isRecommended && (
-                              <span
-                                className={`block text-[9px] font-bold mt-0.5 uppercase tracking-[0.06em] ${
-                                  isViewing ? 'text-[#F5F5F2]' : 'text-[#0D7A4F] dark:text-[#34D399]'
-                                }`}
-                              >
-                                Best fit
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
+                      <button
+                        type="button"
+                        onClick={() => setUnit((u) => (u === 'cm' ? 'ft' : 'cm'))}
+                        className="px-2 py-0.5 rounded-md bg-[#121215] border border-white/[0.08] hover:border-white/25 font-mono text-[10px] text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+                      >
+                        {unit === 'cm' ? 'ft' : 'cm'}
+                      </button>
                     </div>
                   </div>
+                  <StudioSlider
+                    id="fit-height"
+                    min={150}
+                    max={198}
+                    value={heightCm}
+                    onChange={(e) => handleHeightChange(e.target.value)}
+                    aria-label="Body height"
+                  />
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={handleApplyFitSize}
-                    className="btn-press w-full py-3.5 px-5 bg-[#0B0C0E] dark:bg-[#F5F5F2] text-[#F5F5F2] dark:text-[#0B0C0E] font-semibold text-xs sm:text-sm uppercase tracking-[0.08em] hover:bg-[#1F4BFF] dark:hover:bg-[#1F4BFF] dark:hover:text-[#F5F5F2] inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                    <span>Use Size {fit.activeSize} in studio</span>
-                  </button>
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="fit-weight" className="studio-label">
+                      Weight
+                    </label>
+                    <span className="px-2 py-0.5 rounded-md bg-[#121215] border border-white/[0.08] font-mono text-xs font-semibold text-[#FAFAFA] tnum">
+                      {weightKg} kg
+                    </span>
+                  </div>
+                  <StudioSlider
+                    id="fit-weight"
+                    min={42}
+                    max={115}
+                    value={weightKg}
+                    onChange={(e) => handleWeightChange(e.target.value)}
+                    aria-label="Body weight"
+                  />
                 </div>
               </div>
-            )}
-          </div>
+
+              {/* Garment Spec Strip */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-xl bg-[#18181B]/70 border border-white/[0.06] p-2.5 text-center">
+                  <span className="block studio-label text-[9.5px]">Chest</span>
+                  <span className="block font-mono text-xs font-semibold text-[#FAFAFA] mt-1 tnum">
+                    {fit.specs.chestCm} cm
+                  </span>
+                </div>
+                <div className="rounded-xl bg-[#18181B]/70 border border-white/[0.06] p-2.5 text-center">
+                  <span className="block studio-label text-[9.5px]">Length</span>
+                  <span className="block font-mono text-xs font-semibold text-[#FAFAFA] mt-1 tnum">
+                    {fit.specs.lengthCm} cm
+                  </span>
+                </div>
+                <div className="rounded-xl bg-[#18181B]/70 border border-white/[0.06] p-2.5 text-center">
+                  <span className="block studio-label text-[9.5px]">Shoulder</span>
+                  <span className="block font-mono text-xs font-semibold text-[#FAFAFA] mt-1 tnum">
+                    {fit.specs.shoulderCm} cm
+                  </span>
+                </div>
+              </div>
+
+              {/* Interactive Size Matrix */}
+              <div>
+                <span className="studio-label block mb-2">Compare 3D Scale</span>
+                <div className="grid grid-cols-4 gap-2">
+                  {fit.sizeMatrix.map((item) => {
+                    const isViewing = item.size === fit.activeSize;
+                    return (
+                      <button
+                        key={item.size}
+                        type="button"
+                        onClick={() => {
+                          setManualSize(item.size);
+                          setSize(item.size);
+                          setLiveStatus(`Size ${item.size} (${item.fitLabel})`);
+                        }}
+                        aria-pressed={isViewing}
+                        className={`p-2 rounded-xl border text-center transition-all duration-150 cursor-pointer ${
+                          isViewing
+                            ? 'bg-white text-[#09090B] border-white'
+                            : 'bg-[#18181B] text-[#FAFAFA] border-white/[0.08] hover:border-white/25'
+                        }`}
+                      >
+                        <span className="block font-mono text-xs font-bold">{item.size}</span>
+                        <span className="block text-[9.5px] opacity-75 truncate mt-0.5">
+                          {item.fitLabel.split(' ')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleApplyFitSize}
+                className="w-full h-10 rounded-xl border border-white/[0.14] bg-[#18181B] hover:border-white/35 text-xs font-medium text-[#FAFAFA] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <span>Apply Size {fit.activeSize}</span>
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+
+        {/* Sticky Inspector Footer */}
+        <div className="px-4 py-3.5 border-t border-white/[0.08] bg-[#121215]/95 flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <span className="studio-label block">
+              Total · {activeEmbroiderySlots.length}{' '}
+              {activeEmbroiderySlots.length === 1 ? 'stitch' : 'stitches'}
+            </span>
+            <span className="font-mono text-base sm:text-lg font-bold text-[#FAFAFA] tracking-tight tnum">
+              {formatNPR(currentPrice)}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAdd3dToBag}
+            disabled={Boolean(unapprovedAiSlot)}
+            className={`flex-1 max-w-[205px] h-11 px-4 rounded-xl text-xs font-semibold tracking-[-0.01em] inline-flex items-center justify-center gap-2 ${
+              unapprovedAiSlot
+                ? 'bg-white/10 text-[#71717A] cursor-not-allowed'
+                : 'studio-cta cursor-pointer'
+            }`}
+          >
+            <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{unapprovedAiSlot ? 'Approve AI Stitch' : 'Add to Cart'}</span>
+          </button>
+        </div>
+      </aside>
     </section>
   );
 }

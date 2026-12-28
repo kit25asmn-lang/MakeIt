@@ -17,13 +17,11 @@
     <script>
       (function () {
         try {
+          var isAdmin =
+            window.location.pathname.indexOf('/studio-admin') === 0 ||
+            window.location.pathname.indexOf('/studio-login') === 0;
           var saved = window.localStorage.getItem('makeit_theme_v1');
-          var theme =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+          var theme = isAdmin && (saved === 'light' || saved === 'dark') ? saved : 'dark';
           if (theme === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -36,11 +34,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#FAFAFA] dark:bg-[#0B0C0E] text-[#0B0C0E] dark:text-[#F5F5F2] antialiased selection:bg-[#1F4BFF] selection:text-[#F5F5F2] transition-colors duration-200">
+  <body class="bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-white selection:text-[#09090B]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
